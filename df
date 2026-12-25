@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+
+version="0.1.0-foundation"
+
+usage() {
+    cat <<'EOF'
+DF Environment CLI (foundation stub)
+
+Usage:
+  df --help
+  df --version
+
+Planned commands such as validate, backup, restore, and dry-run are not
+implemented yet. This stub reserves the CLI entry point for a later phase.
+EOF
+}
+
+case "${1:-}" in
+    ""|-h|--help)
+        usage
+        ;;
+    --version)
+        printf '%s\n' "df $version"
+        ;;
+    *)
+        printf 'df: command not implemented in the foundation phase: %s\n' "$1" >&2
+        usage >&2
+        exit 2
+        ;;
+esac

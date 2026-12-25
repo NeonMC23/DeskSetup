@@ -1,0 +1,24 @@
+{
+  "id": "forest-sage",
+  "name": "Forest Sage",
+  "appearance": "dark",
+  "description": "Dark forest neutrals with sage accents, seeded from the Forest KDE color scheme.",
+  "tokens": {
+    "background": "#141514",
+    "surface": "#181a18",
+    "surfaceRaised": "#1f221f",
+    "surfaceStrong": "#2b2f2b",
+    "text": "#c5c6ba",
+    "textMuted": "#969b91",
+    "textStrong": "#e5e7da",
+    "accent": "#89957e",
+    "accentMuted": "#59664f",
+    "accentText": "#e5e7da",
+    "border": "#2b2f2b",
+    "hover": "#232723",
+    "pressed": "#30342d",
+    "success": "#89957e",
+    "warning": "#b6a989",
+    "error": "#ae7069"
+  }
+}
