@@ -279,26 +279,26 @@ def package_digest(stage_manifest: dict) -> str:
     return sha256_json(payload)
 
 
-def _validate_stage_path(stage_dir: Path, source_dir: Path, repo_root: Path) -> Path:
+def validate_stage_path(stage_dir: Path, source_dir: Path, repo_root: Path) -> Path:
     stage_root = stage_dir.resolve()
     source_root = source_dir.resolve()
-    repo_root = repo_root.resolve()
-    protected = [
-        repo_root,
-        repo_root.parent,
-        repo_root / "themes",
-        repo_root / "docs",
-        repo_root / "tools",
-        repo_root / "tests",
-        repo_root / "palettes",
-        repo_root / "configurations",
-        repo_root / ".git",
-    ]
-    if stage_root == source_root or source_root in stage_root.parents:
-        raise ResourceLifecycleError(f"refusing staging path inside source tree: {stage_root}")
-    for path in protected:
-        if stage_root == path or path in stage_root.parents:
-            raise ResourceLifecycleError(f"refusing unsafe staging path: {stage_root}")
+    resolved_repo = repo_root.resolve()
+    if stage_root == Path(stage_root.anchor) or stage_root == Path.home().resolve():
+        raise ResourceLifecycleError(f"refusing unsafe staging path: {stage_root}")
+    if stage_root == resolved_repo or stage_root in resolved_repo.parents:
+        raise ResourceLifecycleError(
+            f"refusing staging path that is the repository or its parent: {stage_root}"
+        )
+    if stage_root == source_root or stage_root.is_relative_to(source_root):
+        raise ResourceLifecycleError(
+            f"refusing staging path inside canonical source tree: {stage_root}"
+        )
+    for name in ("themes", "docs", "tests", "tools", "configurations", "palettes", ".git"):
+        protected = resolved_repo / name
+        if stage_root == protected or stage_root.is_relative_to(protected):
+            raise ResourceLifecycleError(
+                f"refusing staging path inside protected repository directory: {stage_root}"
+            )
     return stage_root
 
 
@@ -311,7 +311,7 @@ def validate_stage(
     repo_root: Path,
     validator=None,
 ) -> dict:
-    stage_root = _validate_stage_path(stage_dir, source_dir, repo_root)
+    stage_root = validate_stage_path(stage_dir, source_dir, repo_root)
     source_manifest, source_manifest_path = load_source_manifest(
         manifest_path, domain_id, validator
     )
@@ -381,7 +381,7 @@ def prepare_stage(
     use_existing: bool,
     validator=None,
 ) -> tuple[dict, Path]:
-    stage_root = _validate_stage_path(stage_dir, source_dir, repo_root)
+    stage_root = validate_stage_path(stage_dir, source_dir, repo_root)
     if use_existing:
         stage_manifest = validate_stage(
             stage_root,

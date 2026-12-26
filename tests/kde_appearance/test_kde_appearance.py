@@ -851,6 +851,31 @@ class KdeAppearanceTests(unittest.TestCase):
             self.assertEqual(after_status["domains"][0]["status"], "installed")
             self.assertFalse(after_status["domains"][0]["details"]["pendingRecovery"])
 
+    def test_10_stage_path_validation_allows_build_but_refuses_unsafe_paths(self):
+        allowed = REPO / "build" / "kde-appearance-stage-regression"
+        self.assertEqual(
+            resources.validate_stage_path(allowed, SOURCE_DIR, REPO),
+            allowed.resolve(),
+        )
+        for unsafe in (
+            REPO,
+            REPO.parent,
+            Path("/"),
+            Path.home(),
+            SOURCE_DIR,
+            SOURCE_DIR / "nested-stage",
+            REPO / "themes/other-stage",
+            REPO / "docs/stage",
+            REPO / "tests/stage",
+            REPO / "tools/stage",
+            REPO / "configurations/stage",
+            REPO / "palettes/stage",
+            REPO / ".git/stage",
+        ):
+            with self.subTest(unsafe=str(unsafe)):
+                with self.assertRaises(resources.ResourceLifecycleError):
+                    resources.validate_stage_path(unsafe, SOURCE_DIR, REPO)
+
     def test_09_manifest_boundaries_reject_external_or_overbroad_resources(self):
         def expect_invalid(mutator):
             manifest = copy.deepcopy(self.manifest)
