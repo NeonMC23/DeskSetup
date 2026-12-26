@@ -1089,6 +1089,17 @@ class DockDomainTests(unittest.TestCase):
         self.assertIn("BSD", readme)
         self.assertIn("resources/manifest.json", config_doc)
         self.assertIn("docs/dock.md", config_doc)
+        self.assertIn("Deployment and manual acceptance (2026-12-26)", doc)
+        self.assertIn("managed-ok", doc)
+        self.assertIn("2/2", doc)
+        self.assertIn("pre-install backup", doc)
+        self.assertIn("user explicitly confirmed", doc)
+        for stale in (
+            "pending explicit user approval",
+            "pending approval",
+            "not performed yet",
+        ):
+            self.assertNotIn(stale, doc)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,9 @@
 # Dark Forest Dock Domain (Milestone 9)
 
-Status: **Implemented and verified in isolated roots; live deployment through
-DeskSetup is pending explicit user approval.** The accepted dock implementation
-has already been visually accepted by the user. This domain makes that exact
+Status: **Implemented, deployed through DeskSetup on 2026-12-26 using explicit
+adoption with a pre-install backup, and accepted by the user for the current
+deployment.** After Plasma activation the user explicitly confirmed that the
+resulting Dock appears correct and functional. This domain makes that accepted
 implementation reproducible, portable, version-aware, deployable and
 recoverable without changing the accepted visuals, native Task Manager backend
 or panel/applet layout.
@@ -302,11 +303,12 @@ run `systemctl --user daemon-reload`, restart `plasma-plasmashell.service` or
 log out/in, and verify the user-local plugin path is loaded and the dock still
 matches the accepted behavior.
 
-## Deployment readiness evidence (pending approval)
+## Pre-deployment readiness evidence (historical)
 
-All implementation, tests and staging in this milestone remained isolated from
-the live deployment resources. No live plugin, systemd drop-in, Plasma service
-or panel/applet configuration was changed.
+Before the approved deployment, all implementation, tests and staging in this
+milestone remained isolated from the live deployment resources. No live plugin,
+systemd drop-in, Plasma service or panel/applet configuration was changed
+during that phase.
 
 ### Isolated build and compatibility validation
 
@@ -407,24 +409,32 @@ Icons-Only Task Manager applet is supported once the build/runtime
 prerequisites listed above are installed. The domain does not create or alter
 panel/applet layout and does not install packages automatically.
 
-### Approval gate and service-restart disclosure
+### Deployment and manual acceptance (2026-12-26)
 
-Deployment through DeskSetup is **not** performed yet. After explicit approval,
-the controlled command is:
+Deployment was completed successfully through the DeskSetup CLI adoption path
+using the pre-deployment dry-run plan. The deployment was not performed by
+hand-copying files.
 
-```sh
-./desksetup install --domain dock --stage-dir <approved-stage-dir>   --use-existing-stage --adopt-existing
-```
+- **Backup:** a pre-install backup was created before adoption under the dock
+  state backup directory, preserving the previously unmanaged plugin and
+  drop-in state.
+- **Managed resources:** both owned resources were installed and verified:
+  the user-local plugin (`0755`) and the scoped systemd drop-in (`0644`).
+- **Automated verification:** at acceptance inspection, `status` reported
+  lifecycle state `managed-ok` with 2/2 managed files verified, no missing or
+  modified resources, no pending recovery, and one recorded backup.
+  `verify --domain dock` also reported 2/2 files verified.
+- **Activation:** Plasma activation was completed through the disclosed user
+  service reload/restart (or equivalent logout/login) so the user-local plugin
+  path was loaded.
+- **Manual visual/functional acceptance:** the user explicitly confirmed that
+  the resulting Dock appears correct and functions correctly after activation.
 
-Then activation requires an explicitly disclosed service reload/restart:
-
-```sh
-systemctl --user daemon-reload
-systemctl --user restart plasma-plasmashell.service
-```
-
-A normal logout/login also activates it. The domain itself never restarts
-Plasma.
+Automated tests (101 total, including 13 dock tests) validate manifest,
+build/staging, compatibility, conflict, backup, rollback, recovery and
+preservation behavior in isolated roots. User acceptance confirms the observed
+Dock appearance and functional behavior for this deployment; it is not a claim
+that every possible interaction was exhaustively exercised.
 
 ## Known limitations
 
