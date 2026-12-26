@@ -844,6 +844,61 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertEqual(after["domains"][0]["status"], "installed")
             self.assertFalse(after["domains"][0]["details"]["pendingRecovery"])
 
+    def test_10_documentation_and_cli_invariants(self):
+        doc = (REPO / "docs/kde-plasma.md").read_text(encoding="utf-8")
+        cli_doc = (REPO / "docs/cli.md").read_text(encoding="utf-8")
+        readme = (REPO / "README.md").read_text(encoding="utf-8")
+        migration = (REPO / "docs/migration.md").read_text(encoding="utf-8")
+        normalized_doc = " ".join(doc.split())
+        required = (
+            "Implemented and tested in isolation as the fourth global CLI management domain",
+            "pending explicit user approval",
+            "configurations/kde-plasma/resources/",
+            "Managed configuration keys (9 keys, 0 managed files)",
+            "glideEnabled", "magiclampEnabled", "scaleEnabled", "squashEnabled",
+            "BorderSize", "BorderSizeAuto", "ButtonsOnLeft", "ButtonsOnRight",
+            "plasmarc", "Theme", "name", "default",
+            "LGPL-2.0-or-later",
+            "panels", "activities", "hardware", "wallpaper", "fonts", "locale",
+            "full", "configuration files",
+            "status", "build", "validate", "install", "update", "backup",
+            "verify", "restore", "recover",
+            "./desksetup status --domain kde-plasma --json",
+            "./desksetup install --domain kde-plasma --dry-run",
+            "./desksetup restore --domain kde-plasma --backup <backup-dir> --dry-run",
+            "./desksetup recover --domain kde-plasma",
+            "config-file existence/mode",
+            "XDG_CONFIG_HOME",
+            "pre-operation backup",
+            "No recursive deletion",
+            "no automatic service/KWin/Plasma restarts",
+        )
+        for term in required:
+            self.assertIn(term, normalized_doc)
+        self.assertIn(
+            "Deployment to the live KDE/Plasma configuration is pending explicit user approval",
+            normalized_doc,
+        )
+        for stale in (
+            "Implementation and isolated tests follow in separate published units",
+            "Planned implementation architecture",
+            "Implementation and isolated testing are in progress",
+        ):
+            self.assertNotIn(stale, doc)
+        self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")
+        self.assertNotIn("/tmp/" + "opencode", doc)
+        self.assertIn("0.8.0-milestone8", cli_doc)
+        self.assertIn("four fully integrated", cli_doc)
+        self.assertIn("KDE / Plasma integration", cli_doc)
+        self.assertIn("kde_plasma.py", cli_doc)
+        self.assertIn("tests/kde_plasma/test_kde_plasma.py", cli_doc)
+        self.assertIn("0.8.0-milestone8", readme)
+        self.assertIn("Four domains are genuinely supported today", readme)
+        self.assertIn("kde-plasma", readme)
+        self.assertIn("docs/kde-plasma.md", readme)
+        self.assertIn("docs/kde-plasma.md", migration)
+        self.assertIn("kde-plasma", migration)
+
     def test_09_manifest_boundaries_reject_overbroad_or_wrong_metadata(self):
         def expect_invalid(mutator):
             manifest = copy.deepcopy(self.manifest)
