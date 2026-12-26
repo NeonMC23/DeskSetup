@@ -1,10 +1,13 @@
-# DF Environment
+# DeskSetup
 
-DF Environment is a public, CLI-first project for restoring and managing a
-complete customized Linux desktop environment, starting with the Dark Forest
-setup on CachyOS + KDE Plasma. The long-term goal is to rebuild the environment
-from a fresh installation with a small number of commands, without becoming a
+DeskSetup is a public, CLI-first project for restoring and managing a complete
+customized Linux desktop environment, starting with the Dark Forest setup on
+CachyOS + KDE Plasma. The long-term goal is to rebuild the environment from a
+fresh installation with a small number of commands, without becoming a
 general-purpose configuration management framework.
+
+- Repository: <https://github.com/NeonMC23/DeskSetup>
+- Clone: `git clone https://github.com/NeonMC23/DeskSetup.git`
 
 This repository is currently at the **DF-01 foundation** stage: repository
 layout, metadata conventions, migration boundaries, and a placeholder CLI
@@ -31,7 +34,7 @@ native syntax.
 ## Repository layout
 
 ```text
-df-environment/
+DeskSetup/
 ├── themes/                 # Theme metadata and, later, palette-agnostic components
 │   └── dark-forest/
 ├── palettes/               # Semantic token sets, independent of themes
@@ -43,7 +46,7 @@ df-environment/
 │   ├── shell/
 │   └── hardware/           # Hardware/display/device-specific fragments
 ├── docs/                   # Metadata conventions and migration boundaries
-├── df                      # Future CLI entry point (foundation stub only)
+├── desksetup               # Future CLI entry point (foundation stub only)
 ├── README.md
 └── .gitignore
 ```
@@ -56,7 +59,7 @@ Top-level directories:
   application. Hardware-dependent fragments live separately under
   `configurations/hardware/` and are never applied automatically.
 - `docs/` — lightweight conventions and migration notes.
-- `df` — reserved CLI entry point; currently only reports foundation status.
+- `desksetup` — reserved CLI entry point; currently only reports foundation status.
 - `docs/metadata.md` — minimal theme and palette metadata formats.
 - `docs/migration.md` — portability/private-data boundaries and Dark Forest
   migration candidates.
@@ -74,7 +77,7 @@ The future workflow will be incremental and non-destructive:
 5. Apply only on explicit confirmation and leave private user data untouched.
 
 None of the backup, restore, validation, or adapter engine is implemented in
-DF-01. The `./df` script is a placeholder for the future interface.
+DF-01. The `./desksetup` script is a placeholder for the future interface.
 
 ## Boundaries
 

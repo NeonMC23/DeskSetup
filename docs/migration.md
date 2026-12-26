@@ -1,7 +1,7 @@
 # Migration boundaries and Dark Forest inventory
 
-DF-01 records what should migrate into DF Environment later. Nothing is copied
-or applied automatically, and the live desktop and its backups are untouched.
+DF-01 records what should migrate into DeskSetup later. Nothing is copied or
+applied automatically, and the live desktop and its backups are untouched.
 
 ## Data boundaries
 
