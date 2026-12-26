@@ -1,9 +1,9 @@
 # DeskSetup Global CLI (Milestone 3)
 
-Status: **Global CLI architecture implemented with two fully integrated
-management domains: `topbar` (Milestone 3) and `kde-appearance` (Milestone 4).**
-Version: `0.4.0-milestone4` (development milestone; no release artifact is
-created).
+Status: **Global CLI architecture implemented with three fully integrated
+management domains: `topbar` (Milestone 3), `kde-appearance` (Milestone 4), and
+`dolphin` (Milestone 6).** Version: `0.6.0-milestone6` (development milestone;
+no release artifact is created).
 
 The repository-root `desksetup` executable is the unified entry point. It
 reuses the existing Top Bar lifecycle under `tools/topbar/` and adds the narrow
@@ -25,10 +25,12 @@ tools/desksetup/
 └── domains/
     ├── base.py                   domain contract, statuses, request/result types
     ├── topbar.py                 adapter over tools/topbar/lifecycle.py
-    └── kde_appearance.py         KDE appearance asset/settings adapter
+    ├── kde_appearance.py         KDE appearance asset/settings adapter
+    └── dolphin.py                Dolphin asset/settings adapter
 tools/topbar/lifecycle.py         existing canonical Top Bar lifecycle
 tools/topbar/build_stage.py       existing canonical Top Bar build pipeline
 themes/dark-forest/kde-appearance/  reviewed KDE appearance resources + manifest
+configurations/dolphin/resources/   reviewed Dolphin manifest + assets
 ```
 
 Responsibilities stay separated:
@@ -72,7 +74,8 @@ All commands support:
 
 - `--domain ID` — limit the operation to one domain. `status` shows every
   registered domain when omitted; non-status operations target every registered
-  domain when omitted. Today the only registered domain is `topbar`.
+  domain when omitted. Registered domains today are `topbar`, `kde-appearance`,
+  and `dolphin`.
 - `--json` — emit machine-readable JSON.
 - `--target-root PATH` — override the managed target root (default
   `~/.local/share`).
@@ -110,8 +113,8 @@ The `topbar` domain additionally accepts these canonical staging overrides on
 
 These correspond directly to the existing `tools/topbar/lifecycle.py` options;
 the direct lifecycle tool remains available for domain-specific use. The
-`kde-appearance` domain deliberately uses its canonical ownership manifest and
-rejects those Top Bar-specific overrides.
+`kde-appearance` and `dolphin` domains deliberately use their canonical
+ownership manifests and reject those Top Bar-specific overrides.
 
 ## Domain selection and status
 
@@ -212,6 +215,39 @@ Example:
 ./desksetup restore --domain kde-appearance --backup <backup-dir> --dry-run
 ```
 
+## Dolphin integration
+
+The `dolphin` domain is implemented in `tools/desksetup/domains/dolphin.py` and
+registered beside `topbar` and `kde-appearance`. It uses
+`tools/desksetup/managed_resources.py` for a narrow reviewed portable set:
+
+- 2 managed files: original Dark Forest Dolphin `forest.qss` under the user
+  config root (`dolphin/forest.qss`) and `dark-forest-dolphin.svg` under the
+  user data root (`icons/hicolor/scalable/apps/…`);
+- 24 explicit `dolphinrc` keys covering General display/navigation options,
+  Columns/Compact/Details/Icons view appearance, and Places panel icon size;
+- 1 external application prerequisite (`dolphin`, `LGPL-2.0-or-later`) that is
+  never bundled or managed as an asset.
+
+Only exact managed files and exact single-line `dolphinrc` keys are owned.
+Bookmarks/places, recent files/history, open tabs/splits/sessions, window and
+per-directory view metadata, launcher overrides with personal paths,
+`dolphinui.rc`, preview plugin lists, MIME associations, and full live config
+files are excluded. Backups store managed files and explicit original key
+values/absence markers, never full `dolphinrc` content. See
+[`dolphin.md`](dolphin.md) for the audit, defaults, provenance, exclusions, and
+lifecycle details.
+
+Example:
+
+```sh
+./desksetup status --domain dolphin --json
+./desksetup build --domain dolphin
+./desksetup install --domain dolphin --dry-run
+./desksetup verify --domain dolphin
+./desksetup restore --domain dolphin --backup <backup-dir> --dry-run
+```
+
 ## Dry-run and execution semantics
 
 - `install`, `update`, `restore`, and `recover` require an explicit command
@@ -242,7 +278,7 @@ Success JSON for operations has this shape:
 {
   "schemaVersion": 1,
   "command": "verify",
-  "version": "0.4.0-milestone4",
+  "version": "0.6.0-milestone6",
   "ok": true,
   "exitCode": 0,
   "dryRun": false,
@@ -285,8 +321,8 @@ automatic plugin loading or configuration language in this milestone:
    - `execute(command, request)` delegating to the domain's own implementation;
    - optional `preflight(request)` and `format_result(command, result)`.
 2. Register it in `tools/desksetup/builtin_domains.py` with
-   `registry.register(MyDomain())`; `topbar` and `kde-appearance` are currently
-   registered.
+   `registry.register(MyDomain())`; `topbar`, `kde-appearance`, and `dolphin`
+   are currently registered.
 3. Store local state under `request.state_dir_for(domain_id)` so the shared
    state layout remains `<state-root>/<domain-id>/`.
 4. Reuse `managed_resources.py` when the domain is a narrow file/config-key set,
@@ -308,21 +344,31 @@ Genuinely supported today:
   status, install, update, backup, verify, restore, and recovery for the narrow
   Forest color scheme, DarkForest Aurorae theme, and five reviewed KDE selection
   keys; external Colloid packages remain prerequisites, not bundled assets.
+- **Dolphin (`dolphin`)**: build/validate ownership manifest, status, install,
+  update, backup, verify, restore, and recovery for the original Dark Forest
+  Dolphin QSS/icon assets and 24 reviewed `dolphinrc` display/view keys;
+  bookmarks, sessions, per-directory metadata, launcher overrides with personal
+  paths, and full live config copies are excluded.
 
 Not yet implemented as management domains:
 
 - CachyOS system configuration and machine-specific profiles.
 - Broader KDE Plasma/KWin configuration outside the reviewed appearance subset
   (panels, widgets, activities, fonts, wallpaper, display/output state).
-- Applications such as Dolphin.
+- Other applications and application-specific preferences beyond the narrow
+  Dolphin subset (for example Dolphin `KFileDialog Settings`/`dolphinui.rc`,
+  Ghostty, terminal, shell, and Fastfetch).
 - Shell environment (Bash, ble.sh, Starship, Fastfetch) and user tools.
-- Theme/palette adapters beyond the reviewed KDE appearance subset, icon/cursor
-  asset package management, and cross-domain combined backups.
+- Theme/palette adapters beyond the reviewed KDE appearance/Dolphin subset,
+  icon/cursor asset package management, palette-token QSS generation, and
+  cross-domain combined backups.
 
 ## Tests
 
 ```sh
 python3 tests/cli/test_desksetup_cli.py
+python3 tests/desksetup/test_managed_resources.py
+python3 tests/dolphin/test_dolphin.py
 python3 tests/kde_appearance/test_kde_appearance.py
 python3 tests/topbar/static/test_topbar_sources.py
 python3 tests/topbar/static/test_topbar_licensing.py
@@ -335,6 +381,7 @@ CLI tests use isolated temporary target/state/config/stage roots and verify
 command parsing, orchestration, status classification, Top Bar delegation,
 dry-run safety, conflicts/adoption, backup/verify/restore/update/recovery
 behavior, platform/state helpers, license headers, and multi-domain
-registration. The KDE appearance suite adds manifest/licensing boundaries,
-source/stage integrity, KDE lifecycle safety, settings preservation, rollback,
-and interrupted recovery. Neither suite touches the live desktop.
+registration. The KDE appearance and Dolphin suites add manifest/licensing
+boundaries, config-root/data-root staging, source integrity, lifecycle safety,
+settings preservation, adoption, rollback, interrupted recovery, and their
+documentation invariants. No automated suite touches the live desktop.

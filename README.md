@@ -9,11 +9,12 @@ general-purpose configuration management framework.
 - Repository: <https://github.com/NeonMC23/DeskSetup>
 - Clone: `git clone https://github.com/NeonMC23/DeskSetup.git`
 
-The **global DeskSetup CLI** (`./desksetup`, version `0.4.0-milestone4`)
-provides a unified, domain-aware interface with two integrated management
-domains: **Top Bar** (`topbar`, Milestone 3) and **KDE Appearance**
-(`kde-appearance`, Milestone 4). Other Dark Forest files remain migration
-candidates, and the repository never modifies the live desktop automatically.
+The **global DeskSetup CLI** (`./desksetup`, version `0.6.0-milestone6`)
+provides a unified, domain-aware interface with three integrated management
+domains: **Top Bar** (`topbar`, Milestone 3), **KDE Appearance**
+(`kde-appearance`, Milestone 4), and **Dolphin** (`dolphin`, Milestone 6).
+Other Dark Forest files remain migration candidates, and the repository never
+modifies the live desktop automatically.
 
 ## Core concepts
 
@@ -44,7 +45,7 @@ DeskSetup/
 │   └── forest-sage/
 ├── configurations/         # Portable native application/desktop configurations
 │   ├── kde/
-│   ├── dolphin/
+│   ├── dolphin/            # Reviewed Dolphin manifest + source assets
 │   ├── ghostty/
 │   ├── shell/
 │   └── hardware/           # Hardware/display/device-specific fragments
@@ -65,6 +66,8 @@ Top-level directories:
 - `configurations/` — portable application and desktop settings grouped by
   application. Hardware-dependent fragments live separately under
   `configurations/hardware/` and are never applied automatically.
+  `configurations/dolphin/resources/` contains the reviewed Dolphin manifest
+  and source assets.
 - `tools/desksetup/` — global CLI parsing, orchestration, state/platform
   helpers, reusable managed-resource lifecycle, and management domain adapters.
 - `tools/topbar/` — existing Top Bar build/staging and lifecycle tooling.
@@ -76,6 +79,8 @@ Top-level directories:
 - `docs/cli.md` — CLI architecture, commands, statuses, safety, and examples.
 - `docs/kde-appearance.md` — KDE appearance inventory, provenance/licensing,
   lifecycle, and examples.
+- `docs/dolphin.md` — Dolphin audit, portable defaults, provenance/licensing,
+  exclusions, lifecycle, and examples.
 - `docs/metadata.md` — minimal theme and palette metadata formats.
 - `docs/migration.md` — portability/private-data boundaries and migration
   candidates.
@@ -99,9 +104,13 @@ management and domain-aware operations:
 ./desksetup status --domain kde-appearance
 ./desksetup install --domain kde-appearance --dry-run
 ./desksetup verify --domain kde-appearance
+
+./desksetup status --domain dolphin
+./desksetup install --domain dolphin --dry-run
+./desksetup verify --domain dolphin
 ```
 
-Two domains are genuinely supported today:
+Three domains are genuinely supported today:
 
 - **Top Bar (`topbar`)** — preserves the existing ownership, checksum, conflict,
   backup, rollback, recovery, and manual-panel-integration safeguards.
@@ -109,15 +118,20 @@ Two domains are genuinely supported today:
   Forest color scheme, DarkForest Aurorae decoration, and five explicit KDE
   selection keys, with external Colloid icon/cursor packages kept as
   non-bundled GPL prerequisites.
+- **Dolphin (`dolphin`)** — manages the original Dark Forest Dolphin QSS/icon
+  assets and 24 explicit `dolphinrc` display/view keys; bookmarks, sessions,
+  per-directory metadata, launcher overrides with personal paths, and full live
+  config copies are excluded.
 
-Other desktop components (broader KDE/Plasma configuration, apps, shell,
-theme/palette adapters, machine profiles) are future domains rather than
-placeholder implementations.
+Other desktop components (broader KDE/Plasma configuration, other applications,
+shell, theme/palette adapters, machine profiles) are future domains rather
+than placeholder implementations.
 
 Top Bar-specific lifecycle tooling remains under `tools/topbar/` and is
 documented in [`docs/topbar-lifecycle.md`](docs/topbar-lifecycle.md). KDE
 appearance ownership, licensing boundaries, and lifecycle details are in
-[`docs/kde-appearance.md`](docs/kde-appearance.md). See
+[`docs/kde-appearance.md`](docs/kde-appearance.md); Dolphin audit, defaults, and
+lifecycle details are in [`docs/dolphin.md`](docs/dolphin.md). See
 [`docs/cli.md`](docs/cli.md) for the complete command/option reference, domain
 registration contract, status model, JSON output, exit codes, and safety
 boundaries.
@@ -136,9 +150,9 @@ boundaries.
 
 ## License
 
-Original DeskSetup project code and the imported original Dark Forest Top Bar
-and KDE appearance sources are licensed under the **MIT License**, with
-copyright held by **NeonMC23** (`Copyright (c) 2026 NeonMC23`). See
+Original DeskSetup project code and the imported original Dark Forest Top Bar,
+KDE appearance, and Dolphin sources are licensed under the **MIT License**,
+with copyright held by **NeonMC23** (`Copyright (c) 2026 NeonMC23`). See
 [`LICENSE`](LICENSE).
 
 Third-party dependencies, installed system assets, and external services are
@@ -146,16 +160,16 @@ not bundled and retain their own licenses; DeskSetup's MIT grant does not
 relicense them. The excluded launcher SVG is not included and is not licensed
 under MIT. Colloid icon/cursor themes are external `GPL-3.0-or-later` packages,
 not repository assets. See [`docs/topbar-licensing.md`](docs/topbar-licensing.md)
-and [`docs/kde-appearance.md`](docs/kde-appearance.md) for scope, dependency
-notes, and remaining caveats.
+and [`docs/kde-appearance.md`](docs/kde-appearance.md) / [`docs/dolphin.md`](docs/dolphin.md)
+for scope, dependency notes, and remaining caveats.
 
 ## Status
 
-- Global CLI architecture and command interface implemented (Milestones 3–4,
-  `0.4.0-milestone4`): status, build, validate, install, update, backup,
+- Global CLI architecture and command interface implemented (Milestones 3–6,
+  `0.6.0-milestone6`): status, build, validate, install, update, backup,
   verify, restore, and recover with domain-aware selection, dry-run support,
   human/JSON output, and explicit exit codes.
-- **Supported domains:** `topbar` and `kde-appearance`.
+- **Supported domains:** `topbar`, `kde-appearance`, and `dolphin`.
   - The Dark Forest Top Bar source (five applets including Active Window
     Indicator, plus shared styles) and its build/staging/lifecycle tooling are
     integrated; see [`docs/topbar.md`](docs/topbar.md) and
@@ -165,9 +179,12 @@ notes, and remaining caveats.
     global CLI on 2026-12-26 and visually accepted by the user (manual
     acceptance evidence, current state only). See
     [`docs/kde-appearance.md`](docs/kde-appearance.md).
+  - Dolphin manages two original Dark Forest assets and 24 explicit portable
+    `dolphinrc` display/view keys in isolated-tested implementation only; see
+    [`docs/dolphin.md`](docs/dolphin.md).
 - **Future domains:** CachyOS/system profiles, broader KDE Plasma/KWin
-  configuration outside the reviewed appearance subset, panels/widgets,
-  applications, shell environment, and additional theme/palette/asset adapters
-  are not yet implemented.
+  configuration outside the reviewed appearance subset, panels/widgets, other
+  applications beyond the narrow Dolphin subset, shell environment, and
+  additional theme/palette/asset adapters are not yet implemented.
 - Repository original project code is MIT-licensed; third-party material and
   the excluded launcher SVG remain separately governed as documented.
