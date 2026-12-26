@@ -7,7 +7,7 @@
   "description": "Narrow reviewed portable Dolphin subset: original Dark Forest QSS/icon assets and explicit dolphinrc display/view keys.",
   "license": "MIT",
   "provenance": {
-    "summary": "Repository-bundled files are original Dark Forest project resources. Dolphin/KDE/Qt remain external LGPL-licensed applications/libraries and are never bundled.",
+    "summary": "Repository-bundled files are original Dark Forest/DeskSetup project resources for Dolphin styling, icon, and portable QSS activation. Dolphin/KDE/Qt remain external LGPL-licensed applications/libraries and are never bundled.",
     "excluded": [
       "Full live dolphinrc copies",
       "Bookmarks, places, recent files, and history",
@@ -15,8 +15,8 @@
       "Runtime dolphin state and session files",
       "Per-directory view_properties metadata/xattrs",
       "dolphinui.rc KXmlGui layout state and Ghostty service-menu action coupling",
-      "org.kde.dolphin.desktop launcher override containing a personal absolute QSS path",
-      "MIME associations and unrelated KDE configuration"
+      "MIME associations and unrelated KDE configuration",
+      "Personal absolute-path content from any pre-existing live launcher override (never imported; if adopted, preserved only in local private backups)"
     ]
   },
   "ownedDirectories": [],
@@ -35,6 +35,27 @@
     }
   ],
   "files": [
+    {
+      "source": "applications/org.kde.dolphin.desktop",
+      "target": "applications/org.kde.dolphin.desktop",
+      "role": "Portable user-level Dolphin desktop entry activating the managed wrapper",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original minimal DeskSetup user-level desktop entry; contains no personal paths; invokes the managed wrapper through standard $HOME expansion and preserves core Dolphin desktop metadata.",
+      "sha256": "551b8bc645ff4986f9cbf7428b49fa2defc8ab0f99f9c0d054d9372cd7c5988e",
+      "size": 368
+    },
+    {
+      "source": "bin/dark-forest-dolphin",
+      "target": "desksetup/dolphin/dark-forest-dolphin",
+      "role": "Portable Dark Forest Dolphin QSS launcher wrapper",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original DeskSetup launcher wrapper authored for this project; no third-party code embedded; resolves XDG_CONFIG_HOME/HOME at launch time and invokes /usr/bin/dolphin with -stylesheet.",
+      "sha256": "8fd3ce05e0a97e5ddbbc7de4ac7e019c9587c80f2c4aa4917175c9875dc18dd3",
+      "size": 484,
+      "mode": "0755"
+    },
     {
       "source": "forest.qss",
       "target": "dolphin/forest.qss",

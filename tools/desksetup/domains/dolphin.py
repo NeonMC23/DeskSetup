@@ -61,6 +61,15 @@ EXPECTED_FILES = {
         "source": "assets/dark-forest-dolphin.svg",
         "root": "data",
     },
+    "desksetup/dolphin/dark-forest-dolphin": {
+        "source": "bin/dark-forest-dolphin",
+        "root": "data",
+        "mode": "0755",
+    },
+    "applications/org.kde.dolphin.desktop": {
+        "source": "applications/org.kde.dolphin.desktop",
+        "root": "data",
+    },
 }
 EXPECTED_SETTINGS = {
     ("General", "AlwaysShowTabBar"): "true",
@@ -109,7 +118,7 @@ def validate_manifest(manifest: dict) -> None:
     targets = [entry.get("target") for entry in files if isinstance(entry, dict)]
     if len(files) != len(EXPECTED_FILES) or set(targets) != set(EXPECTED_FILES):
         raise resources.ResourceLifecycleError(
-            "Dolphin manifest file targets differ from the approved two-file scope"
+            "Dolphin manifest file targets differ from the approved activation scope"
         )
     for entry in files:
         target = entry.get("target")
@@ -125,6 +134,11 @@ def validate_manifest(manifest: dict) -> None:
         if expected["root"] == "config" and entry.get("root") != "config":
             raise resources.ResourceLifecycleError(
                 "config-root Dolphin file must explicitly declare root=config"
+            )
+        if resources.validate_file_mode(entry.get("mode")) != expected.get("mode"):
+            raise resources.ResourceLifecycleError(
+                f"file mode mismatch for {target}: "
+                f"expected {expected.get('mode')!r}, got {entry.get('mode')!r}"
             )
         for key in ("role", "origin", "license", "licenseEvidence"):
             if not isinstance(entry.get(key), str) or not entry[key]:
@@ -205,6 +219,7 @@ def _expected_manifest_brief() -> dict:
             "size": entry["size"],
         }
         item.update(resources.file_root_fields(entry))
+        item.update(resources.file_mode_fields(entry))
         files.append(item)
     return {
         "files": files,

@@ -156,7 +156,7 @@ class DolphinDomainTests(unittest.TestCase):
             {entry["target"] for entry in manifest["files"]},
             set(EXPECTED_FILES),
         )
-        self.assertEqual(len(manifest["files"]), 2)
+        self.assertEqual(len(manifest["files"]), 4)
         self.assertEqual(len(manifest["settings"]), 24)
         self.assertEqual(
             {(e["group"], e["key"]): e["value"] for e in manifest["settings"]},
@@ -220,8 +220,8 @@ class DolphinDomainTests(unittest.TestCase):
         # third-party assets may appear in the Dolphin resource tree.
         forbidden_names = {
             "dolphinrc", "dolphinstaterc", "dolphinui.rc",
-            "user-places.xbel", "org.kde.dolphin.desktop",
-            "mimeapps.list", "kdeglobals", "plasma-org.kde.plasma.desktop-appletsrc",
+            "user-places.xbel", "mimeapps.list", "kdeglobals",
+            "plasma-org.kde.plasma.desktop-appletsrc",
         }
         for path in SOURCE_DIR.rglob("*"):
             if path.is_file():
@@ -304,7 +304,7 @@ class DolphinDomainTests(unittest.TestCase):
         self.assertTrue(build["ok"])
         self.assertEqual(build["command"], "build")
         stage = build["domains"][0]["result"]["stage"]
-        self.assertEqual(stage["fileCount"], 2)
+        self.assertEqual(stage["fileCount"], 4)
         self.assertEqual(stage["settingCount"], 24)
         self.assertEqual(stage["packageDigest"], self.stage_digest)
         self.assertEqual(
@@ -447,7 +447,7 @@ class DolphinDomainTests(unittest.TestCase):
             self.assertTrue(adopted["ok"])
             adopted_result = adopted["domains"][0]["result"]
             self.assertTrue(adopted_result["verification"]["ok"])
-            self.assertEqual(adopted_result["verification"]["checkedFiles"], 2)
+            self.assertEqual(adopted_result["verification"]["checkedFiles"], 4)
             self.assertEqual(adopted_result["verification"]["checkedSettings"], 24)
             self.assertEqual(sha256_file(qss_target), sha256_file(QSS_SOURCE))
             self.assertEqual(sha256_file(icon_target), sha256_file(ICON_SOURCE))
@@ -468,7 +468,7 @@ class DolphinDomainTests(unittest.TestCase):
                 (backups[0] / "BACKUP_MANIFEST.json").read_text(encoding="utf-8")
             )
             entries = {entry["id"]: entry for entry in backup_manifest["entries"]}
-            self.assertEqual(len(entries), 26)
+            self.assertEqual(len(entries), 28)
             self.assertEqual(entries[QSS_TARGET]["origin"], "adopted-existing")
             self.assertEqual(entries[QSS_TARGET]["root"], "config")
             self.assertEqual(entries[QSS_TARGET]["sha256"], hashlib.sha256(original_qss).hexdigest())
@@ -515,7 +515,7 @@ class DolphinDomainTests(unittest.TestCase):
             self.assertTrue(installed["ok"])
             result = installed["domains"][0]["result"]
             self.assertTrue(result["verification"]["ok"])
-            self.assertEqual(result["verification"]["checkedFiles"], 2)
+            self.assertEqual(result["verification"]["checkedFiles"], 4)
             self.assertEqual(result["verification"]["checkedSettings"], 24)
             qss_target = config / QSS_TARGET
             icon_target = root / "share" / ICON_TARGET
@@ -535,7 +535,7 @@ class DolphinDomainTests(unittest.TestCase):
             status, _ = self.run_json(["status", *args])
             domain = status["domains"][0]
             self.assertEqual(domain["status"], "installed")
-            self.assertEqual(domain["details"]["managedFiles"], 2)
+            self.assertEqual(domain["details"]["managedFiles"], 4)
             self.assertEqual(domain["details"]["managedSettings"], 24)
             self.assertTrue(domain["details"]["verification"]["ok"])
             self.assertFalse(domain["details"]["runtimeActivationSupported"])
@@ -549,15 +549,15 @@ class DolphinDomainTests(unittest.TestCase):
 
             verify, _ = self.run_json(["verify", *base_args])
             self.assertTrue(verify["ok"])
-            self.assertEqual(verify["domains"][0]["result"]["checkedFiles"], 2)
+            self.assertEqual(verify["domains"][0]["result"]["checkedFiles"], 4)
             self.assertEqual(verify["domains"][0]["result"]["checkedSettings"], 24)
 
             backup, _ = self.run_json(["backup", *base_args, "--label", "cli-dolphin-test"])
             self.assertTrue(backup["ok"])
             backup_result = backup["domains"][0]["result"]
             self.assertTrue(backup_result["verified"])
-            self.assertEqual(backup_result["backup"]["entryCount"], 26)
-            self.assertEqual(backup_result["backup"]["fileCount"], 2)
+            self.assertEqual(backup_result["backup"]["entryCount"], 28)
+            self.assertEqual(backup_result["backup"]["fileCount"], 4)
             self.assertEqual(backup_result["backup"]["settingCount"], 24)
             backup_dir = Path(backup_result["backup"]["destination"])
             self.assertTrue(backup_dir.name.endswith("-cli-dolphin-test"))
@@ -571,7 +571,7 @@ class DolphinDomainTests(unittest.TestCase):
             vb_result = verify_backup["domains"][0]["result"]
             self.assertEqual(vb_result["kind"], "backup")
             self.assertTrue(vb_result["ok"])
-            self.assertEqual(vb_result["fileCount"], 2)
+            self.assertEqual(vb_result["fileCount"], 4)
             self.assertEqual(vb_result["settingCount"], 24)
 
             qss_hash = sha256_file(qss_target)
@@ -893,8 +893,15 @@ class DolphinDomainTests(unittest.TestCase):
                 "license": "MIT",
             })
         )
-        expect_invalid(lambda m: m["files"][0].__setitem__("root", "data"))
-        expect_invalid(lambda m: m["files"][1].__setitem__("origin", "third-party"))
+        def file_entry(manifest, target):
+            return next(
+                entry for entry in manifest["files"] if entry["target"] == target
+            )
+
+        expect_invalid(lambda m: file_entry(m, QSS_TARGET).__setitem__("root", "data"))
+        expect_invalid(
+            lambda m: file_entry(m, ICON_TARGET).__setitem__("origin", "third-party")
+        )
         expect_invalid(lambda m: m["files"].append({
             "source": "forest.qss",
             "target": "dolphinui.rc",

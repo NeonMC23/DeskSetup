@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Dolphin
+GenericName=File Manager
+Comment=Manage your files
+Exec=/bin/sh -c "exec \\"\\$HOME/.local/share/desksetup/dolphin/dark-forest-dolphin\\" \\"\\$@\\"" sh %U
+Icon=dark-forest-dolphin
+Terminal=false
+Categories=Qt;KDE;System;FileTools;FileManager;
+MimeType=inode/directory;
+StartupWMClass=dolphin
+X-DocPath=dolphin/index.html

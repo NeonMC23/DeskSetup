@@ -1,0 +1,12 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 NeonMC23
+# Dark Forest Dolphin portable stylesheet launcher.
+set -eu
+config_home="${XDG_CONFIG_HOME:-${HOME:?HOME is not set}/.config}"
+qss="$config_home/dolphin/forest.qss"
+if [ ! -f "$qss" ] || [ ! -r "$qss" ]; then
+    printf '%s\n' "dark-forest-dolphin: warning: stylesheet not found: $qss; launching Dolphin without Dark Forest QSS" >&2
+    exec /usr/bin/dolphin "$@"
+fi
+exec /usr/bin/dolphin -stylesheet "$qss" "$@"
