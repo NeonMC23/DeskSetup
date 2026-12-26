@@ -1,0 +1,56 @@
+# Dark Forest — Ghostty configuration
+# Managed by DeskSetup: portable appearance and behavior settings only.
+
+# Typography
+font-family = JetBrains Mono
+font-family = Iosevka NF
+font-style = Medium
+font-size = 10
+
+# Window
+window-theme = ghostty
+window-decoration = auto
+window-width = 124
+window-height = 30
+background-opacity = 0.64
+background-blur = true
+window-padding-x = 0
+window-padding-y = 0
+window-padding-balance = true
+
+# Cursor
+cursor-style = block
+cursor-color = #A7C080
+cursor-text = #282828
+
+# Selection
+selection-background = #4B565C
+selection-foreground = #D3C6AA
+
+# Main colors
+background = #282828
+foreground = #D3C6AA
+
+# ANSI palette (Forest Retro — Everforest x Gruvbox)
+palette = 0=#282828
+palette = 1=#E67E80
+palette = 2=#A7C080
+palette = 3=#DBBC7F
+palette = 4=#7FBBB3
+palette = 5=#D699B6
+palette = 6=#83C092
+palette = 7=#D3C6AA
+
+# Bright ANSI palette
+palette = 8=#4B565C
+palette = 9=#F08383
+palette = 10=#B7D18A
+palette = 11=#E7C987
+palette = 12=#8FC7BE
+palette = 13=#DFABC5
+palette = 14=#91CFA0
+palette = 15=#F2EFDF
+
+# GTK tabs and toolbar (Linux)
+gtk-wide-tabs = false
+gtk-toolbar-style = flat

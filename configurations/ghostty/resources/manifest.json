@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "id": "dark-forest-ghostty-config",
+  "domain": "ghostty",
+  "hashAlgorithm": "sha256",
+  "name": "Dark Forest Ghostty Configuration",
+  "description": "Reviewed portable Ghostty terminal appearance and behavior configuration; preserves the accepted inline Forest Retro \u2014 Everforest x Gruvbox palette and 124x30 initial-window target.",
+  "license": "MIT",
+  "provenance": {
+    "summary": "Cleaned DeskSetup-reviewed Ghostty configuration derived from the accepted local terminal settings. The inline palette values are preserved as configuration data; no named theme, third-party assets, fonts or personal paths are bundled.",
+    "palette": "Forest Retro \u2014 Everforest x Gruvbox inline palette retained as observed configuration values; no attribution is invented and no upstream theme assets are bundled.",
+    "excluded": [
+      "Alternate ghostty/config.ghostty override file (never modified or adopted)",
+      "Historical ghostty/config.backup file",
+      "Runtime/platform defaults such as command, working-directory, click-repeat-interval, gtk-single-instance and auto-update-channel",
+      "Custom keybindings (none configured; Ghostty package defaults apply)",
+      "Fonts, fontconfig files, named theme files, desktop entries, autostart, window state, cache and local state",
+      "Shell integration, Bash, ble.sh, Starship and Fastfetch configuration",
+      "Personal absolute paths, private comments, secrets and machine-specific runtime state"
+    ]
+  },
+  "ownedDirectories": [],
+  "prerequisites": [
+    {
+      "id": "ghostty",
+      "kind": "external-application",
+      "identifier": "ghostty",
+      "package": "ghostty",
+      "observedVersion": "1.4.0-2.1",
+      "upstream": "https://ghostty.org/",
+      "license": "MIT",
+      "bundled": false,
+      "managedAssets": false,
+      "required": true,
+      "purpose": "Ghostty terminal runtime and configuration validation commands (+validate-config, +show-config); not bundled or modified."
+    },
+    {
+      "id": "noto-fonts",
+      "kind": "external-font",
+      "identifier": "Noto Sans Mono",
+      "package": "noto-fonts",
+      "observedVersion": "1:2026.12.01-1",
+      "upstream": "https://fonts.google.com/noto",
+      "license": "OFL-1.1-no-RFN",
+      "bundled": false,
+      "managedAssets": false,
+      "required": false,
+      "purpose": "Observed fontconfig fallback (Noto Sans Mono Medium) when the primary JetBrains Mono family is unavailable; not bundled."
+    },
+    {
+      "id": "noto-fonts-emoji",
+      "kind": "external-font",
+      "identifier": "Noto Color Emoji",
+      "package": "noto-fonts-emoji",
+      "observedVersion": "1:20260924-1",
+      "upstream": "https://fonts.google.com/noto",
+      "license": "OFL-1.1-no-RFN",
+      "bundled": false,
+      "managedAssets": false,
+      "required": false,
+      "purpose": "Observed emoji fallback; not bundled."
+    },
+    {
+      "id": "iosevka-nerd-font",
+      "kind": "external-font",
+      "identifier": "Iosevka NF",
+      "package": "manual/user-installed (not package-owned during audit)",
+      "observedVersion": "local font files present; not package-owned during audit",
+      "upstream": "unresolved (verify from authoritative source)",
+      "license": "unresolved (verify from authoritative source)",
+      "bundled": false,
+      "managedAssets": false,
+      "required": false,
+      "purpose": "Optional Nerd Font glyph coverage fallback when installed; package ownership, provenance and licensing remain unresolved and no font files are bundled."
+    },
+    {
+      "id": "kwin-blur",
+      "kind": "external-runtime",
+      "identifier": "KWin/Wayland background blur",
+      "package": "kwin",
+      "observedVersion": "6.8.4-3.1",
+      "upstream": "https://kde.org/plasma-desktop/",
+      "license": "LGPL-2.0-or-later",
+      "bundled": false,
+      "managedAssets": false,
+      "required": false,
+      "purpose": "Wayland compositor support for background-blur (ext-background-effect-v1 on Wayland); observed with KWin 6.8.4, not bundled."
+    }
+  ],
+  "files": [
+    {
+      "source": "config",
+      "target": "ghostty/config",
+      "root": "config",
+      "mode": "0644",
+      "role": "Dark Forest portable Ghostty terminal configuration",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Cleaned DeskSetup-authored Ghostty configuration derived from the accepted local settings; no third-party assets, code, fonts or personal paths are included.",
+      "sha256": "163fcb06a1f7b3930497a20db7d3d1cf31f4790f9285ac542af974f616436458",
+      "size": 1124
+    }
+  ],
+  "settings": [],
+  "validation": {
+    "tool": "ghostty",
+    "testedVersion": "1.4.0-2.1",
+    "commands": [
+      "+validate-config",
+      "+show-config"
+    ],
+    "expectedEffective": {
+      "font-family": [
+        "JetBrains Mono",
+        "Iosevka NF"
+      ],
+      "font-style": [
+        "Medium"
+      ],
+      "font-size": [
+        "10"
+      ],
+      "background": [
+        "#282828"
+      ],
+      "foreground": [
+        "#d3c6aa"
+      ],
+      "selection-background": [
+        "#4b565c"
+      ],
+      "selection-foreground": [
+        "#d3c6aa"
+      ],
+      "cursor-color": [
+        "#a7c080"
+      ],
+      "cursor-text": [
+        "#282828"
+      ],
+      "palette": [
+        "0=#282828",
+        "1=#e67e80",
+        "2=#a7c080",
+        "3=#dbbc7f",
+        "4=#7fbbb3",
+        "5=#d699b6",
+        "6=#83c092",
+        "7=#d3c6aa",
+        "8=#4b565c",
+        "9=#f08383",
+        "10=#b7d18a",
+        "11=#e7c987",
+        "12=#8fc7be",
+        "13=#dfabc5",
+        "14=#91cfa0",
+        "15=#f2efdf"
+      ],
+      "background-opacity": [
+        "0.64"
+      ],
+      "background-blur": [
+        "true"
+      ],
+      "window-padding-x": [
+        "0"
+      ],
+      "window-padding-y": [
+        "0"
+      ],
+      "window-padding-balance": [
+        "true"
+      ],
+      "window-theme": [
+        "ghostty"
+      ],
+      "window-height": [
+        "30"
+      ],
+      "window-width": [
+        "124"
+      ],
+      "gtk-toolbar-style": [
+        "flat"
+      ],
+      "gtk-wide-tabs": [
+        "false"
+      ]
+    },
+    "explicitDefaultSettings": {
+      "cursor-style": "block",
+      "window-decoration": "auto"
+    }
+  }
+}
