@@ -1,0 +1,917 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 NeonMC23
+"""Repository-only tests for the portable KDE / Plasma settings domain."""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+REPO = Path(__file__).resolve().parents[2]
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+
+from tools.desksetup import cli as cli_module  # noqa: E402
+from tools.desksetup import managed_resources as resources  # noqa: E402
+from tools.desksetup.builtin_domains import builtin_registry  # noqa: E402
+from tools.desksetup.domains.base import (  # noqa: E402
+    DomainOperationError,
+    OperationRequest,
+)
+from tools.desksetup.domains.kde_plasma import (  # noqa: E402
+    DOMAIN_ID,
+    EXPECTED_SETTINGS,
+    KdePlasmaDomain,
+    MANIFEST_PATH,
+    SOURCE_DIR,
+    validate_manifest,
+)
+
+CLI = REPO / "desksetup"
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def snapshot_tree(root: Path) -> dict[str, str]:
+    if not root.exists():
+        return {}
+    return {
+        path.relative_to(root).as_posix(): sha256_file(path)
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+    }
+
+
+def setting_id(group: str, key: str, config_file: str = "kwinrc") -> str:
+    return f"{config_file} [{group}] {key}"
+
+
+class KdePlasmaDomainTests(unittest.TestCase):
+    maxDiff = None
+
+    @classmethod
+    def setUpClass(cls):
+        cls._tmp = tempfile.TemporaryDirectory(prefix="desksetup-kde-plasma-tests-")
+        cls.base = Path(cls._tmp.name)
+        cls.class_stage = cls.base / "class-stage"
+        proc = cls._run_cli_static([
+            "build",
+            "--domain", DOMAIN_ID,
+            "--stage-dir", str(cls.class_stage),
+            "--target-root", str(cls.base / "unused-share"),
+            "--state-root", str(cls.base / "unused-state"),
+            "--config-root", str(cls.base / "unused-config"),
+            "--json",
+        ])
+        cls.build_payload = json.loads(proc.stdout)
+        cls.stage_manifest = json.loads(
+            (cls.class_stage / "STAGE_MANIFEST.json").read_text(encoding="utf-8")
+        )
+        cls.stage_digest = cls.build_payload["domains"][0]["result"]["stage"][
+            "packageDigest"
+        ]
+        cls.manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
+
+    @staticmethod
+    def _env() -> dict[str, str]:
+        env = os.environ.copy()
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        return env
+
+    @classmethod
+    def _run_cli_static(
+        cls, args: list[str], expect: int = 0, timeout: int = 120, env=None
+    ) -> subprocess.CompletedProcess:
+        proc = subprocess.run(
+            [str(CLI), *args],
+            cwd=str(REPO),
+            env=cls._env() if env is None else env,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+        if proc.returncode != expect:
+            raise AssertionError(
+                f"unexpected CLI exit for {args}: got {proc.returncode}, "
+                f"expected {expect}\nstdout={proc.stdout}\nstderr={proc.stderr}"
+            )
+        return proc
+
+    def run_cli(
+        self, args: list[str], expect: int = 0, env=None
+    ) -> subprocess.CompletedProcess:
+        return self._run_cli_static(args, expect=expect, env=env)
+
+    def run_json(
+        self, args: list[str], expect: int = 0, env=None
+    ) -> tuple[dict, subprocess.CompletedProcess]:
+        command = list(args)
+        if "--json" not in command:
+            command.append("--json")
+        proc = self.run_cli(command, expect=expect, env=env)
+        try:
+            payload = json.loads(proc.stdout)
+        except json.JSONDecodeError as exc:
+            self.fail(
+                f"invalid JSON output for {command}: {exc}\n"
+                f"stdout={proc.stdout}\nstderr={proc.stderr}"
+            )
+        return payload, proc
+
+    @staticmethod
+    def isolated_args(root: Path, *, stage: Path | None = None) -> list[str]:
+        args = [
+            "--domain", DOMAIN_ID,
+            "--target-root", str(root / "share"),
+            "--state-root", str(root / "state"),
+            "--config-root", str(root / "config"),
+        ]
+        if stage is not None:
+            args += ["--stage-dir", str(stage)]
+        return args
+
+    def test_01_manifest_inventory_ownership_and_licensing(self):
+        manifest = self.manifest
+        validate_manifest(manifest)
+        self.assertEqual(manifest["license"], "MIT")
+        self.assertEqual(manifest["domain"], DOMAIN_ID)
+        self.assertEqual(manifest["files"], [])
+        self.assertEqual(manifest["ownedDirectories"], [])
+        self.assertEqual(len(manifest["settings"]), 9)
+        self.assertEqual(
+            {
+                (e["configFile"], e["group"], e["key"]): e["value"]
+                for e in manifest["settings"]
+            },
+            EXPECTED_SETTINGS,
+        )
+        actual_sources = {
+            path.relative_to(SOURCE_DIR).as_posix()
+            for path in SOURCE_DIR.rglob("*")
+            if path.is_file() or path.is_symlink()
+        }
+        self.assertEqual(actual_sources, {"manifest.json"})
+        for entry in manifest["settings"]:
+            self.assertEqual(entry["origin"], "reviewed-portable-kde-plasma-preference")
+            self.assertEqual(entry["license"], "MIT")
+            self.assertTrue(entry["role"])
+
+        prereqs = {item["id"]: item for item in manifest["prerequisites"]}
+        self.assertEqual(set(prereqs), {"kwin", "plasma-workspace", "libplasma"})
+        for item in prereqs.values():
+            self.assertFalse(item["bundled"])
+            self.assertFalse(item["managedAssets"])
+            self.assertEqual(item["license"], "LGPL-2.0-or-later")
+            self.assertTrue(item["observedVersion"])
+            self.assertTrue(item["upstream"])
+
+        for path in (
+            REPO / "tools/desksetup/domains/kde_plasma.py",
+            REPO / "tests/kde_plasma/test_kde_plasma.py",
+        ):
+            head = "\n".join(path.read_text(encoding="utf-8").splitlines()[:6])
+            self.assertIn("SPDX-License-Identifier: MIT", head)
+            self.assertIn("Copyright (c) 2026 NeonMC23", head)
+
+    def test_02_global_cli_four_domain_status_and_registration(self):
+        registry = builtin_registry()
+        self.assertEqual(
+            registry.ids(),
+            ("topbar", "kde-appearance", "dolphin", "kde-plasma"),
+        )
+        domain = registry.require("kde-plasma")
+        self.assertEqual(
+            list(domain.descriptor.capabilities),
+            [
+                "status", "build", "validate", "install", "update",
+                "backup", "verify", "restore", "recover",
+            ],
+        )
+        self.assertEqual(
+            domain.descriptor.expected_environment,
+            "Linux + KDE Plasma 6 (KWin 6.8+)",
+        )
+        with tempfile.TemporaryDirectory(prefix="desksetup-kde-plasma-multi-") as tmp:
+            root = Path(tmp)
+            out, err = io.StringIO(), io.StringIO()
+            exit_code = cli_module.main(
+                [
+                    "status",
+                    "--target-root", str(root / "share"),
+                    "--state-root", str(root / "state"),
+                    "--config-root", str(root / "config"),
+                    "--json",
+                ],
+                registry=registry,
+                stdout=out,
+                stderr=err,
+            )
+            self.assertEqual(exit_code, 0)
+            payload = json.loads(out.getvalue())
+            self.assertEqual(
+                [item["id"] for item in payload["domains"]],
+                ["topbar", "kde-appearance", "dolphin", "kde-plasma"],
+            )
+            self.assertEqual(
+                [item["status"] for item in payload["domains"]],
+                ["supported", "supported", "supported", "supported"],
+            )
+            kp = payload["domains"][3]
+            self.assertEqual(kp["id"], "kde-plasma")
+            self.assertEqual(
+                [item["id"] for item in kp["details"]["externalPrerequisites"]],
+                ["kwin", "plasma-workspace", "libplasma"],
+            )
+            self.assertFalse(kp["details"]["runtimeActivationSupported"])
+            for leaf in ("share", "state", "config"):
+                self.assertFalse((root / leaf).exists())
+
+            isolated = self.isolated_args(root, stage=root / "missing-stage")
+            status, _ = self.run_json(["status", *isolated])
+            self.assertEqual(status["domains"][0]["status"], "supported")
+
+            human = self.run_cli([
+                "status",
+                "--target-root", str(root / "share"),
+                "--state-root", str(root / "state"),
+                "--config-root", str(root / "config"),
+            ])
+            self.assertIn("DOMAIN kde-plasma status=supported", human.stdout)
+            self.assertIn("external_prerequisites: 3", human.stdout)
+
+            rejected, _ = self.run_json(
+                [
+                    "build", "--domain", DOMAIN_ID,
+                    "--stage-dir", str(root / "stage"),
+                    "--source-dir", str(SOURCE_DIR),
+                ],
+                expect=1,
+            )
+            self.assertIn("Top Bar-only", rejected["domains"][0]["error"])
+
+    def test_03_build_validate_and_stage_tamper_detection(self):
+        build = self.build_payload
+        self.assertTrue(build["ok"])
+        stage = build["domains"][0]["result"]["stage"]
+        self.assertEqual(stage["fileCount"], 0)
+        self.assertEqual(stage["settingCount"], 9)
+        self.assertEqual(stage["packageDigest"], self.stage_digest)
+        self.assertEqual(self.stage_manifest["files"], [])
+        self.assertEqual(len(self.stage_manifest["settings"]), 9)
+        self.assertEqual(
+            self.stage_manifest["sourceManifest"]["sha256"], sha256_file(MANIFEST_PATH)
+        )
+        validate, _ = self.run_json([
+            "validate",
+            "--domain", DOMAIN_ID,
+            "--stage-dir", str(self.class_stage),
+        ])
+        self.assertTrue(validate["ok"])
+        self.assertEqual(
+            validate["domains"][0]["result"]["stage"]["packageDigest"],
+            self.stage_digest,
+        )
+
+        with tempfile.TemporaryDirectory(prefix="desksetup-kde-plasma-tamper-") as tmp:
+            tampered = Path(tmp) / "stage"
+            shutil.copytree(self.class_stage, tampered)
+            manifest_file = tampered / "STAGE_MANIFEST.json"
+            data = json.loads(manifest_file.read_text(encoding="utf-8"))
+            data["settings"][0]["value"] = "false"
+            manifest_file.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+            invalid, _ = self.run_json(
+                [
+                    "validate",
+                    "--domain", DOMAIN_ID,
+                    "--stage-dir", str(tampered),
+                ],
+                expect=1,
+            )
+            self.assertFalse(invalid["ok"])
+            self.assertIn("differ", invalid["domains"][0]["error"].lower())
+
+    def test_04_status_unmanaged_detection_and_no_side_effects(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-kde-plasma-status-") as tmp:
+            root = Path(tmp)
+            args = self.isolated_args(root, stage=root / "missing-stage")
+            payload, _ = self.run_json(["status", *args])
+            domain = payload["domains"][0]
+            self.assertEqual(domain["status"], "supported")
+            for leaf in ("share", "state", "config", "missing-stage"):
+                self.assertFalse((root / leaf).exists())
+
+            config = root / "config"
+            config.mkdir(parents=True)
+            (config / "kwinrc").write_text(
+                "[Windows]\nFocusPolicy=ClickToFocus\n",
+                encoding="utf-8",
+            )
+            (config / "plasmarc").write_text(
+                "[Wallpapers]\nusersWallpapers=/tmp/example-wallpaper.jpg\n",
+                encoding="utf-8",
+            )
+            before = snapshot_tree(root)
+            payload, _ = self.run_json(["status", *args])
+            domain = payload["domains"][0]
+            self.assertEqual(domain["status"], "supported")
+            self.assertEqual(domain["details"]["unmanagedSettings"], [])
+            self.assertEqual(domain["details"]["unmanagedFiles"], [])
+            self.assertEqual(snapshot_tree(root), before)
+
+            (config / "kwinrc").write_text(
+                "[Windows]\nFocusPolicy=ClickToFocus\n"
+                "[Plugins]\nglideEnabled=true\n"
+                "[org.kde.kdecoration2]\nBorderSize=Tiny\n",
+                encoding="utf-8",
+            )
+            (config / "plasmarc").write_text(
+                "[Theme]\nname=default\n"
+                "[Wallpapers]\nusersWallpapers=/tmp/example-wallpaper.jpg\n",
+                encoding="utf-8",
+            )
+            before = snapshot_tree(root)
+            payload, _ = self.run_json(["status", *args])
+            domain = payload["domains"][0]
+            self.assertEqual(domain["status"], "unmanaged")
+            self.assertEqual(
+                domain["details"]["lifecycleState"], "unmanaged-existing"
+            )
+            self.assertEqual(
+                set(domain["details"]["unmanagedSettings"]),
+                {
+                    "kwinrc [Plugins] glideEnabled",
+                    "kwinrc [org.kde.kdecoration2] BorderSize",
+                    "plasmarc [Theme] name",
+                },
+            )
+            self.assertEqual(snapshot_tree(root), before)
+
+    def test_05_dry_run_conflicts_adoption_and_preinstall_restore(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-kde-plasma-adopt-") as tmp:
+            root = Path(tmp)
+            args = self.isolated_args(root, stage=self.class_stage)
+            config = root / "config"
+            config.mkdir(parents=True)
+            original_kwin = (
+                "[Windows]\nFocusPolicy=ClickToFocus\n"
+                "[Plugins]\nglideEnabled=false\nmagiclampEnabled=true\n"
+                "[org.kde.kdecoration2]\nBorderSize=Normal\n"
+            )
+            original_plasma = (
+                "[Theme]\nname=breeze-dark\n"
+                "[Wallpapers]\nusersWallpapers=/tmp/example-wallpaper.jpg\n"
+            )
+            (config / "kwinrc").write_text(original_kwin, encoding="utf-8")
+            (config / "kwinrc").chmod(0o600)
+            (config / "plasmarc").write_text(original_plasma, encoding="utf-8")
+            (config / "plasmarc").chmod(0o640)
+            before = snapshot_tree(root)
+
+            dry, _ = self.run_json([
+                "install", *args, "--dry-run", "--use-existing-stage"
+            ])
+            self.assertTrue(dry["ok"])
+            result = dry["domains"][0]["result"]
+            self.assertEqual(
+                set(result["changes"]["conflict"]),
+                {
+                    "kwinrc [Plugins] glideEnabled",
+                    "kwinrc [Plugins] magiclampEnabled",
+                    "kwinrc [org.kde.kdecoration2] BorderSize",
+                    "plasmarc [Theme] name",
+                },
+            )
+            self.assertEqual(len(result["changes"]["create"]), 5)
+            self.assertFalse(result["backup"]["required"])
+            self.assertEqual(snapshot_tree(root), before)
+
+            refused, _ = self.run_json(
+                ["install", *args, "--use-existing-stage"], expect=1
+            )
+            self.assertFalse(refused["ok"])
+            self.assertIn("conflict", refused["domains"][0]["error"].lower())
+            self.assertEqual(snapshot_tree(root), before)
+            self.assertFalse((root / "state").exists())
+
+            adopted, _ = self.run_json([
+                "install", *args, "--use-existing-stage", "--adopt-existing"
+            ])
+            self.assertTrue(adopted["ok"])
+            result = adopted["domains"][0]["result"]
+            self.assertTrue(result["verification"]["ok"])
+            self.assertEqual(result["verification"]["checkedFiles"], 0)
+            self.assertEqual(result["verification"]["checkedSettings"], 9)
+            kwin_text = (config / "kwinrc").read_text(encoding="utf-8")
+            plasma_text = (config / "plasmarc").read_text(encoding="utf-8")
+            self.assertIn("FocusPolicy=ClickToFocus", kwin_text)
+            self.assertIn("glideEnabled=true", kwin_text)
+            self.assertIn("BorderSize=Tiny", kwin_text)
+            self.assertIn("usersWallpapers=/tmp/example-wallpaper.jpg", plasma_text)
+            self.assertIn("name=default", plasma_text)
+
+            status, _ = self.run_json(["status", *args])
+            self.assertEqual(status["domains"][0]["status"], "installed")
+            state_dir = root / "state/kde-plasma"
+            backups = [
+                path for path in (state_dir / "backups").iterdir()
+                if path.is_dir() and not path.name.startswith(".")
+            ]
+            self.assertEqual(len(backups), 1)
+            manifest = json.loads(
+                (backups[0] / "BACKUP_MANIFEST.json").read_text(encoding="utf-8")
+            )
+            entries = {entry["id"]: entry for entry in manifest["entries"]}
+            self.assertEqual(len(entries), 9)
+            self.assertTrue(all(e["kind"] == "setting" for e in entries.values()))
+            self.assertEqual(
+                entries["kwinrc [Plugins] glideEnabled"]["origin"],
+                "adopted-existing",
+            )
+            self.assertEqual(
+                entries["kwinrc [Plugins] glideEnabled"]["value"], "false"
+            )
+            self.assertEqual(
+                entries["plasmarc [Theme] name"]["origin"], "adopted-existing"
+            )
+            self.assertEqual(entries["plasmarc [Theme] name"]["value"], "breeze-dark")
+            config_states = {item["configFile"]: item for item in manifest["configFiles"]}
+            self.assertEqual(config_states["kwinrc"]["mode"], "0600")
+            self.assertEqual(config_states["plasmarc"]["mode"], "0640")
+
+            base_args = self.isolated_args(root)
+            restored, _ = self.run_json([
+                "restore", *base_args, "--backup", str(backups[0])
+            ])
+            self.assertTrue(restored["ok"])
+            self.assertEqual(
+                (config / "kwinrc").read_text(encoding="utf-8"), original_kwin
+            )
+            self.assertEqual(
+                (config / "plasmarc").read_text(encoding="utf-8"), original_plasma
+            )
+            self.assertEqual((config / "kwinrc").stat().st_mode & 0o777, 0o600)
+            self.assertEqual((config / "plasmarc").stat().st_mode & 0o777, 0o640)
+            self.assertFalse((state_dir / "installation.json").exists())
+            status_after, _ = self.run_json(["status", *args])
+            self.assertEqual(status_after["domains"][0]["status"], "unmanaged")
+
+    def test_06_install_missing_files_spaces_xdg_backup_restore_recovery(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-kde-plasma-lifecycle-") as tmp:
+            root = Path(tmp) / "root with spaces"
+            root.mkdir(parents=True)
+            fake_home = root / "home with spaces" / "user-ü name"
+            fake_home.mkdir(parents=True)
+            xdg_config = root / "xdg config with spaces"
+            env = self._env()
+            env.update({
+                "HOME": str(fake_home),
+                "XDG_CONFIG_HOME": str(xdg_config),
+            })
+            args = [
+                "--domain", DOMAIN_ID,
+                "--target-root", str(root / "share with spaces"),
+                "--state-root", str(root / "state with spaces"),
+                "--stage-dir", str(self.class_stage),
+            ]
+            # No --config-root: CLI must honor XDG_CONFIG_HOME.
+            installed, _ = self.run_json(
+                ["install", *args, "--use-existing-stage"], env=env
+            )
+            self.assertTrue(installed["ok"])
+            result = installed["domains"][0]["result"]
+            self.assertTrue(result["verification"]["ok"])
+            self.assertEqual(result["verification"]["checkedFiles"], 0)
+            self.assertEqual(result["verification"]["checkedSettings"], 9)
+            preinstall_backup = Path(result["backup"]["destination"])
+            config = xdg_config
+            kwin_path = config / "kwinrc"
+            plasma_path = config / "plasmarc"
+            self.assertTrue(kwin_path.is_file())
+            self.assertTrue(plasma_path.is_file())
+            self.assertEqual(kwin_path.stat().st_mode & 0o777, 0o600)
+            self.assertIn("BorderSize=Tiny", kwin_path.read_text(encoding="utf-8"))
+            self.assertIn("name=default", plasma_path.read_text(encoding="utf-8"))
+            self.assertIn("ButtonsOnLeft=", kwin_path.read_text(encoding="utf-8"))
+            self.assertIn("ButtonsOnRight=IAX", kwin_path.read_text(encoding="utf-8"))
+
+            status, _ = self.run_json(["status", *args], env=env)
+            domain = status["domains"][0]
+            self.assertEqual(domain["status"], "installed")
+            self.assertEqual(domain["details"]["managedFiles"], 0)
+            self.assertEqual(domain["details"]["managedSettings"], 9)
+            self.assertTrue(domain["details"]["verification"]["ok"])
+            self.assertEqual(
+                [item["package"] for item in domain["details"]["externalPrerequisites"]],
+                ["kwin", "plasma-workspace", "libplasma"],
+            )
+
+            verify, _ = self.run_json(
+                [
+                    "verify", "--domain", DOMAIN_ID,
+                    "--target-root", str(root / "share with spaces"),
+                    "--state-root", str(root / "state with spaces"),
+                ],
+                env=env,
+            )
+            self.assertTrue(verify["ok"])
+            self.assertEqual(verify["domains"][0]["result"]["checkedFiles"], 0)
+            self.assertEqual(verify["domains"][0]["result"]["checkedSettings"], 9)
+
+            backup, _ = self.run_json(
+                [
+                    "backup", "--domain", DOMAIN_ID, "--label", "cli-kde-plasma-test",
+                    "--target-root", str(root / "share with spaces"),
+                    "--state-root", str(root / "state with spaces"),
+                ],
+                env=env,
+            )
+            self.assertTrue(backup["ok"])
+            backup_result = backup["domains"][0]["result"]
+            self.assertTrue(backup_result["verified"])
+            self.assertEqual(backup_result["backup"]["entryCount"], 9)
+            self.assertEqual(backup_result["backup"]["fileCount"], 0)
+            self.assertEqual(backup_result["backup"]["settingCount"], 9)
+            backup_dir = Path(backup_result["backup"]["destination"])
+            self.assertTrue(backup_dir.name.endswith("-cli-kde-plasma-test"))
+
+            # Tamper a key and remove another; verify/status must detect drift.
+            original_kwin = kwin_path.read_text(encoding="utf-8")
+            kwin_path.write_text(
+                original_kwin.replace("BorderSize=Tiny", "BorderSize=Normal")
+                .replace("glideEnabled=true\n", ""),
+                encoding="utf-8",
+            )
+            drift, _ = self.run_json(
+                [
+                    "verify", "--domain", DOMAIN_ID,
+                    "--target-root", str(root / "share with spaces"),
+                    "--state-root", str(root / "state with spaces"),
+                ],
+                expect=1,
+                env=env,
+            )
+            drift_result = drift["domains"][0]["result"]
+            self.assertIn(
+                "kwinrc [Plugins] glideEnabled",
+                drift_result["missingSettings"],
+            )
+            self.assertIn(
+                "kwinrc [org.kde.kdecoration2] BorderSize",
+                [item["setting"] for item in drift_result["modifiedSettings"]],
+            )
+            degraded, _ = self.run_json(["status", *args], env=env)
+            self.assertEqual(degraded["domains"][0]["status"], "incomplete")
+
+            before_dry = snapshot_tree(xdg_config)
+            restore_dry, _ = self.run_json(
+                [
+                    "restore", "--domain", DOMAIN_ID,
+                    "--backup", str(backup_dir), "--dry-run",
+                    "--target-root", str(root / "share with spaces"),
+                    "--state-root", str(root / "state with spaces"),
+                ],
+                env=env,
+            )
+            self.assertTrue(restore_dry["ok"])
+            dry_result = restore_dry["domains"][0]["result"]
+            self.assertEqual(
+                dry_result["changes"]["create"],
+                ["kwinrc [Plugins] glideEnabled"],
+            )
+            self.assertEqual(
+                dry_result["changes"]["replace"],
+                ["kwinrc [org.kde.kdecoration2] BorderSize"],
+            )
+            self.assertEqual(snapshot_tree(xdg_config), before_dry)
+
+            restore_apply, _ = self.run_json(
+                [
+                    "restore", "--domain", DOMAIN_ID,
+                    "--backup", str(backup_dir),
+                    "--target-root", str(root / "share with spaces"),
+                    "--state-root", str(root / "state with spaces"),
+                ],
+                env=env,
+            )
+            self.assertTrue(restore_apply["ok"])
+            self.assertTrue(
+                restore_apply["domains"][0]["result"]["verification"]["ok"]
+            )
+            self.assertIn("BorderSize=Tiny", kwin_path.read_text(encoding="utf-8"))
+            self.assertIn("glideEnabled=true", kwin_path.read_text(encoding="utf-8"))
+            verified, _ = self.run_json(
+                [
+                    "verify", "--domain", DOMAIN_ID,
+                    "--target-root", str(root / "share with spaces"),
+                    "--state-root", str(root / "state with spaces"),
+                ],
+                env=env,
+            )
+            self.assertTrue(verified["ok"])
+            self.assertEqual(verified["domains"][0]["result"]["checkedSettings"], 9)
+
+            before_recover = snapshot_tree(root)
+            recover_dry, _ = self.run_json(
+                [
+                    "recover", "--domain", DOMAIN_ID, "--dry-run",
+                    "--target-root", str(root / "share with spaces"),
+                    "--state-root", str(root / "state with spaces"),
+                ],
+                env=env,
+            )
+            self.assertTrue(recover_dry["ok"])
+            recover_result = recover_dry["domains"][0]["result"]
+            self.assertTrue(recover_result["dryRun"])
+            self.assertFalse(recover_result["recovered"])
+            self.assertEqual(recover_result["status"], "nothing-to-recover")
+            self.assertEqual(snapshot_tree(root), before_recover)
+
+            # Restoring the pre-install backup returns missing config files to absence.
+            preinstall_restore, _ = self.run_json(
+                [
+                    "restore", "--domain", DOMAIN_ID,
+                    "--backup", str(preinstall_backup),
+                    "--target-root", str(root / "share with spaces"),
+                    "--state-root", str(root / "state with spaces"),
+                ],
+                env=env,
+            )
+            self.assertTrue(preinstall_restore["ok"])
+            self.assertFalse(kwin_path.exists())
+            self.assertFalse(plasma_path.exists())
+            self.assertFalse(
+                (root / "state with spaces/kde-plasma/installation.json").exists()
+            )
+
+    def test_07_update_drift_repair_noop_and_preservation(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-kde-plasma-update-") as tmp:
+            root = Path(tmp)
+            args = self.isolated_args(root, stage=self.class_stage)
+            config = root / "config"
+            config.mkdir(parents=True)
+            (config / "kwinrc").write_text(
+                "[Windows]\nFocusPolicy=ClickToFocus\n", encoding="utf-8"
+            )
+            (config / "plasmarc").write_text(
+                "[Wallpapers]\nusersWallpapers=/tmp/example-wallpaper.jpg\n",
+                encoding="utf-8",
+            )
+            self.run_json(["install", *args, "--use-existing-stage"])
+            kwin_path = config / "kwinrc"
+            plasma_path = config / "plasmarc"
+            kwin_path.write_text(
+                kwin_path.read_text(encoding="utf-8").replace(
+                    "BorderSize=Tiny", "BorderSize=Normal"
+                ),
+                encoding="utf-8",
+            )
+            plasma_path.write_text(
+                plasma_path.read_text(encoding="utf-8").replace(
+                    "name=default", "name=breeze-dark"
+                ),
+                encoding="utf-8",
+            )
+            backups_dir = root / "state/kde-plasma/backups"
+            backups_before = len(
+                [p for p in backups_dir.iterdir() if p.is_dir() and not p.name.startswith(".")]
+            )
+            updated, _ = self.run_json(["update", *args, "--use-existing-stage"])
+            self.assertTrue(updated["ok"])
+            result = updated["domains"][0]["result"]
+            self.assertFalse(result["alreadyUpToDate"])
+            self.assertTrue(result["verification"]["ok"])
+            self.assertEqual(
+                set(result["changes"]["replace"]),
+                {
+                    "kwinrc [org.kde.kdecoration2] BorderSize",
+                    "plasmarc [Theme] name",
+                },
+            )
+            self.assertIn("BorderSize=Tiny", kwin_path.read_text(encoding="utf-8"))
+            self.assertIn("FocusPolicy=ClickToFocus", kwin_path.read_text(encoding="utf-8"))
+            self.assertIn("name=default", plasma_path.read_text(encoding="utf-8"))
+            self.assertIn(
+                "usersWallpapers=/tmp/example-wallpaper.jpg",
+                plasma_path.read_text(encoding="utf-8"),
+            )
+            backups_after = len(
+                [p for p in backups_dir.iterdir() if p.is_dir() and not p.name.startswith(".")]
+            )
+            self.assertEqual(backups_after, backups_before + 1)
+
+            repeated, _ = self.run_json(["update", *args, "--use-existing-stage"])
+            self.assertTrue(repeated["ok"])
+            repeated_result = repeated["domains"][0]["result"]
+            self.assertTrue(repeated_result["alreadyUpToDate"])
+            self.assertFalse(repeated_result["backup"]["required"])
+            self.assertEqual(
+                len([p for p in backups_dir.iterdir() if p.is_dir() and not p.name.startswith(".")]),
+                backups_after,
+            )
+
+    def test_08_automatic_rollback_and_interrupted_recovery(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-kde-plasma-rollback-") as tmp:
+            root = Path(tmp)
+            request = OperationRequest(
+                command="install",
+                target_root=root / "share",
+                state_root=root / "state",
+                config_root=root / "config",
+                stage_dir=self.class_stage,
+                use_existing_stage=True,
+            )
+            adapter = KdePlasmaDomain()
+            real_verify = resources.verify_installation_or_raise
+            calls = {"count": 0}
+
+            def fail_once(*args, **kwargs):
+                calls["count"] += 1
+                if calls["count"] == 1:
+                    raise resources.ResourceLifecycleError("simulated post-apply failure")
+                return real_verify(*args, **kwargs)
+
+            with mock.patch.object(
+                resources, "verify_installation_or_raise", side_effect=fail_once
+            ):
+                with self.assertRaises(DomainOperationError) as caught:
+                    adapter.execute("install", request)
+            self.assertIn("rollback=success", str(caught.exception))
+            self.assertFalse((root / "config/kwinrc").exists())
+            self.assertFalse((root / "config/plasmarc").exists())
+            self.assertFalse((root / "state/kde-plasma/installation.json").exists())
+            self.assertEqual(
+                resources.pending_transactions(root / "state/kde-plasma"), []
+            )
+
+            request_clean = OperationRequest(
+                command="install",
+                target_root=root / "share",
+                state_root=root / "state",
+                config_root=root / "config",
+                stage_dir=self.class_stage,
+                use_existing_stage=True,
+            )
+            adapter.execute("install", request_clean)
+            state_dir = root / "state/kde-plasma"
+            installation = resources.load_installation(state_dir, DOMAIN_ID)
+            backup_manifest, backup_dir = resources.create_backup(
+                root / "share",
+                root / "config",
+                state_dir,
+                domain_id=DOMAIN_ID,
+                previous_installation=installation,
+                files=[],
+                settings=installation["settings"],
+                owned_directories=[],
+                label="simulated-interrupted",
+            )
+            kwin_path = root / "config/kwinrc"
+            kwin_path.write_text(
+                kwin_path.read_text(encoding="utf-8").replace(
+                    "BorderSize=Tiny", "BorderSize=Normal"
+                ),
+                encoding="utf-8",
+            )
+            tx_dir = state_dir / "transactions"
+            tx_dir.mkdir(parents=True, exist_ok=True)
+            journal = {
+                "schemaVersion": 1,
+                "id": "desksetup-managed-resources-transaction",
+                "domain": DOMAIN_ID,
+                "transactionId": "simulated-kde-plasma-txn",
+                "status": "in-progress",
+                "startedAt": "2026-12-26T00:00:00Z",
+                "mode": "update",
+                "targetRoot": str((root / "share").resolve()),
+                "configRoot": str((root / "config").resolve()),
+                "stateDir": str(state_dir.resolve()),
+                "backupDir": str(backup_dir),
+                "backupContentDigest": backup_manifest["contentDigest"],
+                "packageDigest": installation["packageDigest"],
+                "operations": [],
+            }
+            (tx_dir / "simulated-kde-plasma-txn.json").write_text(
+                json.dumps(journal, indent=2) + "\n", encoding="utf-8"
+            )
+            args = self.isolated_args(root)
+            interrupted, _ = self.run_json(["status", *args])
+            self.assertEqual(interrupted["domains"][0]["status"], "incomplete")
+            details = interrupted["domains"][0]["details"]
+            self.assertTrue(details["pendingRecovery"])
+            self.assertEqual(details["pendingTransactions"], 1)
+
+            before = snapshot_tree(root)
+            dry, _ = self.run_json(["recover", *args, "--dry-run"])
+            self.assertTrue(dry["ok"])
+            dry_result = dry["domains"][0]["result"]
+            self.assertTrue(dry_result["dryRun"])
+            self.assertFalse(dry_result["recovered"])
+            self.assertEqual(
+                dry_result["changes"]["replace"],
+                ["kwinrc [org.kde.kdecoration2] BorderSize"],
+            )
+            self.assertEqual(snapshot_tree(root), before)
+
+            recovered, _ = self.run_json(["recover", *args])
+            self.assertTrue(recovered["ok"])
+            self.assertTrue(recovered["domains"][0]["result"]["recovered"])
+            self.assertEqual(
+                recovered["domains"][0]["result"]["transactionId"],
+                "simulated-kde-plasma-txn",
+            )
+            self.assertFalse((tx_dir / "simulated-kde-plasma-txn.json").exists())
+            verified, _ = self.run_json(["verify", *args])
+            self.assertTrue(verified["ok"])
+            self.assertIn("BorderSize=Tiny", kwin_path.read_text(encoding="utf-8"))
+            after, _ = self.run_json(["status", *args])
+            self.assertEqual(after["domains"][0]["status"], "installed")
+            self.assertFalse(after["domains"][0]["details"]["pendingRecovery"])
+
+    def test_09_manifest_boundaries_reject_overbroad_or_wrong_metadata(self):
+        def expect_invalid(mutator):
+            manifest = copy.deepcopy(self.manifest)
+            mutator(manifest)
+            with self.assertRaises(resources.ResourceLifecycleError):
+                validate_manifest(manifest)
+
+        expect_invalid(lambda m: m.__setitem__("license", "Apache-2.0"))
+        expect_invalid(lambda m: m["files"].append({
+            "source": "x", "target": "y", "role": "x", "origin": "x",
+            "license": "MIT", "licenseEvidence": "x", "sha256": "0" * 64, "size": 1,
+        }))
+        expect_invalid(lambda m: m.__setitem__("ownedDirectories", ["kwin"]))
+        expect_invalid(lambda m: m["settings"].pop())
+        expect_invalid(lambda m: m["settings"][0].__setitem__("value", "false"))
+        expect_invalid(lambda m: m["settings"][0].__setitem__("origin", "personal"))
+        expect_invalid(
+            lambda m: m["settings"].append({
+                "configFile": "kwinrc",
+                "group": "Desktops",
+                "key": "Number",
+                "value": "4",
+                "role": "excluded",
+                "origin": "reviewed-portable-kde-plasma-preference",
+                "license": "MIT",
+            })
+        )
+        expect_invalid(lambda m: m["prerequisites"][0].__setitem__("bundled", True))
+        expect_invalid(lambda m: m["prerequisites"][0].__setitem__("license", "MIT"))
+        expect_invalid(lambda m: m["prerequisites"][0].__setitem__("package", "other"))
+
+        with tempfile.TemporaryDirectory(prefix="desksetup-kde-plasma-source-") as tmp:
+            root = Path(tmp)
+            source_copy = root / "resources"
+            shutil.copytree(SOURCE_DIR, source_copy)
+            manifest_copy = source_copy / "manifest.json"
+            manifest_copy.write_text(
+                json.dumps(self.manifest, indent=2) + "\n", encoding="utf-8"
+            )
+            extra = source_copy / "kwinrc"
+            extra.write_text("[Plugins]\nglideEnabled=true\n", encoding="utf-8")
+            with self.assertRaises(resources.ResourceLifecycleError):
+                resources.prepare_stage(
+                    source_copy,
+                    manifest_copy,
+                    root / "stage-extra",
+                    DOMAIN_ID,
+                    repo_root=REPO,
+                    use_existing=False,
+                    validator=validate_manifest,
+                )
+            extra.unlink()
+            bad_manifest = copy.deepcopy(self.manifest)
+            bad_manifest["settings"][0]["value"] = "false"
+            manifest_copy.write_text(
+                json.dumps(bad_manifest, indent=2) + "\n", encoding="utf-8"
+            )
+            with self.assertRaises(resources.ResourceLifecycleError):
+                resources.prepare_stage(
+                    source_copy,
+                    manifest_copy,
+                    root / "stage-bad",
+                    DOMAIN_ID,
+                    repo_root=REPO,
+                    use_existing=False,
+                    validator=validate_manifest,
+                )
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
