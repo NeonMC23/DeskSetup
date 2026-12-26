@@ -1,12 +1,35 @@
 # Dark Forest Top Bar — Lifecycle Integration (Milestone 2.3)
 
-Status: **Top Bar-specific lifecycle implemented and tested in isolation.**
-The complete five-applet Top Bar can be built, validated, installed, updated,
-backed up, verified, restored, and inspected as one DeskSetup-managed
-component. The live Plasma environment has not been deployed to or modified;
-a live dry-run report must be reviewed and explicitly authorized first.
+Status: **Top Bar-specific lifecycle implemented, tested in isolation, and
+manually accepted after deployment.** The complete five-applet Top Bar can be
+built, validated, installed, updated, backed up, verified, restored, and
+inspected as one DeskSetup-managed component. Deployment and panel integration
+are explicit user-authorized actions; machine-specific installation state,
+backups, and panel configuration stay outside the repository.
 
 The global DeskSetup CLI (Milestone 3) remains out of scope.
+
+## Manual visual acceptance (user-confirmed)
+
+Date: 2026-12-26
+
+After lifecycle installation and manual Plasma panel integration, the user
+manually validated the deployed Top Bar and confirmed that the layout and
+visual appearance are accepted, including:
+
+- Left section order: **Launcher → Workspaces → Active Window Indicator**.
+- Center composition preserved: **MONOL → MPRIS → Clock / Date → Weather →
+  rightVisualizer**.
+- Existing right section and Show Desktop preserved.
+- Overall Top Bar appearance and integration of the Active Window Indicator
+  manually accepted.
+
+This record is **manual acceptance evidence only**.
+It was not produced by an automated test and is not reproducible by CI.
+Automated suites verify source, staging, licensing, package, Active Window QML
+behavior, and lifecycle integrity, not visual appearance or live panel
+arrangement. Machine-specific backup paths, panel IDs, activity IDs, and
+runtime state are intentionally not recorded here.
 
 ## Architecture
 
@@ -187,10 +210,11 @@ procedure:
 
 Explicit user authorization is required before any panel integration step.
 
-## Live deployment authorization
+## Deployment and panel integration authorization
 
-Implementation and tests use temporary target/state roots only. Before live
-deployment, run a dry-run report and review:
+Implementation and tests use temporary target/state roots only. The repository
+never deploys or edits a panel automatically. Before any machine deployment,
+update, or panel integration, run a dry-run report and review:
 
 - exact target paths and create/replace/preserve lists;
 - backup destination (dry-run does not create it);
@@ -198,8 +222,9 @@ deployment, run a dry-run report and review:
 - panel integration requirements;
 - rollback/recovery procedure.
 
-Do not execute live deployment or modify panel configuration until the user
-reviews that report and explicitly authorizes it.
+Execute live deployment or modify panel configuration only after the user
+reviews that report and explicitly authorizes it. Deployment evidence,
+backups, and runtime panel state remain local and must not be committed.
 
 ## Tests
 

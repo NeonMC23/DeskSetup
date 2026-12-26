@@ -367,6 +367,72 @@ class TopbarSourceTests(unittest.TestCase):
         self.assertIn("tests/topbar/static/test_topbar_sources.py", import_doc)
         self.assertIn("themes/dark-forest/plasma/", import_doc)
 
+    def test_topbar_lifecycle_and_manual_acceptance_documentation(self):
+        lifecycle_doc = (REPO / "docs/topbar-lifecycle.md").read_text(encoding="utf-8")
+        topbar_doc = TOPBAR_DOC.read_text(encoding="utf-8")
+        licensing_doc = (REPO / "docs/topbar-licensing.md").read_text(encoding="utf-8")
+        readme = (REPO / "README.md").read_text(encoding="utf-8")
+        migration_doc = (REPO / "docs/migration.md").read_text(encoding="utf-8")
+        required_lifecycle_terms = (
+            "Manual visual acceptance (user-confirmed)",
+            "manual acceptance evidence only",
+            "not produced by an automated test",
+            "Launcher → Workspaces → Active Window Indicator",
+            "MONOL → MPRIS → Clock / Date → Weather",
+            "lifecycle.py build",
+            "lifecycle.py validate",
+            "lifecycle.py status",
+            "lifecycle.py install",
+            "lifecycle.py update",
+            "lifecycle.py backup",
+            "lifecycle.py verify",
+            "lifecycle.py restore",
+            "lifecycle.py recover",
+            "Automatic panel editing is intentionally",
+        )
+        for term in required_lifecycle_terms:
+            self.assertIn(term, lifecycle_doc)
+        stale_claims = (
+            "live Plasma environment remains unchanged pending",
+            "live Plasma environment has not been deployed",
+            "deployment has not been executed",
+            "not installed or enabled in the live panel by this repository milestone",
+            "Installation, deployment, backup/restore commands, layout application, "
+            "and live Plasma changes are not implemented",
+            "with no DeskSetup CLI/deployment scripts yet",
+        )
+        for text, label in (
+            (topbar_doc, "docs/topbar.md"),
+            (lifecycle_doc, "docs/topbar-lifecycle.md"),
+            (readme, "README.md"),
+        ):
+            for stale in stale_claims:
+                self.assertNotIn(
+                    stale, text, f"stale documentation claim in {label}: {stale}"
+                )
+        self.assertIn("docs/topbar-lifecycle.md", readme)
+        self.assertIn("Top Bar-specific lifecycle tooling", readme)
+        self.assertIn("five applets", readme)
+        self.assertIn("docs/topbar-lifecycle.md", topbar_doc)
+        self.assertIn("manual acceptance record", topbar_doc)
+        self.assertIn("all five applets", topbar_doc)
+        self.assertNotIn("future deployment prefix", topbar_doc)
+        staging_section = topbar_doc.split("build/topbar-stage/", 1)[1].split(
+            "`STAGE_MANIFEST.json` records", 1
+        )[0]
+        for applet in ("center", "tray", "workspaces", "showdesktop", "activewindow"):
+            self.assertIn(f"org.darkforest.topbar.{applet}/", staging_section)
+        self.assertIn("docs/topbar-lifecycle.md", migration_doc)
+        self.assertIn("Top Bar applets", migration_doc)
+        self.assertIn("Five applet `metadata.json` files", licensing_doc)
+        self.assertIn("All five applet metadata files", licensing_doc)
+        self.assertNotIn("four applet", topbar_doc.lower())
+        for stale in (
+            "Four applet `metadata.json` files now declare",
+            "All four applet metadata files declare MIT",
+        ):
+            self.assertNotIn(stale, licensing_doc)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

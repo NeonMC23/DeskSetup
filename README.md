@@ -9,10 +9,12 @@ general-purpose configuration management framework.
 - Repository: <https://github.com/NeonMC23/DeskSetup>
 - Clone: `git clone https://github.com/NeonMC23/DeskSetup.git`
 
-This repository is currently at the **DF-01 foundation** stage: repository
-layout, metadata conventions, migration boundaries, and a placeholder CLI
-entry point. Existing Dark Forest files and backups are not modified or
-migrated yet.
+The global DeskSetup CLI is currently at the **DF-01 foundation** stage:
+repository layout, metadata conventions, migration boundaries, and a
+placeholder CLI entry point. The Dark Forest Top Bar source tree and its
+dedicated lifecycle tooling are integrated alongside that foundation; other
+Dark Forest files remain migration candidates and existing backups are not
+modified automatically.
 
 ## Core concepts
 
@@ -76,8 +78,11 @@ The future workflow will be incremental and non-destructive:
    manifests for rollback.
 5. Apply only on explicit confirmation and leave private user data untouched.
 
-None of the backup, restore, validation, or adapter engine is implemented in
-DF-01. The `./desksetup` script is a placeholder for the future interface.
+None of the global backup, restore, validation, or adapter engine is
+implemented in the DF-01 stub; `./desksetup` remains a placeholder for the
+future global interface. Top Bar-specific lifecycle tooling is implemented
+separately under `tools/topbar/` and documented in
+[`docs/topbar-lifecycle.md`](docs/topbar-lifecycle.md).
 
 ## Boundaries
 
@@ -105,8 +110,12 @@ dependency notes, and remaining caveats.
 
 ## Status
 
-- DF-01 foundation is established.
-- Existing Dark Forest components have been inspected and inventoried, with
-  the approved Top Bar sources imported into the theme tree.
+- DF-01 foundation is established; the global DeskSetup CLI remains a
+  placeholder.
+- The Dark Forest Top Bar source (five applets including Active Window
+  Indicator, plus shared styles) and its build/staging/lifecycle tooling are
+  integrated; see [`docs/topbar.md`](docs/topbar.md) and
+  [`docs/topbar-lifecycle.md`](docs/topbar-lifecycle.md).
+- Other Dark Forest components remain migration candidates.
 - Repository original project code is MIT-licensed; third-party material and
   the excluded launcher SVG remain separately governed as documented.

@@ -1,7 +1,10 @@
 # Migration boundaries and Dark Forest inventory
 
-DF-01 records what should migrate into DeskSetup later. Nothing is copied or
-applied automatically, and the live desktop and its backups are untouched.
+This document records migration boundaries and remaining candidates for Dark
+Forest components outside the completed Top Bar integration. The Top Bar
+source and lifecycle are documented in `docs/topbar.md` and
+`docs/topbar-lifecycle.md`; nothing is applied automatically and existing live
+desktop state/backups are not modified implicitly.
 
 ## Data boundaries
 
@@ -44,20 +47,20 @@ A future CLI must preserve native file formats and:
 4. avoid blind overwrites and support rollback;
 5. keep hardware-specific and private data outside automatic portable restores.
 
-## Dark Forest artifacts identified for future migration
+## Dark Forest artifacts: integration status and remaining migration candidates
 
 ### Themes
 
-- `~/.local/share/plasma/plasmoids/org.darkforest.topbar.{center,tray,workspaces,showdesktop}/`
-  — custom Dark Forest top-bar components, including calendar, media, tray,
-  workspaces, and Show Desktop code. Candidate for
-  `themes/dark-forest/` components as palette-aware QML.
+- Top Bar applets
+  (`org.darkforest.topbar.{center,tray,workspaces,showdesktop,activewindow}`)
+  and shared `~/.local/share/plasma/topbar/{TopBarStyle,TrayStyle}.qml` styles
+  are integrated into `themes/dark-forest/plasma/` under MIT licensing with
+  managed build/staging/lifecycle tooling; see `docs/topbar.md` and
+  `docs/topbar-lifecycle.md`. They consume `Kirigami.Theme` tokens rather than
+  a duplicated palette table.
 - `~/.local/share/plasma/plasmoids/org.kde.plasma.icontasks/` — locally modified
   Plasma icon-tasks applet. Candidate after upstream provenance and license
   review, and after palette token integration.
-- `~/.local/share/plasma/topbar/{TopBarStyle,TrayStyle}.qml` — shared top-bar
-  style/token files. Currently derive colors from `Kirigami.Theme`; future
-  migration should route them through semantic palette tokens.
 - `~/.local/share/aurorae/themes/DarkForest/` — original Dark Forest Aurorae
   window decoration (SVG assets, config, metadata). Its local metadata declares
   MIT; verify provenance/attribution before repository-wide licensing is

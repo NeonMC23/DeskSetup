@@ -1,12 +1,13 @@
 # Dark Forest Top Bar — Repository Source and Validation
 
-Status: **Top Bar lifecycle integration implemented (Milestone 2.3); MIT
-licensing formalized; Phase 12 Active Window Indicator implemented.** The
-repository contains the canonical Dark Forest Top Bar source, isolated
-build/staging pipeline, and a Top Bar-specific lifecycle for install, update,
-backup, restore, verification, status, recovery, and dry-run planning.
-The live Plasma environment remains unchanged pending review and explicit
-deployment authorization; automatic panel editing is not implemented.
+Status: **Top Bar lifecycle integration complete (Milestone 2.3); MIT
+licensing formalized; Phase 12 Active Window Indicator implemented and
+manually accepted.** The repository contains the canonical Dark Forest Top Bar
+source, isolated build/staging pipeline, and a Top Bar-specific lifecycle for
+install, update, backup, restore, verification, status, recovery, and dry-run
+planning. The lifecycle never deploys or edits panels automatically;
+machine-specific installation state, backups, and panel state stay outside the
+repository.
 
 The Milestone 0 inventory and governance snapshot remain in
 [`topbar-baseline.md`](topbar-baseline.md) and
@@ -51,12 +52,13 @@ themes/dark-forest/plasma/
                 │   ActiveWindowIndicator.qml, ActiveWindowFormat.js
 ```
 
-The Active Window Indicator is a dedicated left-section applet designed to
-follow Workspaces: **Launcher → Workspaces → Active Window Indicator**. Its
-source is staged for future deployment, but it is not installed or enabled in
-the live panel by this repository milestone.
+The Active Window Indicator is a dedicated left-section applet placed
+immediately after Workspaces: **Launcher → Workspaces → Active Window
+Indicator**. It is installed through the lifecycle workflow; adding or
+postponing the widget in a panel is an explicit manual Plasma Edit Mode action
+because automatic panel editing is intentionally unsupported.
 
-The future deployment mapping remains:
+The deployment mapping is:
 
 - `themes/dark-forest/plasma/topbar/` → `~/.local/share/plasma/topbar/`
 - `themes/dark-forest/plasma/plasmoids/<package>/` →
@@ -116,7 +118,7 @@ The repository's original project code and imported original Top Bar sources
 are licensed under the **MIT License** (`LICENSE`, `Copyright (c) 2026
 NeonMC23`). Current state:
 
-- The four applet `metadata.json` files declare `"License": "MIT"` and
+- The five applet `metadata.json` files declare `"License": "MIT"` and
   `"Authors": [{"Name": "NeonMC23"}]`.
 - In-scope original QML/JavaScript, shared styles, DFAudio C++/header/build
   files, config schemas, DeskSetup tools, and tests carry SPDX MIT identifiers
@@ -197,7 +199,7 @@ python3 tools/topbar/build_stage.py clean
 ```
 
 The default staging directory is `build/topbar-stage/` (git-ignored via
-`/build/`). It mirrors the future deployment prefix:
+`/build/`). It mirrors the deployment prefix:
 
 ```text
 build/topbar-stage/
@@ -211,13 +213,14 @@ build/topbar-stage/
         │   └── contents/ui/audio/{dfaudio_plugin.moc,libdfaudio.so}  # generated in stage only
         ├── org.darkforest.topbar.tray/
         ├── org.darkforest.topbar.workspaces/
-        └── org.darkforest.topbar.showdesktop/
+        ├── org.darkforest.topbar.showdesktop/
+        └── org.darkforest.topbar.activewindow/
 ```
 
 `STAGE_MANIFEST.json` records:
 
 - schema/id/milestone and source inventory hash/count;
-- component paths for shared styles and all four applets;
+- component paths for shared styles and all five applets;
 - DFAudio build inputs with source and staged SHA-256 checksums;
 - generated plugin outputs with checksums and sizes;
 - relevant toolchain metadata (Python/platform, compiler, moc, pkg-config
@@ -258,15 +261,14 @@ preserved; conflicts require explicit `--adopt-existing` authorization; safe
 updates use verified backups, transaction journals, per-file atomic writes,
 automatic rollback on failure, and post-deploy checksum verification.
 Backups contain only managed Top Bar files and manifest/installation metadata,
-never panel IDs, activity UUIDs, weather location, or personal paths. Live
-deployment has not been executed; see
-[`topbar-lifecycle.md`](topbar-lifecycle.md) for the full lifecycle contract
-and manual panel-integration procedure.
+never panel IDs, activity UUIDs, weather location, or personal paths.
+Deployment and panel integration are explicit user-authorized local actions;
+see [`topbar-lifecycle.md`](topbar-lifecycle.md) for the full lifecycle
+contract, manual panel-integration procedure, and manual acceptance record.
 
 ## Static validation
 
-Run the repository-only Milestone 1 and Milestone 2 test suites from the
-repository root:
+Run the repository-only Top Bar test suites from the repository root:
 
 ```sh
 python3 tests/topbar/static/test_topbar_sources.py
@@ -292,7 +294,8 @@ directories. It checks:
 - forbidden private configuration, coordinates, panel/applet identifiers,
   activity UUIDs, personal paths, and generated binaries;
 - governance boundaries (MIT `LICENSE` and consistent MIT metadata/notices,
-  with no DeskSetup CLI/deployment scripts yet).
+  with no global DeskSetup CLI implementation yet; Top Bar lifecycle tooling is
+  isolated under `tools/topbar/`).
 
 The licensing-audit suite checks MIT `LICENSE`, applet metadata declarations,
 SPDX/copyright metadata coverage, excluded-asset boundaries, dependency
@@ -311,10 +314,13 @@ live Plasma state.
 - Repository sources are authoritative; the lifecycle tool is the managed
   deployment path for the five Top Bar applets and shared styles.
 - Implementation and tests use isolated temporary target/state roots only.
-  Do not run a live deployment or modify panel configuration until the user
-  reviews the dry-run report and explicitly authorizes it.
+  Live deployment and panel integration require explicit user authorization
+  after dry-run review and are never automatic.
 - Automatic panel editing is intentionally unsupported; use the reversible
   manual Edit Mode procedure in `docs/topbar-lifecycle.md`.
+- Automated tests validate source, staging, and lifecycle integrity; visual
+  acceptance is manual-only and recorded separately in
+  `docs/topbar-lifecycle.md`.
 - Generated binaries and MOC output are permitted only under the git-ignored
   staging directory (or managed deployment targets when explicitly authorized)
   and must never be committed to the repository.

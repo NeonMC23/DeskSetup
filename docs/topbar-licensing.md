@@ -31,7 +31,7 @@ version 2).
   tests, and tools that are authored as part of this project.
 - **Files updated for consistency:**
   - `LICENSE` added with canonical MIT text and the confirmed copyright notice.
-  - Four applet `metadata.json` files now declare `"License": "MIT"` and
+  - Five applet `metadata.json` files now declare `"License": "MIT"` and
     `"Authors": [{"Name": "NeonMC23"}]`; prior `GPL-2.0+` declarations are
     superseded.
   - Original QML/JavaScript sources, shared styles, DFAudio C++ source/header,
@@ -88,7 +88,7 @@ decisions in Milestone 2.2 supersede them as follows:
 ### Current confirmed state
 
 - Root `LICENSE` contains MIT license text and `Copyright (c) 2026 NeonMC23`.
-- All four applet metadata files declare MIT and author `NeonMC23`.
+- All five applet metadata files declare MIT and author `NeonMC23`.
 - All in-scope original QML/JavaScript, shared styles, DFAudio C++/header/build
   files, config schemas, DeskSetup tooling, and tests carry consistent
   `SPDX-License-Identifier: MIT` and `Copyright (c) 2026 NeonMC23` notices.
