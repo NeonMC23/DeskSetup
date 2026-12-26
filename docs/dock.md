@@ -302,6 +302,130 @@ run `systemctl --user daemon-reload`, restart `plasma-plasmashell.service` or
 log out/in, and verify the user-local plugin path is loaded and the dock still
 matches the accepted behavior.
 
+## Deployment readiness evidence (pending approval)
+
+All implementation, tests and staging in this milestone remained isolated from
+the live deployment resources. No live plugin, systemd drop-in, Plasma service
+or panel/applet configuration was changed.
+
+### Isolated build and compatibility validation
+
+`./desksetup build --domain dock` was run with an isolated staging directory
+against the actual current environment. The stage validated successfully with
+2 managed files, 2 generated files, and package digest
+`0c8e5f349ef80cc3400795a43faebc25e0b3138b80c395c2154a99bcfbaee9dc`.
+
+Detected toolchain/compatibility:
+
+- Plasma `6.8.4` (within supported `6.8.4` exactly)
+- Qt `6.12.1` (within supported `6.12.0`–`6.12.99`)
+- KF6 `6.33.0` (within supported `6.33.0`–`6.33.99`)
+- CMake `3.31.6` (within supported `>= 3.16`)
+- C++ compiler GCC `16.2.1`; `make` and `pkg-config` present
+
+The staged drop-in content is quoted for systemd and targets the resolved
+user-local plugin directory.
+
+### Dry-run previews against the accepted live environment
+
+Read-only `status` reported `unmanaged` because the accepted live deployment
+currently exists outside DeskSetup ownership:
+
+- `<lib-root>/plugins/plasma/applets/org.kde.plasma.taskmanager.so`
+- `<config-root>/systemd/user/plasma-plasmashell.service.d/10-darkforest-dock-plugin.conf`
+
+Compatibility check: `ok`; staged generated resource count: 2.
+
+Without adoption (`install --domain dock --dry-run --use-existing-stage`):
+
+- 2 conflicts: both existing resources are unmanaged and require explicit
+  `--adopt-existing` authorization;
+- 0 creates, 0 replaces, 0 removes, 0 unchanged;
+- no backup required or created;
+- no live target/state/backup changes.
+
+With adoption (`install --domain dock --dry-run --use-existing-stage
+--adopt-existing`):
+
+- 0 conflicts;
+- 2 replaces for the existing unmanaged resources, mode `0755` for the
+  plugin and `0644` for the drop-in;
+- a required pre-install backup destination under
+  `<state-root>/dock/backups/<timestamp>-pre-install` (not created by dry-run);
+- unrelated systemd drop-ins/environment variables would be preserved; none
+  are present as additional conflicts on the current workstation.
+
+Exact resources that an approved deployment would change:
+
+1. Replace the existing unmanaged user-local plugin at
+   `<lib-root>/plugins/plasma/applets/org.kde.plasma.taskmanager.so` with the
+   staged, hash-verified native Task Manager plugin (mode `0755`).
+2. Replace the existing unmanaged scoped drop-in at
+   `<config-root>/systemd/user/plasma-plasmashell.service.d/10-darkforest-dock-plugin.conf`
+   with the generated quoted `QT_PLUGIN_PATH` drop-in (mode `0644`). The
+   previous drop-in is backed up first.
+3. Preserve every other systemd drop-in, the Plasma service unit, panel/applet
+   configuration, launcher lists, Top Bar, KDE Appearance, Dolphin,
+   KDE/Plasma settings, system plugin directory, themes, icons and cursors.
+
+The dry-run generated no live state directory and left the live plugin and
+drop-in hashes unchanged.
+
+### Lifecycle, backup and rollback evidence
+
+The full automated suite passed: 101 tests across the global CLI, shared
+managed-resource lifecycle, dock, Top Bar, KDE Appearance, Dolphin and
+KDE/Plasma suites, with 0 failures. The 13 dock tests include isolated
+subprocess runs that verify:
+
+- backup creation, integrity verification and restore to the exact pre-install
+  state, including original file bytes/modes and original absence;
+- explicit adoption of live-style unmanaged plugin/drop-in resources with
+  pre-install backup of original bytes/modes;
+- hard conflicts for unrelated drop-in settings, another drop-in affecting
+  `QT_PLUGIN_PATH`, or a base unit setting `QT_PLUGIN_PATH`;
+- automatic rollback after an injected deployment failure, leaving no
+  installation state or pending journal;
+- interrupted-deployment detection and recovery;
+- idempotent repeat install/update without extra backups or changes;
+- removal of only DeskSetup-owned resources while preserving unrelated files.
+
+### Existing-domain preservation check
+
+Read-only verification after all implementation and dry-run work:
+
+- Top Bar: 45/45 files verified, 0 missing, 0 modified.
+- KDE Appearance: 10/10 files and 5/5 selection keys verified.
+- Dolphin: 4/4 files and 24/24 selection keys verified.
+- KDE/Plasma: 9/9 settings verified.
+- Live panel geometry/auto-hide state remained unchanged.
+
+### Clean-machine readiness
+
+A clean compatible KDE Plasma 6.8.4 machine with an existing bottom panel and
+Icons-Only Task Manager applet is supported once the build/runtime
+prerequisites listed above are installed. The domain does not create or alter
+panel/applet layout and does not install packages automatically.
+
+### Approval gate and service-restart disclosure
+
+Deployment through DeskSetup is **not** performed yet. After explicit approval,
+the controlled command is:
+
+```sh
+./desksetup install --domain dock --stage-dir <approved-stage-dir>   --use-existing-stage --adopt-existing
+```
+
+Then activation requires an explicitly disclosed service reload/restart:
+
+```sh
+systemctl --user daemon-reload
+systemctl --user restart plasma-plasmashell.service
+```
+
+A normal logout/login also activates it. The domain itself never restarts
+Plasma.
+
 ## Known limitations
 
 - Plasma 6.8.4, Qt 6.12.x and KF6 6.33.x are intentionally narrow initial
