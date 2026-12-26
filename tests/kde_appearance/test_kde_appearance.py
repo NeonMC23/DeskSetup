@@ -139,6 +139,7 @@ class KdeAppearanceTests(unittest.TestCase):
             "--target-root", str(root / "share"),
             "--state-root", str(root / "state"),
             "--config-root", str(root / "config"),
+            "--lib-root", str(root / "lib"),
         ]
         if stage is not None:
             args += ["--stage-dir", str(stage)]
@@ -237,7 +238,7 @@ class KdeAppearanceTests(unittest.TestCase):
 
     def test_02_global_cli_multi_domain_status_and_registration(self):
         registry = builtin_registry()
-        self.assertEqual(registry.ids(), ("topbar", "kde-appearance", "dolphin", "kde-plasma"))
+        self.assertEqual(registry.ids(), ("topbar", "kde-appearance", "dolphin", "kde-plasma", "dock"))
         with tempfile.TemporaryDirectory(prefix="desksetup-kde-multi-") as tmp:
             root = Path(tmp)
             out, err = io.StringIO(), io.StringIO()
@@ -247,6 +248,7 @@ class KdeAppearanceTests(unittest.TestCase):
                     "--target-root", str(root / "share"),
                     "--state-root", str(root / "state"),
                     "--config-root", str(root / "config"),
+                    "--lib-root", str(root / "lib"),
                     "--json",
                 ],
                 registry=registry,
@@ -257,18 +259,18 @@ class KdeAppearanceTests(unittest.TestCase):
             payload = json.loads(out.getvalue())
             self.assertEqual(
                 [item["id"] for item in payload["domains"]],
-                ["topbar", "kde-appearance", "dolphin", "kde-plasma"],
+                ["topbar", "kde-appearance", "dolphin", "kde-plasma", "dock"],
             )
             self.assertEqual(
                 [item["status"] for item in payload["domains"]],
-                ["supported", "supported", "supported", "supported"],
+                ["supported", "supported", "supported", "supported", "supported"],
             )
             kde = payload["domains"][1]
             self.assertEqual(kde["expectedEnvironment"], "Linux + KDE Plasma 6")
             self.assertEqual(
                 len(kde["details"]["externalPrerequisites"]), 2
             )
-            for leaf in ("share", "state", "config"):
+            for leaf in ("share", "state", "config", "lib"):
                 self.assertFalse((root / leaf).exists())
 
             human, _ = self.run_json(

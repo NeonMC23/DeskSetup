@@ -142,6 +142,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             "--target-root", str(root / "share"),
             "--state-root", str(root / "state"),
             "--config-root", str(root / "config"),
+            "--lib-root", str(root / "lib"),
         ]
         if stage is not None:
             args += ["--stage-dir", str(stage)]
@@ -190,11 +191,11 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertIn("SPDX-License-Identifier: MIT", head)
             self.assertIn("Copyright (c) 2026 NeonMC23", head)
 
-    def test_02_global_cli_four_domain_status_and_registration(self):
+    def test_02_global_cli_five_domain_status_and_registration(self):
         registry = builtin_registry()
         self.assertEqual(
             registry.ids(),
-            ("topbar", "kde-appearance", "dolphin", "kde-plasma"),
+            ("topbar", "kde-appearance", "dolphin", "kde-plasma", "dock"),
         )
         domain = registry.require("kde-plasma")
         self.assertEqual(
@@ -217,6 +218,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
                     "--target-root", str(root / "share"),
                     "--state-root", str(root / "state"),
                     "--config-root", str(root / "config"),
+                    "--lib-root", str(root / "lib"),
                     "--json",
                 ],
                 registry=registry,
@@ -227,11 +229,11 @@ class KdePlasmaDomainTests(unittest.TestCase):
             payload = json.loads(out.getvalue())
             self.assertEqual(
                 [item["id"] for item in payload["domains"]],
-                ["topbar", "kde-appearance", "dolphin", "kde-plasma"],
+                ["topbar", "kde-appearance", "dolphin", "kde-plasma", "dock"],
             )
             self.assertEqual(
                 [item["status"] for item in payload["domains"]],
-                ["supported", "supported", "supported", "supported"],
+                ["supported", "supported", "supported", "supported", "supported"],
             )
             kp = payload["domains"][3]
             self.assertEqual(kp["id"], "kde-plasma")
@@ -240,7 +242,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
                 ["kwin", "plasma-workspace", "libplasma"],
             )
             self.assertFalse(kp["details"]["runtimeActivationSupported"])
-            for leaf in ("share", "state", "config"):
+            for leaf in ("share", "state", "config", "lib"):
                 self.assertFalse((root / leaf).exists())
 
             isolated = self.isolated_args(root, stage=root / "missing-stage")
@@ -937,13 +939,13 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertNotIn(stale, doc)
         self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")
         self.assertNotIn("/tmp/" + "opencode", doc)
-        self.assertIn("0.8.0-milestone8", cli_doc)
-        self.assertIn("four fully integrated", cli_doc)
+        self.assertIn("0.9.0-milestone9", cli_doc)
+        self.assertIn("five fully integrated", cli_doc)
         self.assertIn("KDE / Plasma integration", cli_doc)
         self.assertIn("kde_plasma.py", cli_doc)
         self.assertIn("tests/kde_plasma/test_kde_plasma.py", cli_doc)
-        self.assertIn("0.8.0-milestone8", readme)
-        self.assertIn("Four domains are genuinely supported today", readme)
+        self.assertIn("0.9.0-milestone9", readme)
+        self.assertIn("Five domains are genuinely supported today", readme)
         self.assertIn("kde-plasma", readme)
         self.assertIn("docs/kde-plasma.md", readme)
         self.assertIn("docs/kde-plasma.md", migration)

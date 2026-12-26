@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from .core import DomainRegistry
+from .domains.dock import DockDomain
 from .domains.dolphin import DolphinDomain
 from .domains.kde_appearance import KdeAppearanceDomain
 from .domains.kde_plasma import KdePlasmaDomain
@@ -18,10 +19,12 @@ def builtin_registry() -> DomainRegistry:
     registry.register(KdeAppearanceDomain())
     registry.register(DolphinDomain())
     registry.register(KdePlasmaDomain())
+    registry.register(DockDomain())
     return registry
 
 
 __all__ = [
+    "DockDomain",
     "DolphinDomain",
     "KdeAppearanceDomain",
     "KdePlasmaDomain",

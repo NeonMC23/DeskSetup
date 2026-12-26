@@ -132,6 +132,7 @@ class DolphinActivationTests(unittest.TestCase):
             "--target-root", str(root / "share"),
             "--state-root", str(root / "state"),
             "--config-root", str(root / "config"),
+            "--lib-root", str(root / "lib"),
         ]
 
     def test_01_activation_manifest_and_desktop_entry_invariants(self):
@@ -391,7 +392,7 @@ class DolphinActivationTests(unittest.TestCase):
             self.assertNotRegex(text, r"/home/[A-Za-z0-9._-]+")
             self.assertNotIn("/tmp/" + "opencode", text)
             self.assertNotIn("20261226T131726Z", text)
-        self.assertIn("0.8.0-milestone8", cli_doc)
+        self.assertIn("0.9.0-milestone9", cli_doc)
         self.assertIn("portable QSS activation", cli_doc)
         self.assertIn("test_dolphin_activation.py", cli_doc)
         self.assertIn("docs/dolphin-activation.md", readme)

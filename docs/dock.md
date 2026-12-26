@@ -1,0 +1,318 @@
+# Dark Forest Dock Domain (Milestone 9)
+
+Status: **Implemented and verified in isolated roots; live deployment through
+DeskSetup is pending explicit user approval.** The accepted dock implementation
+has already been visually accepted by the user. This domain makes that exact
+implementation reproducible, portable, version-aware, deployable and
+recoverable without changing the accepted visuals, native Task Manager backend
+or panel/applet layout.
+
+## Purpose and ownership boundaries
+
+The domain owns exactly two deployed resources:
+
+1. a user-local build of the native Plasma Task Manager plugin with the
+   Dark Forest dock QML embedded;
+2. a scoped systemd user drop-in that sets `QT_PLUGIN_PATH` for
+   `plasma-plasmashell.service`.
+
+It deliberately does **not** own or modify:
+
+- panel layout, panel IDs, panel height, floating/auto-hide settings or
+  panel geometry;
+- applet instances, Task Manager applet configuration, pinned launcher lists,
+  `iconSpacing`, hover configuration or window/application state;
+- the system-wide plugin directory, KDE packages, Qt/KF6 libraries, Plasma
+  themes, icons, cursors, window decoration, Top Bar, Dolphin, wallpaper,
+  terminal or shell configuration;
+- the local source-only plasmoid package or old ad-hoc build directories on
+  the accepted workstation.
+
+The accepted dock's geometry and panel IDs are evidence from the live
+workstation, not portable configuration defaults. The domain does not create a
+dock panel or add a Task Manager applet; those remain user desktop layout.
+
+## Read-only audit baseline
+
+Baseline repository state before Milestone 9:
+`0658e072b42aa07eec338d68883fe9a7fb7137d9` (`0.8.0-milestone8`).
+
+The accepted live implementation used:
+
+- KDE Plasma 6.8.4, KWin 6.8.4, Wayland;
+- a bottom Plasma panel with an existing Icons-Only Task Manager applet
+  (`org.kde.plasma.icontasks`);
+- a user-local native plugin built from the Plasma 6.8.4 Task Manager sources
+  with the customized dock QML embedded;
+- a scoped systemd drop-in setting `QT_PLUGIN_PATH` for
+  `plasma-plasmashell.service`.
+
+Critical audit finding: the earlier local `org.kde.plasma.icontasks` QML
+override was not actually loaded by Plasma. The Task Manager C++ plugin embeds
+its QML at build time, and `X-Plasma-RootPath: org.kde.plasma.taskmanager`
+causes Plasma to load that plugin and its embedded QML. The accepted solution
+therefore builds a user-local copy of the same native plugin with the custom
+QML embedded and puts its plugin directory first through `QT_PLUGIN_PATH`.
+The existing applet identity, panel layout and applet configuration remain
+unchanged.
+
+## Canonical source inventory and provenance
+
+Canonical source root: `configurations/dock/resources/`.
+
+Ownership manifest: `configurations/dock/resources/manifest.json`.
+
+Compatibility metadata: `configurations/dock/resources/compatibility.json`.
+
+The manifest records 128 build-input source files and 2 generated deployment
+targets. The canonical source tree contains no `.so`, `.moc`, `.o`, build
+directories or personal absolute paths.
+
+| Area | Canonical path | Classification | License |
+|---|---|---|---|
+| Dark Forest dock modifications | `qml/main.qml`, `qml/Task.qml`, `qml/ConfigAppearance.qml` | Modified upstream KDE Plasma 6.8.4 Task Manager QML; accepted live hashes recorded | `GPL-2.0-or-later` |
+| Unchanged Task Manager QML/JS | other `qml/**` files | Upstream KDE Plasma 6.8.4, byte-identical | `GPL-2.0-or-later` or `LGPL-2.0-or-later` per SPDX header |
+| Native plugin backend | `plugin/backend.*`, `plugin/smartlauncherbackend.*`, `plugin/smartlauncheritem.*` | Upstream KDE Plasma 6.8.4, byte-identical | `GPL-2.0-or-later` |
+| Plugin metadata | `plugin/metadata.json` | Upstream KDE Plasma 6.8.4, byte-identical | `GPL-2.0-or-later` (`GPL-2.0+` metadata field) |
+| Plugin config schema | `plugin/main.xml` | Upstream schema modified with seven Dark Forest dock token entries | `GPL-2.0-or-later` |
+| Build recipe | `plugin/CMakeLists.txt` | Derived from upstream Task Manager build recipe; adapted for vendored ECM, `Plasma_DIR` and deterministic build flags | `GPL-2.0-or-later` |
+| KConfigXT support | `plugin/kcms/recentFiles/*` | Upstream KDE Plasma 6.8.4 support files | `LGPL-2.0-or-later` |
+| Build modules | `ecm/modules/`, `ecm/kde-modules/` | Vendored extra-cmake-modules build-only modules | BSD/CC0/MIT per file; ECM copying notice and license texts included |
+| Compatibility metadata | `compatibility.json` | Original DeskSetup metadata | `MIT` |
+| Upstream license texts | `licenses/GPL-2.0-or-later.txt`, `licenses/LGPL-2.0-or-later.txt` | Verbatim upstream KDE license texts | Respective license texts |
+
+Upstream provenance:
+
+- **KDE plasma-desktop** tag `v6.8.4`, commit
+  `01c1dbab35ac4c89d0235ef0420924f2c8b0f6ad`,
+  `applets/taskmanager/` and `kcms/recentFiles/` support files. Copyright
+  notices are retained in each source file; `GPL-2.0-or-later.txt` and
+  `LGPL-2.0-or-later.txt` are included.
+- **KDE extra-cmake-modules** commit
+  `f24e14bfb085d85decec1f142f3c93d1464b53a4`, vendored only for reproducible
+  CMake configuration. The `modules/` and `kde-modules/` build recipes retain
+  their SPDX headers; `ecm/COPYING-CMAKE-SCRIPTS` and the ECM license texts are
+  included.
+
+DeskSetup's repository MIT license does not relicense the upstream KDE source
+files; those files remain under their own GPL/LGPL terms. The generated plugin
+combines the GPL-2.0-or-later Task Manager backend and QML and is therefore
+treated as `GPL-2.0-or-later`. No prebuilt plugin binary is committed or
+distributed as a portable source resource.
+
+## Compatibility matrix and dependencies
+
+| Component | Supported range | Observed in accepted environment | Notes |
+|---|---|---|---|
+| Plasma (`plasmashell`) | `6.8.4` exactly | `6.8.4` | Embedded QML and C++ are pinned to the plasma-desktop v6.8.4 source; wider ranges require a reviewed rebase. |
+| Qt (`Qt6Core`, `Qt6Qml`) | `6.12.0`–`6.12.99` | `6.12.1` | Built against the Qt 6.12 QML/Quick ABI. |
+| KF6 (`KF6CoreAddons` and required KF6 modules) | `6.33.0`–`6.33.99` | `6.33.0` | Required KF6 development modules for configure/build. |
+| CMake | `>= 3.16` | `3.31.6` (isolated test toolchain) | Build tool only; not bundled. |
+| C++ compiler | C++17 capable | GCC 16.2.1 | Build tool only; not bundled. |
+| `make` | present | present | CMake Unix Makefiles generator. |
+| `pkg-config` | present | present | Used for version/dependency detection. |
+
+Build dependencies also include the development packages for Qt6
+Core/Qml/Quick, KF6 Config/CoreAddons/GuiAddons/GlobalAccel/I18n/KIO/
+Notifications/Service/WindowSystem/XmlGui/PulseAudioQt, Plasma/PlasmaQuick,
+Plasma Activities/ActivitiesStats, KSysGuard and LibNotificationManager, as
+used by the upstream Task Manager plugin recipe. The build fails clearly before
+compiling when the Plasma/Qt/KF6 compatibility ranges or required tools or
+development packages are missing. Packages are never installed automatically.
+
+## Portable build and staging
+
+The domain is implemented in `tools/desksetup/domains/dock.py` with portable
+build checks in `tools/desksetup/domains/dock_build.py`. Both use the shared
+`tools/desksetup/managed_resources.py` lifecycle.
+
+`./desksetup build --domain dock`:
+
+1. validates the source manifest, checksums, modes and source-tree inventory;
+2. detects Plasma, Qt, KF6, CMake, compiler, `make` and `pkg-config` versions;
+3. rejects unsupported versions before compiling;
+4. copies canonical sources and the QML tree into an isolated temporary build
+   directory, keeping canonical resources untouched;
+5. configures and builds the native plugin in the temporary tree;
+6. verifies the generated artifact is an ELF shared object containing the
+   expected Task Manager plugin identity metadata;
+7. generates the scoped systemd drop-in content for the resolved user-local
+   plugin directory;
+8. writes a stage manifest (`STAGE_MANIFEST.json`) with exact hashes, sizes,
+   modes, toolchain, compatibility and upstream source provenance.
+
+Default staging is `build/dock-stage/` (gitignored). `validate` verifies an
+existing stage without rebuilding, including the generated artifact identity,
+drop-in content and exact target plugin directory. Stage paths inside the
+repository or its protected directories are rejected.
+
+Bit-for-bit plugin binary reproducibility is not promised across different
+build directories or toolchains; each stage records its exact artifact hash and
+`packageDigest`, and install/update/backup/restore are hash-verified. The build
+does not embed machine-specific home paths in canonical sources.
+
+## Managed deployment resources
+
+| Root | Target path | Mode | Origin | Description |
+|---|---|---|---|---|
+| `lib` (`~/.local/lib/qt6`) | `plugins/plasma/applets/org.kde.plasma.taskmanager.so` | `0755` | Generated | User-local native Task Manager plugin with Dark Forest QML embedded |
+| `config` (`~/.config`) | `systemd/user/plasma-plasmashell.service.d/10-darkforest-dock-plugin.conf` | `0644` | Generated | Scoped user systemd drop-in setting `QT_PLUGIN_PATH` |
+
+The drop-in content is generated at staging time from the resolved plugin
+directory, quoted for systemd, for example:
+
+```ini
+[Service]
+Environment="QT_PLUGIN_PATH=/path/to/.local/lib/qt6/plugins"
+```
+
+`QT_PLUGIN_PATH` puts the user-local plugin directory first in Qt's plugin
+search path, so the existing `org.kde.plasma.icontasks` applet loads the
+user-local `org.kde.plasma.taskmanager.so` while the system plugin remains
+untouched. The systemd user service unit itself is never replaced or edited.
+Unrelated drop-ins and unrelated environment variables are preserved.
+
+There is no automatic service restart. Deployment only writes the managed
+files and state; activation requires a disclosed, explicit
+`systemctl --user daemon-reload` and `systemctl --user restart
+plasma-plasmashell.service` (or a normal logout/login) after approval.
+
+## Lifecycle and safety
+
+The domain supports all global capabilities: `status`, `build`, `validate`,
+`install`, `update`, `backup`, `verify`, `restore`, and `recover`.
+
+- **Status** distinguishes `supported`, `installed`, `unmanaged`, `incomplete`
+  and `unavailable`; reports managed/unmanaged resources, verification,
+  staging, backups, pending recovery, compatibility and activation paths.
+- **Dry-run** is read-only for targets/state/backups and shows create, replace,
+  remove, conflict and preserved actions.
+- **Install/update** plan exact file actions, detect unmanaged existing plugin
+  or drop-in paths and refuse them without `--adopt-existing`. Adoption backs
+  up original bytes/modes first. Installs and updates are idempotent when the
+  staged package is already up to date.
+- **Systemd conflict protection**: any other drop-in, user unit or system unit
+  that sets or may affect `QT_PLUGIN_PATH` is a hard conflict and is never
+  merged or overwritten. An existing drop-in at the managed path containing
+  unrelated directives or environment variables is also a hard conflict even
+  with adoption. Unrelated drop-ins and the user unit are reported as
+  preserved.
+- **Backup** stores exact managed plugin/drop-in bytes, modes and absence
+  markers. Pre-install backups restore original files and absent resources
+  correctly. `verify --backup` checks backup integrity.
+- **Rollback/recovery** use the shared transaction journal and backup
+  machinery. Failed deployment rolls back automatically; interrupted
+  transactions are detected by status and recovered with `recover`.
+
+State layout:
+
+```text
+<state-root>/dock/
+├── installation.json
+├── backups/<timestamp>-<label>/
+│   ├── BACKUP_MANIFEST.json
+│   └── payload/...
+└── transactions/<id>.json
+```
+
+## CLI examples
+
+```sh
+./desksetup status --domain dock --json
+./desksetup build --domain dock
+./desksetup validate --domain dock
+
+./desksetup install --domain dock --dry-run
+./desksetup install --domain dock --dry-run --adopt-existing
+./desksetup install --domain dock
+
+./desksetup update --domain dock --dry-run
+./desksetup update --domain dock
+
+./desksetup backup --domain dock --label pre-change
+./desksetup verify --domain dock
+./desksetup verify --domain dock --backup <backup-dir>
+
+./desksetup restore --domain dock --backup <backup-dir> --dry-run
+./desksetup restore --domain dock --backup <backup-dir>
+./desksetup recover --domain dock --dry-run
+./desksetup recover --domain dock
+```
+
+Isolated example with paths containing spaces and explicit user-local roots:
+
+```sh
+./desksetup install --domain dock --dry-run --use-existing-stage \
+  --stage-dir "/tmp/dock stage" \
+  --target-root "/tmp/dock share" \
+  --config-root "/tmp/dock config" \
+  --lib-root "/tmp/dock lib" \
+  --state-root "/tmp/dock state"
+```
+
+`--lib-root` overrides the default `~/.local/lib/qt6` user library prefix for
+the dock domain. `--config-root` defaults to `XDG_CONFIG_HOME` when absolute,
+otherwise `~/.config`. Top Bar-only `--source-dir`/`--inventory` overrides are
+rejected by dock.
+
+## Tests
+
+```sh
+python3 tests/desksetup/test_managed_resources.py
+python3 tests/dock/test_dock.py
+python3 tests/cli/test_desksetup_cli.py
+python3 tests/kde_plasma/test_kde_plasma.py
+python3 tests/kde_appearance/test_kde_appearance.py
+python3 tests/dolphin/test_dolphin.py
+python3 tests/dolphin/test_dolphin_activation.py
+python3 tests/topbar/static/test_topbar_sources.py
+python3 tests/topbar/static/test_topbar_licensing.py
+python3 tests/topbar/activewindow/test_topbar_activewindow.py
+python3 tests/topbar/build/test_topbar_staging.py
+python3 tests/topbar/lifecycle/test_topbar_lifecycle.py
+```
+
+`tests/dock/test_dock.py` uses isolated temporary target/state/config/lib/stage
+roots and covers manifest/licensing/provenance invariants, accepted QML hashes
+and semantic token regression checks, upstream C++ immutability, portable build
+and staging, compatibility rejection, missing compiler/dependency failures,
+paths with spaces, arbitrary `HOME`/`XDG_CONFIG_HOME`, user-local plugin
+target, scoped drop-in creation and quoting, unrelated environment/drop-in
+preservation, adoption and hard conflicts, exact modes, backup/restore
+including original absence, failed build/deployment cleanup, interrupted
+recovery, idempotent install/update, ownership-bounded removal, and
+coexistence with the four existing domains. No automated test modifies the
+live Plasma environment.
+
+## Clean-machine restoration prerequisites
+
+A clean machine needs:
+
+- KDE Plasma 6.8.4 with an existing bottom panel containing an Icons-Only Task
+  Manager applet (`org.kde.plasma.icontasks`); the domain does not create or
+  edit panel/applet configuration;
+- `plasma-desktop`, `plasma-workspace`, `kwin` and `libplasma` 6.8.4 runtime
+  packages;
+- Qt 6.12.x and KF6 6.33.x development packages required by the plugin build;
+- CMake 3.16+, a C++17 compiler, `make` and `pkg-config`;
+- a user systemd session for `plasma-plasmashell.service`.
+
+On such a machine: build the stage, install with explicit user approval,
+run `systemctl --user daemon-reload`, restart `plasma-plasmashell.service` or
+log out/in, and verify the user-local plugin path is loaded and the dock still
+matches the accepted behavior.
+
+## Known limitations
+
+- Plasma 6.8.4, Qt 6.12.x and KF6 6.33.x are intentionally narrow initial
+  targets; supporting another Plasma release requires rebasing the vendored
+  Task Manager sources and reviewing QML/ABI compatibility.
+- The plugin binary is recorded by exact hash per stage, but bit-for-bit
+  reproducibility across different build paths/toolchains is not guaranteed.
+- QML changes require rebuilding and reinstalling the plugin; editing the local
+  plasmoid package alone does not change the active embedded QML.
+- The domain does not automatically restart Plasma or create/modify a dock
+  panel or applet.
+- `EnvironmentFile=` references in unrelated systemd drop-ins are handled
+  conservatively: if they cannot be read or contain `QT_PLUGIN_PATH`, they are
+  reported as conflicts.

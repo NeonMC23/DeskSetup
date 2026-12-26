@@ -141,6 +141,7 @@ class DolphinDomainTests(unittest.TestCase):
             "--target-root", str(root / "share"),
             "--state-root", str(root / "state"),
             "--config-root", str(root / "config"),
+            "--lib-root", str(root / "lib"),
         ]
         if stage is not None:
             args += ["--stage-dir", str(stage)]
@@ -240,9 +241,9 @@ class DolphinDomainTests(unittest.TestCase):
             self.assertIn("SPDX-License-Identifier: MIT", head)
             self.assertIn("Copyright (c) 2026 NeonMC23", head)
 
-    def test_02_global_cli_three_domain_status_and_registration(self):
+    def test_02_global_cli_five_domain_status_and_registration(self):
         registry = builtin_registry()
-        self.assertEqual(registry.ids(), ("topbar", "kde-appearance", "dolphin", "kde-plasma"))
+        self.assertEqual(registry.ids(), ("topbar", "kde-appearance", "dolphin", "kde-plasma", "dock"))
         dolphin = registry.require("dolphin")
         self.assertEqual(
             list(dolphin.descriptor.capabilities),
@@ -260,6 +261,7 @@ class DolphinDomainTests(unittest.TestCase):
                     "--target-root", str(root / "share"),
                     "--state-root", str(root / "state"),
                     "--config-root", str(root / "config"),
+                    "--lib-root", str(root / "lib"),
                     "--json",
                 ],
                 registry=registry,
@@ -270,11 +272,11 @@ class DolphinDomainTests(unittest.TestCase):
             payload = json.loads(out.getvalue())
             self.assertEqual(
                 [item["id"] for item in payload["domains"]],
-                ["topbar", "kde-appearance", "dolphin", "kde-plasma"],
+                ["topbar", "kde-appearance", "dolphin", "kde-plasma", "dock"],
             )
             self.assertEqual(
                 [item["status"] for item in payload["domains"]],
-                ["supported", "supported", "supported", "supported"],
+                ["supported", "supported", "supported", "supported", "supported"],
             )
             dolphin_payload = payload["domains"][2]
             self.assertEqual(dolphin_payload["id"], "dolphin")
@@ -283,7 +285,7 @@ class DolphinDomainTests(unittest.TestCase):
                 ["dolphin-application"],
             )
             self.assertFalse(dolphin_payload["details"]["runtimeActivationSupported"])
-            for leaf in ("share", "state", "config"):
+            for leaf in ("share", "state", "config", "lib"):
                 self.assertFalse((root / leaf).exists())
 
             isolated = self.isolated_args(root, stage=root / "missing-stage")
@@ -869,8 +871,8 @@ class DolphinDomainTests(unittest.TestCase):
             self.assertNotIn(stale, doc)
         self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")
         self.assertNotIn("/tmp/" + "opencode", doc)
-        self.assertIn("0.8.0-milestone8", cli_doc)
-        self.assertIn("four fully integrated", cli_doc)
+        self.assertIn("0.9.0-milestone9", cli_doc)
+        self.assertIn("five fully integrated", cli_doc)
         for text in (cli_doc, readme, migration):
             self.assertIn("dolphin", text.lower())
         self.assertIn("dolphin.md", cli_doc)
@@ -879,7 +881,7 @@ class DolphinDomainTests(unittest.TestCase):
         self.assertIn("docs/dolphin.md", migration)
         self.assertIn("docs/dolphin-activation.md", migration)
         self.assertIn("Dolphin (`dolphin`)", cli_doc)
-        self.assertIn("**Supported domains:** `topbar`, `kde-appearance`, `dolphin`, and", readme)
+        self.assertIn("**Supported domains:** `topbar`, `kde-appearance`, `dolphin`, `kde-plasma`, and", readme)
 
     def test_09_manifest_boundaries_reject_overbroad_or_external_content(self):
         def expect_invalid(mutator):

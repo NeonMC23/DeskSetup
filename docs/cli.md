@@ -1,10 +1,11 @@
 # DeskSetup Global CLI (Milestone 3)
 
-Status: **Global CLI architecture implemented with four fully integrated
+Status: **Global CLI architecture implemented with five fully integrated
 management domains: `topbar` (Milestone 3), `kde-appearance` (Milestone 4),
-`dolphin` (Milestones 6–7, including portable QSS activation), and
-`kde-plasma` (Milestone 8, portable KDE/Plasma settings).** Version:
-`0.8.0-milestone8` (development milestone; no release artifact is created).
+`dolphin` (Milestones 6–7, including portable QSS activation), `kde-plasma`
+(Milestone 8, portable KDE/Plasma settings), and `dock` (Milestone 9, portable
+native Task Manager plugin with embedded Dark Forest dock QML).** Version:
+`0.9.0-milestone9` (development milestone; no release artifact is created).
 
 The repository-root `desksetup` executable is the unified entry point. It
 reuses the existing Top Bar lifecycle under `tools/topbar/` and adds the narrow
@@ -28,12 +29,15 @@ tools/desksetup/
     ├── topbar.py                 adapter over tools/topbar/lifecycle.py
     ├── kde_appearance.py         KDE appearance asset/settings adapter
     ├── dolphin.py                Dolphin asset/settings adapter
-    └── kde_plasma.py             portable KDE/Plasma settings adapter
+    ├── kde_plasma.py             portable KDE/Plasma settings adapter
+    ├── dock.py                   dock plugin/systemd lifecycle adapter
+    └── dock_build.py             portable dock plugin build/compatibility checks
 tools/topbar/lifecycle.py         existing canonical Top Bar lifecycle
 tools/topbar/build_stage.py       existing canonical Top Bar build pipeline
 themes/dark-forest/kde-appearance/  reviewed KDE appearance resources + manifest
 configurations/dolphin/resources/   reviewed Dolphin manifest + activation assets
 configurations/kde-plasma/resources/ reviewed keys-only KDE/Plasma manifest
+configurations/dock/resources/   dock QML + native Task Manager plugin sources
 ```
 
 Responsibilities stay separated:
@@ -85,7 +89,10 @@ All commands support:
 - `--state-root PATH` — override the DeskSetup state root (default
   `~/.local/state/desksetup`). Each domain uses `<state-root>/<domain-id>/`.
 - `--config-root PATH` — override the user configuration root (default
-  `~/.config`) for domains that manage reviewed config keys.
+  `~/.config`) for domains that manage reviewed config keys or user unit files.
+- `--lib-root PATH` — override the user-local library prefix for the dock
+  domain (default `~/.local/lib/qt6`); the plugin installs under
+  `<lib-root>/plugins/plasma/applets/`.
 
 Global options may be placed before or after the subcommand. When more than one
 domain is selected, an explicit `--stage-dir` requires `--domain` because each
@@ -116,8 +123,8 @@ The `topbar` domain additionally accepts these canonical staging overrides on
 
 These correspond directly to the existing `tools/topbar/lifecycle.py` options;
 the direct lifecycle tool remains available for domain-specific use. The
-`kde-appearance`, `dolphin`, and `kde-plasma` domains deliberately use their
-canonical ownership manifests and reject those Top Bar-specific overrides.
+`kde-appearance`, `dolphin`, `kde-plasma`, and `dock` domains deliberately use
+their canonical ownership manifests and reject those Top Bar-specific overrides.
 
 ## Domain selection and status
 
@@ -290,6 +297,52 @@ Example:
 ./desksetup restore --domain kde-plasma --backup <backup-dir> --dry-run
 ```
 
+
+## Dock integration
+
+The `dock` domain is implemented in `tools/desksetup/domains/dock.py` with
+portable build/compatibility checks in
+`tools/desksetup/domains/dock_build.py`. It uses the shared
+`tools/desksetup/managed_resources.py` lifecycle for two generated targets:
+
+- a user-local native Plasma Task Manager plugin
+  (`<lib-root>/plugins/plasma/applets/org.kde.plasma.taskmanager.so`, mode
+  `0755`) built from vendored Plasma 6.8.4 Task Manager sources with the
+  accepted Dark Forest dock QML embedded;
+- a scoped systemd user drop-in
+  (`<config-root>/systemd/user/plasma-plasmashell.service.d/10-darkforest-dock-plugin.conf`,
+  mode `0644`) setting `QT_PLUGIN_PATH` to the resolved plugin directory.
+
+The canonical source root is `configurations/dock/resources/` with 128
+source/build-input files and no prebuilt artifacts. Upstream Task Manager
+sources retain GPL-2.0-or-later/LGPL-2.0-or-later notices; vendored
+extra-cmake-modules build modules retain BSD/CC0/MIT notices; upstream license
+texts are included. The build targets Plasma 6.8.4, Qt 6.12.x and KF6 6.33.x
+initially and rejects incompatible versions before compiling or installing.
+
+The domain owns only the plugin and drop-in; panel layout, panel/applet IDs,
+applet configuration, pinned launchers, the system plugin directory, Top Bar,
+KDE appearance, Dolphin, wallpaper, themes and unrelated systemd units/drop-ins
+are outside its ownership. Existing unmanaged plugin/drop-in paths conflict by
+default and require explicit `--adopt-existing`; an existing drop-in with
+unrelated settings or another file that sets/affects `QT_PLUGIN_PATH` is a hard
+conflict and is never merged or overwritten. Deployment never restarts Plasma
+automatically. See [`dock.md`](dock.md) for provenance, compatibility, build
+and deployment architecture, rollback/recovery and clean-machine prerequisites.
+
+Example:
+
+```sh
+./desksetup status --domain dock --json
+./desksetup build --domain dock
+./desksetup validate --domain dock
+./desksetup install --domain dock --dry-run
+./desksetup install --domain dock --dry-run --adopt-existing
+./desksetup verify --domain dock
+./desksetup backup --domain dock --label pre-change
+./desksetup restore --domain dock --backup <backup-dir> --dry-run
+```
+
 ## Dry-run and execution semantics
 
 - `install`, `update`, `restore`, and `recover` require an explicit command
@@ -320,7 +373,7 @@ Success JSON for operations has this shape:
 {
   "schemaVersion": 1,
   "command": "verify",
-  "version": "0.8.0-milestone8",
+  "version": "0.9.0-milestone9",
   "ok": true,
   "exitCode": 0,
   "dryRun": false,
@@ -397,6 +450,12 @@ Genuinely supported today:
   portable keys across `kwinrc` and `plasmarc` (KWin effect flags, decoration
   border/button layout, default Plasma style); panels/widgets, hardware/display,
   wallpaper, fonts, locale, personal state, and full config copies are excluded.
+- **Dock (`dock`)**: build/stage the user-local native Task Manager plugin with
+  embedded Dark Forest QML, generate the scoped systemd drop-in, and run
+  status, install, update, backup, verify, restore, and recovery with
+  compatibility checks and transaction safety; panel/applet layout, pinned
+  launchers, system plugin directories and unrelated systemd resources are
+  excluded.
 
 Not yet implemented as management domains:
 
@@ -417,6 +476,7 @@ Not yet implemented as management domains:
 ```sh
 python3 tests/cli/test_desksetup_cli.py
 python3 tests/desksetup/test_managed_resources.py
+python3 tests/dock/test_dock.py
 python3 tests/dolphin/test_dolphin.py
 python3 tests/dolphin/test_dolphin_activation.py
 python3 tests/kde_plasma/test_kde_plasma.py
@@ -437,4 +497,10 @@ boundaries, config-root/data-root staging, managed executable modes,
 keys-only/missing-file domains, source integrity, lifecycle safety, settings
 preservation, adoption, rollback, interrupted recovery, portable activation
 behavior (space/XDG/missing-QSS fallback/desktop launch), and their
-documentation invariants. No automated suite touches the live desktop.
+documentation invariants. The dock suite adds source/licensing/provenance
+checks, accepted QML regression tokens, portable CMake/ECM plugin builds,
+compatibility rejection, toolchain failure cleanup, generated artifact and
+drop-in validation, spaces/HOME/XDG path handling, scoped systemd conflict
+detection, adoption/backup/restore including absence, rollback, interrupted
+recovery, and five-domain coexistence. No automated suite touches the live
+desktop.

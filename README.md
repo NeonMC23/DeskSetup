@@ -9,11 +9,12 @@ general-purpose configuration management framework.
 - Repository: <https://github.com/NeonMC23/DeskSetup>
 - Clone: `git clone https://github.com/NeonMC23/DeskSetup.git`
 
-The **global DeskSetup CLI** (`./desksetup`, version `0.8.0-milestone8`)
-provides a unified, domain-aware interface with four integrated management
+The **global DeskSetup CLI** (`./desksetup`, version `0.9.0-milestone9`)
+provides a unified, domain-aware interface with five integrated management
 domains: **Top Bar** (`topbar`, Milestone 3), **KDE Appearance**
-(`kde-appearance`, Milestone 4), **Dolphin** (`dolphin`, Milestones 6–7), and
-**KDE / Plasma Settings** (`kde-plasma`, Milestone 8).
+(`kde-appearance`, Milestone 4), **Dolphin** (`dolphin`, Milestones 6–7),
+**KDE / Plasma Settings** (`kde-plasma`, Milestone 8), and **Dock** (`dock`,
+Milestone 9).
 Other Dark Forest files remain migration candidates, and the repository never
 modifies the live desktop automatically.
 
@@ -47,6 +48,7 @@ DeskSetup/
 ├── configurations/         # Portable native application/desktop configurations
 │   ├── kde/
 │   ├── dolphin/            # Reviewed Dolphin manifest + source assets
+│   ├── dock/               # Dock QML + native plugin build sources
 │   ├── ghostty/
 │   ├── shell/
 │   └── hardware/           # Hardware/display/device-specific fragments
@@ -69,14 +71,18 @@ Top-level directories:
   `configurations/hardware/` and are never applied automatically.
   `configurations/dolphin/resources/` contains the reviewed Dolphin manifest
   and source assets; `configurations/kde-plasma/resources/` contains the
-  reviewed KDE/Plasma keys-only manifest.
+  reviewed KDE/Plasma keys-only manifest; `configurations/dock/resources/`
+  contains the accepted dock QML, vendored Plasma Task Manager plugin sources,
+  compatibility metadata and explicit deployment manifest.
 - `tools/desksetup/` — global CLI parsing, orchestration, state/platform
   helpers, reusable managed-resource lifecycle, and management domain adapters.
 - `tools/topbar/` — existing Top Bar build/staging and lifecycle tooling.
 - `themes/dark-forest/kde-appearance/` — narrow reviewed KDE appearance
   resources and explicit ownership manifest.
-- `tests/` — isolated Top Bar, KDE appearance, and global CLI test suites.
-- `docs/` — CLI, KDE appearance, metadata conventions, and migration notes.
+- `tests/` — isolated Top Bar, KDE appearance, Dolphin, dock, and global CLI
+  test suites.
+- `docs/` — CLI, KDE appearance, Dolphin, dock, metadata conventions, and
+  migration notes.
 - `desksetup` — unified global CLI entry point.
 - `docs/cli.md` — CLI architecture, commands, statuses, safety, and examples.
 - `docs/kde-appearance.md` — KDE appearance inventory, provenance/licensing,
@@ -87,6 +93,8 @@ Top-level directories:
   deployment evidence, and manual acceptance record.
 - `docs/kde-plasma.md` — KDE/Plasma settings audit, owned keys, exclusions,
   compatibility, lifecycle, and examples.
+- `docs/dock.md` — dock provenance/licensing, compatibility, portable plugin
+  build, deployment, lifecycle, safety and clean-machine prerequisites.
 - `docs/metadata.md` — minimal theme and palette metadata formats.
 - `docs/migration.md` — portability/private-data boundaries and migration
   candidates.
@@ -118,9 +126,14 @@ management and domain-aware operations:
 ./desksetup status --domain kde-plasma
 ./desksetup install --domain kde-plasma --dry-run
 ./desksetup verify --domain kde-plasma
+
+./desksetup status --domain dock
+./desksetup build --domain dock
+./desksetup install --domain dock --dry-run
+./desksetup verify --domain dock
 ```
 
-Four domains are genuinely supported today:
+Five domains are genuinely supported today:
 
 - **Top Bar (`topbar`)** — preserves the existing ownership, checksum, conflict,
   backup, rollback, recovery, and manual-panel-integration safeguards.
@@ -138,6 +151,13 @@ Four domains are genuinely supported today:
   border/button layout, default Plasma style selection), as a keys-only domain
   with no bundled assets; panels/widgets, hardware/display, wallpaper, fonts,
   locale, personal state, and full config copies are excluded.
+- **Dock (`dock`)** — builds and manages a user-local native Plasma Task
+  Manager plugin with the accepted Dark Forest dock QML embedded, plus a scoped
+  systemd drop-in for `QT_PLUGIN_PATH`; panel/applet layout, launcher lists,
+  system plugin directories and unrelated desktop settings are excluded. The
+  domain supports Plasma 6.8.4 + Qt 6.12.x + KF6 6.33.x initially and includes
+  compatibility rejection, transactional lifecycle, adoption conflicts,
+  rollback and recovery.
 
 Other desktop components (broader KDE/Plasma configuration outside the reviewed
 subsets, other applications, shell, theme/palette adapters, machine profiles)
@@ -150,7 +170,9 @@ appearance ownership, licensing boundaries, and lifecycle details are in
 lifecycle details are in [`docs/dolphin.md`](docs/dolphin.md), with
 activation/deployment evidence in [`docs/dolphin-activation.md`](docs/dolphin-activation.md);
 portable KDE/Plasma settings are documented in
-[`docs/kde-plasma.md`](docs/kde-plasma.md). See [`docs/cli.md`](docs/cli.md) for
+[`docs/kde-plasma.md`](docs/kde-plasma.md); the dock domain, upstream source
+provenance, compatibility and deployment architecture are documented in
+[`docs/dock.md`](docs/dock.md). See [`docs/cli.md`](docs/cli.md) for
 the complete command/option reference, domain registration contract, status
 model, JSON output, exit codes, and safety boundaries.
 
@@ -175,20 +197,24 @@ with copyright held by **NeonMC23** (`Copyright (c) 2026 NeonMC23`). See
 
 Third-party dependencies, installed system assets, and external services are
 not bundled and retain their own licenses; DeskSetup's MIT grant does not
-relicense them. The excluded launcher SVG is not included and is not licensed
-under MIT. Colloid icon/cursor themes are external `GPL-3.0-or-later` packages,
-not repository assets. See [`docs/topbar-licensing.md`](docs/topbar-licensing.md)
-and [`docs/kde-appearance.md`](docs/kde-appearance.md) / [`docs/dolphin.md`](docs/dolphin.md)
-for scope, dependency notes, and remaining caveats.
+relicense them. The vendored dock Task Manager sources retain their upstream
+KDE `GPL-2.0-or-later` / `LGPL-2.0-or-later` terms (with bundled license
+texts), and vendored extra-cmake-modules build modules retain their BSD/CC0/MIT
+terms. The excluded launcher SVG is not included and is not licensed under
+MIT. Colloid icon/cursor themes are external `GPL-3.0-or-later` packages, not
+repository assets. See [`docs/topbar-licensing.md`](docs/topbar-licensing.md),
+[`docs/kde-appearance.md`](docs/kde-appearance.md), [`docs/dolphin.md`](docs/dolphin.md)
+and [`docs/dock.md`](docs/dock.md) for scope, dependency notes, and remaining
+caveats.
 
 ## Status
 
-- Global CLI architecture and command interface implemented (Milestones 3–8,
-  `0.8.0-milestone8`): status, build, validate, install, update, backup,
+- Global CLI architecture and command interface implemented (Milestones 3–9,
+  `0.9.0-milestone9`): status, build, validate, install, update, backup,
   verify, restore, and recover with domain-aware selection, dry-run support,
   human/JSON output, and explicit exit codes.
-- **Supported domains:** `topbar`, `kde-appearance`, `dolphin`, and
-  `kde-plasma`.
+- **Supported domains:** `topbar`, `kde-appearance`, `dolphin`, `kde-plasma`, and
+  `dock`.
   - The Dark Forest Top Bar source (five applets including Active Window
     Indicator, plus shared styles) and its build/staging/lifecycle tooling are
     integrated; see [`docs/topbar.md`](docs/topbar.md) and
@@ -208,6 +234,11 @@ for scope, dependency notes, and remaining caveats.
     keys as a keys-only domain; deployed through the global CLI on 2026-12-26
     and manually accepted for the current state only (future changes expected).
     See [`docs/kde-plasma.md`](docs/kde-plasma.md).
+  - Dock builds and manages a user-local native Task Manager plugin with the
+    accepted Dark Forest dock QML embedded and a scoped systemd `QT_PLUGIN_PATH`
+    drop-in; implementation and tests are complete and isolated, with live
+    deployment through the global CLI pending explicit approval. See
+    [`docs/dock.md`](docs/dock.md).
 - **Future domains:** CachyOS/system profiles, broader KDE Plasma/KWin
   configuration outside the reviewed appearance/settings subsets,
   panels/widgets, other applications beyond the narrow Dolphin subset, shell

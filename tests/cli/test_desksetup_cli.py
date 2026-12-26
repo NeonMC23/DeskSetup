@@ -284,7 +284,7 @@ class DesksetupCliTests(unittest.TestCase):
             self.assertIn(option, help_proc.stdout)
 
         status_help = self.run_cli(["status", "--help"])
-        for option in ("--domain", "--json", "--stage-dir", "--config-root"):
+        for option in ("--domain", "--json", "--stage-dir", "--config-root", "--lib-root"):
             self.assertIn(option, status_help.stdout)
 
         no_command = self.run_cli([])
@@ -382,14 +382,15 @@ class DesksetupCliTests(unittest.TestCase):
                 "--target-root", str(target),
                 "--state-root", str(state),
                 "--config-root", str(config),
+                "--lib-root", str(root / "lib"),
             ])
             self.assertEqual(
                 [item["id"] for item in all_domains["domains"]],
-                ["topbar", "kde-appearance", "dolphin", "kde-plasma"],
+                ["topbar", "kde-appearance", "dolphin", "kde-plasma", "dock"],
             )
             self.assertEqual(
                 [item["status"] for item in all_domains["domains"]],
-                ["supported", "supported", "supported", "supported"],
+                ["supported", "supported", "supported", "supported", "supported"],
             )
             self.assertFalse(target.exists())
             self.assertFalse(state.exists())
@@ -401,6 +402,7 @@ class DesksetupCliTests(unittest.TestCase):
                     "--target-root", str(target),
                     "--state-root", str(state),
                     "--config-root", str(config),
+                    "--lib-root", str(root / "lib"),
                     "--stage-dir", str(stage),
                 ],
                 expect=2,
@@ -920,7 +922,7 @@ class DesksetupCliTests(unittest.TestCase):
                     layout.domain_dir(invalid)
 
         registry = builtin_registry()
-        self.assertEqual(registry.ids(), ("topbar", "kde-appearance", "dolphin", "kde-plasma"))
+        self.assertEqual(registry.ids(), ("topbar", "kde-appearance", "dolphin", "kde-plasma", "dock"))
         for domain_id in registry.ids():
             domain = registry.require(domain_id)
             self.assertEqual(
