@@ -39,13 +39,19 @@ Examples found in the current environment that must stay out: `.ssh/`,
 
 ## Backup and restore expectations for future phases
 
-A future CLI must preserve native file formats and:
+A future domain/CLI integration must preserve native file formats and:
 
 1. validate metadata and adapter inputs before touching the desktop;
 2. show a dry-run/diff of proposed changes;
 3. back up existing files with a recoverable manifest before applying;
 4. avoid blind overwrites and support rollback;
 5. keep hardware-specific and private data outside automatic portable restores.
+
+The Milestone 3 global CLI exposes these expectations as consistent global
+commands (`status`, `build`, `validate`, `install`, `update`, `backup`,
+`verify`, `restore`, `recover`). The existing Top Bar lifecycle is the first
+implemented domain and maintains its own verified manifests, backups,
+rollback, and recovery; see `docs/cli.md`.
 
 ## Dark Forest artifacts: integration status and remaining migration candidates
 
@@ -116,4 +122,8 @@ A future CLI must preserve native file formats and:
 - Redistribution/provenance review for third-party assets and modified upstream
   applets remains separate from the repository MIT license; excluded assets such
   as the launcher SVG remain withheld.
-- Final CLI implementation language and restore-engine design (DF-02+).
+- Final CLI implementation language and architecture: **resolved in Milestone
+  3** — Python 3 standard library under `tools/desksetup/`, an executable root
+  `desksetup` entry point, and the Top Bar lifecycle as the first supported
+  domain. Global restore/update orchestration for future domains remains future
+  work.

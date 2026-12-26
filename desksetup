@@ -1,33 +1,18 @@
-#!/bin/sh
+#!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 NeonMC23
-set -eu
+"""Executable entry point for the global DeskSetup CLI."""
 
-version="0.1.0-foundation"
+from __future__ import annotations
 
-usage() {
-    cat <<'EOF'
-DeskSetup CLI (foundation stub)
+import sys
+from pathlib import Path
 
-Usage:
-  desksetup --help
-  desksetup --version
+REPO_ROOT = Path(__file__).resolve().parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
-Planned commands such as validate, backup, restore, and dry-run are not
-implemented yet. This stub reserves the CLI entry point for a later phase.
-EOF
-}
+from tools.desksetup.cli import main
 
-case "${1:-}" in
-    ""|-h|--help)
-        usage
-        ;;
-    --version)
-        printf '%s\n' "desksetup $version"
-        ;;
-    *)
-        printf 'desksetup: command not implemented in the foundation phase: %s\n' "$1" >&2
-        usage >&2
-        exit 2
-        ;;
-esac
+if __name__ == "__main__":
+    raise SystemExit(main())

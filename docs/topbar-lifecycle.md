@@ -7,7 +7,9 @@ inspected as one DeskSetup-managed component. Deployment and panel integration
 are explicit user-authorized actions; machine-specific installation state,
 backups, and panel configuration stay outside the repository.
 
-The global DeskSetup CLI (Milestone 3) remains out of scope.
+The global DeskSetup CLI integrates this lifecycle as the `topbar` domain
+(`desksetup --domain topbar <command>`); see [`cli.md`](cli.md). The direct
+lifecycle tool remains supported and is the domain's implementation.
 
 ## Manual visual acceptance (user-confirmed)
 
@@ -85,6 +87,21 @@ validate an existing stage tree instead of rebuilding; `install` accepts
 `--adopt-existing` only when the user explicitly authorizes backing up and
 adopting existing unmanaged Top Bar files. `--adopt-existing` never covers
 unrelated Plasma files.
+
+The same operations are available through the global entry point, which
+delegates to these lifecycle functions and maps the global state root to the
+unchanged `topbar/` state directory:
+
+```sh
+./desksetup status --domain topbar
+./desksetup build --domain topbar
+./desksetup install --domain topbar --dry-run
+./desksetup verify --domain topbar
+./desksetup restore --domain topbar --backup <backup-dir> --dry-run
+```
+
+See [`cli.md`](cli.md) for global options, JSON output, statuses, and exit
+codes.
 
 ## Ownership, conflicts, and installation/update
 

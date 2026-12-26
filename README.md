@@ -9,12 +9,12 @@ general-purpose configuration management framework.
 - Repository: <https://github.com/NeonMC23/DeskSetup>
 - Clone: `git clone https://github.com/NeonMC23/DeskSetup.git`
 
-The global DeskSetup CLI is currently at the **DF-01 foundation** stage:
-repository layout, metadata conventions, migration boundaries, and a
-placeholder CLI entry point. The Dark Forest Top Bar source tree and its
-dedicated lifecycle tooling are integrated alongside that foundation; other
-Dark Forest files remain migration candidates and existing backups are not
-modified automatically.
+The **global DeskSetup CLI** is implemented at **Milestone 3**
+(`./desksetup`, version `0.3.0-milestone3`). It provides a unified,
+domain-aware interface with the Dark Forest Top Bar as the first integrated
+management domain, reusing the existing Top Bar lifecycle. Other Dark Forest
+files remain migration candidates, and the repository never modifies the live
+desktop automatically.
 
 ## Core concepts
 
@@ -47,8 +47,12 @@ DeskSetup/
 │   ├── ghostty/
 │   ├── shell/
 │   └── hardware/           # Hardware/display/device-specific fragments
-├── docs/                   # Metadata conventions and migration boundaries
-├── desksetup               # Future CLI entry point (foundation stub only)
+├── tools/                  # Global CLI architecture and domain implementations
+│   ├── desksetup/
+│   └── topbar/
+├── tests/                  # Isolated CLI and Top Bar test suites
+├── docs/                   # CLI, metadata conventions, and migration boundaries
+├── desksetup               # Unified global CLI entry point
 ├── README.md
 └── .gitignore
 ```
@@ -60,29 +64,45 @@ Top-level directories:
 - `configurations/` — portable application and desktop settings grouped by
   application. Hardware-dependent fragments live separately under
   `configurations/hardware/` and are never applied automatically.
-- `docs/` — lightweight conventions and migration notes.
-- `desksetup` — reserved CLI entry point; currently only reports foundation status.
+- `tools/desksetup/` — global CLI parsing, orchestration, state/platform
+  helpers, and management domain adapters.
+- `tools/topbar/` — existing Top Bar build/staging and lifecycle tooling.
+- `tests/` — isolated Top Bar and global CLI test suites.
+- `docs/` — CLI, metadata conventions, and migration notes.
+- `desksetup` — unified global CLI entry point.
+- `docs/cli.md` — CLI architecture, commands, statuses, safety, and examples.
 - `docs/metadata.md` — minimal theme and palette metadata formats.
-- `docs/migration.md` — portability/private-data boundaries and Dark Forest
-  migration candidates.
+- `docs/migration.md` — portability/private-data boundaries and migration
+  candidates.
 
-## Intended workflow
+## Global CLI
 
-The future workflow will be incremental and non-destructive:
+`desksetup` is the unified command-line entry point for global lifecycle
+management and domain-aware operations:
 
-1. Choose a theme and a palette independently.
-2. Select the portable configurations to apply; review hardware-specific
-   fragments separately.
-3. Validate metadata and adapter output (including dry-run diffs).
-4. Back up existing files before applying changes, preserving timestamps or
-   manifests for rollback.
-5. Apply only on explicit confirmation and leave private user data untouched.
+```sh
+./desksetup --help
+./desksetup --version
+./desksetup status
+./desksetup status --domain topbar --json
+./desksetup build --domain topbar
+./desksetup install --domain topbar --dry-run
+./desksetup verify --domain topbar
+./desksetup backup --domain topbar --label pre-deploy
+./desksetup restore --domain topbar --backup <backup-dir> --dry-run
+```
 
-None of the global backup, restore, validation, or adapter engine is
-implemented in the DF-01 stub; `./desksetup` remains a placeholder for the
-future global interface. Top Bar-specific lifecycle tooling is implemented
-separately under `tools/topbar/` and documented in
-[`docs/topbar-lifecycle.md`](docs/topbar-lifecycle.md).
+The Top Bar is the first genuinely supported management domain. Its adapter
+preserves the existing ownership, checksum, conflict, backup, rollback,
+recovery, and manual-panel-integration safeguards. Other desktop components
+(Plasma/KWin configuration, apps, shell, themes/palettes, machine profiles)
+are future domains rather than placeholder implementations.
+
+Top Bar-specific lifecycle tooling remains under `tools/topbar/` and is
+documented in [`docs/topbar-lifecycle.md`](docs/topbar-lifecycle.md). See
+[`docs/cli.md`](docs/cli.md) for the complete command/option reference, domain
+registration contract, status model, JSON output, exit codes, and safety
+boundaries.
 
 ## Boundaries
 
@@ -91,8 +111,8 @@ separately under `tools/topbar/` and documented in
 - Never commit passwords, tokens, private keys, personal histories, caches,
   machine-specific identifiers, or other private user data. See
   `docs/migration.md` and `.gitignore`.
-- Existing configuration must never be overwritten blindly by a future restore
-  operation.
+- Existing configuration must never be overwritten blindly by a restore or
+  update operation.
 - Preserve application-native formats and keep application-specific palette
   translation in adapters.
 
@@ -110,12 +130,17 @@ dependency notes, and remaining caveats.
 
 ## Status
 
-- DF-01 foundation is established; the global DeskSetup CLI remains a
-  placeholder.
-- The Dark Forest Top Bar source (five applets including Active Window
-  Indicator, plus shared styles) and its build/staging/lifecycle tooling are
-  integrated; see [`docs/topbar.md`](docs/topbar.md) and
+- Global CLI architecture and command interface implemented (Milestone 3,
+  `0.3.0-milestone3`): status, build, validate, install, update, backup,
+  verify, restore, and recover with domain-aware selection, dry-run support,
+  human/JSON output, and explicit exit codes.
+- **Supported domain:** `topbar` only. The Dark Forest Top Bar source
+  (five applets including Active Window Indicator, plus shared styles) and its
+  build/staging/lifecycle tooling are integrated; see
+  [`docs/topbar.md`](docs/topbar.md) and
   [`docs/topbar-lifecycle.md`](docs/topbar-lifecycle.md).
-- Other Dark Forest components remain migration candidates.
+- **Future domains:** CachyOS/system profiles, KDE Plasma/KWin, panel/desktop
+  components, applications, shell environment, and theme/icon/palette adapters
+  are not yet implemented.
 - Repository original project code is MIT-licensed; third-party material and
   the excluded launcher SVG remain separately governed as documented.

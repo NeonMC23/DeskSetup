@@ -266,6 +266,12 @@ Deployment and panel integration are explicit user-authorized local actions;
 see [`topbar-lifecycle.md`](topbar-lifecycle.md) for the full lifecycle
 contract, manual panel-integration procedure, and manual acceptance record.
 
+The global CLI exposes this lifecycle as the `topbar` domain
+(`./desksetup --domain topbar <command>`) through the adapter under
+`tools/desksetup/domains/topbar.py`; it delegates to the same lifecycle
+functions and preserves the state path `~/.local/state/desksetup/topbar/`. See
+[`cli.md`](cli.md).
+
 ## Static validation
 
 Run the repository-only Top Bar test suites from the repository root:
@@ -293,9 +299,9 @@ directories. It checks:
 - sanitized weather documentation and preserved Open-Meteo attribution;
 - forbidden private configuration, coordinates, panel/applet identifiers,
   activity UUIDs, personal paths, and generated binaries;
-- governance boundaries (MIT `LICENSE` and consistent MIT metadata/notices,
-  with no global DeskSetup CLI implementation yet; Top Bar lifecycle tooling is
-  isolated under `tools/topbar/`).
+- governance boundaries (MIT `LICENSE` and consistent MIT metadata/notices;
+  Top Bar lifecycle tooling lives under `tools/topbar/` and the global CLI
+  architecture lives under `tools/desksetup/`).
 
 The licensing-audit suite checks MIT `LICENSE`, applet metadata declarations,
 SPDX/copyright metadata coverage, excluded-asset boundaries, dependency
@@ -312,7 +318,8 @@ live Plasma state.
 ## Boundaries and next steps
 
 - Repository sources are authoritative; the lifecycle tool is the managed
-  deployment path for the five Top Bar applets and shared styles.
+  deployment implementation for the five Top Bar applets and shared styles,
+  invoked directly or through the global `desksetup --domain topbar` interface.
 - Implementation and tests use isolated temporary target/state roots only.
   Live deployment and panel integration require explicit user authorization
   after dry-run review and are never automatic.
@@ -328,4 +335,6 @@ live Plasma state.
   data and machine-specific panel/weather state are excluded.
 - The launcher SVG remains excluded and unresolved; any binary redistribution
   must separately address third-party dependency notices/obligations.
-- The global DeskSetup CLI Milestone 3 is not started.
+- The global DeskSetup CLI architecture is implemented at Milestone 3 with
+  Top Bar as the first supported domain; see [`cli.md`](cli.md). Future domains
+  remain separate, explicitly registered implementations.
