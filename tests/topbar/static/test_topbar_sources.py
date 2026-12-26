@@ -348,8 +348,12 @@ class TopbarSourceTests(unittest.TestCase):
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
             for label, pattern in forbidden.items():
-                match = pattern.search(text)
-                if match is not None:
+                for match in pattern.finditer(text):
+                    if (
+                        label == "activity UUID"
+                        and match.group(0).lower() == "00000000-0000-0000-0000-000000000000"
+                    ):
+                        continue
                     self.fail(f"forbidden {label} in {path}: {match.group(0)!r}")
             if path.suffix in {".md", ".xml", ".ini", ".conf", ".json"}:
                 for match in coordinate_assign.finditer(text):

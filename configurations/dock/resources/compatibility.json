@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "dark-forest-dock-compatibility",
+  "source": {
+    "upstreamProject": "KDE/plasma-desktop",
+    "upstreamTag": "v6.8.4",
+    "upstreamCommit": "01c1dbab35ac4c89d0235ef0420924f2c8b0f6ad",
+    "upstreamUrl": "https://github.com/KDE/plasma-desktop/tree/v6.8.4/applets/taskmanager",
+    "pluginId": "org.kde.plasma.taskmanager",
+    "appletId": "org.kde.plasma.icontasks",
+    "artifactName": "org.kde.plasma.taskmanager.so"
+  },
+  "supported": {
+    "plasma": {
+      "min": "6.8.4",
+      "max": "6.8.4",
+      "reason": "The embedded QML and C++ sources are pinned to Plasma 6.8.4; wider ranges require a reviewed source rebase."
+    },
+    "qt": {
+      "min": "6.12.0",
+      "max": "6.12.99",
+      "reason": "Built against the Qt 6.12 QML/Quick ABI used by the accepted Plasma 6.8.4 environment."
+    },
+    "kf6": {
+      "min": "6.33.0",
+      "max": "6.33.99",
+      "reason": "Built against the KF6 6.33 development modules used by the accepted Plasma 6.8.4 environment."
+    },
+    "cmake": {
+      "min": "3.16.0",
+      "max": "99.99.99"
+    }
+  },
+  "deployment": {
+    "requiresServiceRestart": true,
+    "serviceUnit": "plasma-plasmashell.service",
+    "dropinRelativePath": "systemd/user/plasma-plasmashell.service.d/10-darkforest-dock-plugin.conf",
+    "pluginRoot": "lib",
+    "pluginRelativePath": "plugins/plasma/applets/org.kde.plasma.taskmanager.so",
+    "environmentVariable": "QT_PLUGIN_PATH"
+  }
+}
