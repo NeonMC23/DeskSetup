@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from .core import DomainRegistry
+from .domains.dolphin import DolphinDomain
 from .domains.kde_appearance import KdeAppearanceDomain
 from .domains.topbar import TopBarDomain
 
@@ -14,7 +15,8 @@ def builtin_registry() -> DomainRegistry:
     registry = DomainRegistry()
     registry.register(TopBarDomain())
     registry.register(KdeAppearanceDomain())
+    registry.register(DolphinDomain())
     return registry
 
 
-__all__ = ["KdeAppearanceDomain", "TopBarDomain", "builtin_registry"]
+__all__ = ["DolphinDomain", "KdeAppearanceDomain", "TopBarDomain", "builtin_registry"]

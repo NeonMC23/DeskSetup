@@ -383,11 +383,11 @@ class DesksetupCliTests(unittest.TestCase):
             ])
             self.assertEqual(
                 [item["id"] for item in all_domains["domains"]],
-                ["topbar", "kde-appearance"],
+                ["topbar", "kde-appearance", "dolphin"],
             )
             self.assertEqual(
                 [item["status"] for item in all_domains["domains"]],
-                ["supported", "supported"],
+                ["supported", "supported", "supported"],
             )
             self.assertFalse(target.exists())
             self.assertFalse(state.exists())
@@ -909,14 +909,14 @@ class DesksetupCliTests(unittest.TestCase):
                     layout.domain_dir(invalid)
 
         registry = builtin_registry()
-        self.assertEqual(registry.ids(), ("topbar", "kde-appearance"))
+        self.assertEqual(registry.ids(), ("topbar", "kde-appearance", "dolphin"))
         for domain_id in registry.ids():
             domain = registry.require(domain_id)
             self.assertEqual(
                 list(domain.descriptor.capabilities), ALL_CAPABILITIES
             )
-            self.assertEqual(
-                domain.descriptor.expected_environment, "Linux + KDE Plasma 6"
+            self.assertTrue(
+                domain.descriptor.expected_environment.startswith("Linux + KDE Plasma 6")
             )
         self.assertTrue(os.access(CLI, os.X_OK))
 

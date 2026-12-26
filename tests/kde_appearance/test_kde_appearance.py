@@ -237,7 +237,7 @@ class KdeAppearanceTests(unittest.TestCase):
 
     def test_02_global_cli_multi_domain_status_and_registration(self):
         registry = builtin_registry()
-        self.assertEqual(registry.ids(), ("topbar", "kde-appearance"))
+        self.assertEqual(registry.ids(), ("topbar", "kde-appearance", "dolphin"))
         with tempfile.TemporaryDirectory(prefix="desksetup-kde-multi-") as tmp:
             root = Path(tmp)
             out, err = io.StringIO(), io.StringIO()
@@ -257,11 +257,11 @@ class KdeAppearanceTests(unittest.TestCase):
             payload = json.loads(out.getvalue())
             self.assertEqual(
                 [item["id"] for item in payload["domains"]],
-                ["topbar", "kde-appearance"],
+                ["topbar", "kde-appearance", "dolphin"],
             )
             self.assertEqual(
                 [item["status"] for item in payload["domains"]],
-                ["supported", "supported"],
+                ["supported", "supported", "supported"],
             )
             kde = payload["domains"][1]
             self.assertEqual(kde["expectedEnvironment"], "Linux + KDE Plasma 6")
