@@ -844,6 +844,56 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertEqual(after["domains"][0]["status"], "installed")
             self.assertFalse(after["domains"][0]["details"]["pendingRecovery"])
 
+    def test_11_deployment_acceptance_documentation_invariants(self):
+        doc = (REPO / "docs/kde-plasma.md").read_text(encoding="utf-8")
+        cli_doc = (REPO / "docs/cli.md").read_text(encoding="utf-8")
+        readme = (REPO / "README.md").read_text(encoding="utf-8")
+        normalized_doc = " ".join(doc.split())
+        normalized_readme = " ".join(readme.split())
+        required = (
+            "Deployment and manual acceptance (2026-12-26)",
+            "./desksetup install --domain kde-plasma --adopt-existing --use-existing-stage --json",
+            "Without adoption: 9 conflicts",
+            "With `--adopt-existing --dry-run`: 9 replacements",
+            "0 create, 9 replace, 0 remove",
+            "4cdcfb7b703619bc9388037166b523d6ab6dda081123a794489cef9a9f8e960c",
+            "2ead6a07d42055c3056c5392f97f25fd66a689bcc9388f3218e4bce858a30626",
+            "9 entries (0 files + 9 settings)",
+            "all `adopted-existing`",
+            "config-file states recorded `kwinrc` and `plasmarc` existed with mode `0600`",
+            "no payload files and no full config content stored",
+            "Transaction journal cleared; no pending/interrupted operation",
+            "Rollback dry-run from pre-install backup",
+            "all 121 audited baseline files retained identical content and mtime",
+            "Top Bar (45/45 + backup)",
+            "KDE Appearance (10/10 files + 5/5 keys)",
+            "Dolphin (4/4 files + 24/24 keys)",
+            "Manual visual acceptance (user-confirmed)",
+            "current state only",
+            "future changes are expected",
+            "manual acceptance evidence only",
+            "not an automated/CI test",
+            "no visual change or logout/login was required",
+            "normal Plasma/KWin refresh or logout/login",
+            "Explicit user approval was obtained before deployment",
+            "no package changes",
+        )
+        for term in required:
+            self.assertIn(term, normalized_doc)
+        for stale in (
+            "pending explicit user approval",
+            "Deployment to the live KDE/Plasma configuration is pending",
+            "Deployment and limitations",
+        ):
+            self.assertNotIn(stale, doc)
+        self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")
+        self.assertNotIn("/tmp/" + "opencode", doc)
+        self.assertNotIn("20261226T135054Z", doc)
+        self.assertIn("KDE / Plasma Settings manages nine reviewed portable", normalized_readme)
+        self.assertIn("deployed through the global CLI on 2026-12-26", normalized_readme)
+        self.assertIn("current state only (future changes expected)", normalized_readme)
+        self.assertIn("deployed through the global CLI on 2026-12-26", " ".join(cli_doc.split()))
+
     def test_10_documentation_and_cli_invariants(self):
         doc = (REPO / "docs/kde-plasma.md").read_text(encoding="utf-8")
         cli_doc = (REPO / "docs/cli.md").read_text(encoding="utf-8")
