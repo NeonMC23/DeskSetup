@@ -1,8 +1,10 @@
 # Dark Forest Top Bar — Milestone 0 Baseline and Governance
 
-Status: **Milestone 0 governance baseline only**. No Top Bar source files have been
-imported, installed, or deployed into this repository, and no live Plasma files
-were modified.
+Status: **Milestone 0 governance baseline** (historical snapshot). The approved
+source import and repository layout established in Milestone 1 are documented
+in [`topbar.md`](topbar.md). This document remains the Milestone 0 inventory,
+provenance, and compatibility baseline; no live Plasma files were modified
+during Milestone 0.
 
 Machine-readable source inventory and checksums:
 [`topbar-source-inventory.json`](topbar-source-inventory.json).

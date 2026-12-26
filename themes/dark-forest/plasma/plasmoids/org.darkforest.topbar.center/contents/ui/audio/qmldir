@@ -1,0 +1,3 @@
+module DFAudio
+plugin dfaudio
+classname DFAudioPlugin

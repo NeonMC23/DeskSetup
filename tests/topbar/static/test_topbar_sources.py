@@ -1,0 +1,355 @@
+#!/usr/bin/env python3
+"""Repository-only static validation for the imported Dark Forest Top Bar."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+DOCS = REPO / "docs"
+THEME = REPO / "themes" / "dark-forest"
+PLASMA = THEME / "plasma"
+PLASMOIDS = PLASMA / "plasmoids"
+SHARED = PLASMA / "topbar"
+INVENTORY_PATH = DOCS / "topbar-source-inventory.json"
+BASELINE_DOC = DOCS / "topbar-baseline.md"
+TOPBAR_DOC = DOCS / "topbar.md"
+
+APPLET_NAMES = ("center", "tray", "workspaces", "showdesktop")
+PACKAGE_DIRS = tuple(PLASMOIDS / f"org.darkforest.topbar.{name}" for name in APPLET_NAMES)
+WEATHER_README = PLASMOIDS / "org.darkforest.topbar.center/contents/ui/WeatherREADME.md"
+
+EXPECTED_CONFIG_KEYS = {
+    "center": {
+        "surfaceIntensity", "showMedia", "showProgress", "mediaMaxWidth",
+        "clockShowDate", "clockShowUtc", "weatherEnabled", "weatherLocationName",
+        "weatherLatitude", "weatherLongitude", "weatherUnits",
+        "weatherRefreshMinutes", "weatherLegacyMigrated",
+    },
+    "tray": {
+        "extraItems", "disabledStatusNotifiers", "hiddenItems", "shownItems",
+        "showAllItems", "knownItems", "reverseIconOrder", "scaleIconsToFit",
+        "iconSpacing", "pin", "surfaceIntensity", "weatherEnabled",
+        "weatherLocationName", "weatherLatitude", "weatherLongitude",
+        "weatherUnits", "weatherRefreshMinutes",
+    },
+    "workspaces": {"surfaceIntensity", "showDesktopName"},
+    "showdesktop": {"icon", "surfaceIntensity"},
+}
+
+XML_NS = "{http://www.kde.org/standards/kcfg/1.0}"
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_inventory() -> dict:
+    return json.loads(INVENTORY_PATH.read_text(encoding="utf-8"))
+
+
+def inventory_repo_path(entry: dict) -> Path:
+    rel = entry["path"]
+    if not rel.startswith("plasma/"):
+        raise AssertionError(f"unexpected inventory path outside plasma/: {rel}")
+    return THEME / rel
+
+
+def repo_text_files() -> list[Path]:
+    files = []
+    for path in sorted(REPO.rglob("*")):
+        if not path.is_file():
+            continue
+        rel_parts = path.relative_to(REPO).parts
+        if ".git" in rel_parts or "__pycache__" in rel_parts:
+            continue
+        if path.suffix in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico"}:
+            continue
+        files.append(path)
+    return files
+
+
+class TopbarSourceTests(unittest.TestCase):
+    maxDiff = None
+
+    def test_inventory_metadata_and_counts(self):
+        inv = load_inventory()
+        self.assertEqual(inv["schemaVersion"], 1)
+        self.assertEqual(inv["id"], "dark-forest-topbar-source-inventory")
+        self.assertEqual(inv["hashAlgorithm"], "sha256")
+        files = inv["files"]
+        self.assertEqual(len(files), inv["summary"]["inventoriedFiles"])
+        self.assertEqual(len(files), 38)
+        self.assertEqual(
+            sum(1 for f in files if f["publicInclusion"] == "candidate"),
+            inv["summary"]["candidateFiles"],
+        )
+        self.assertEqual(inv["summary"]["candidateFiles"], 36)
+        self.assertEqual(
+            sum(1 for f in files if f["publicInclusion"] == "conditional"),
+            inv["summary"]["conditionalFiles"],
+        )
+        self.assertEqual(inv["summary"]["conditionalFiles"], 2)
+        self.assertEqual(inv["summary"]["generatedArtifactsExcluded"], 2)
+        self.assertEqual(len({f["path"] for f in files}), len(files))
+        for entry in files:
+            for key in (
+                "path", "component", "type", "role", "kind",
+                "publicInclusion", "publicInclusionNote",
+                "licenseProvenance", "sha256",
+            ):
+                self.assertIn(key, entry)
+            self.assertIn(entry["publicInclusion"], {"candidate", "conditional"})
+            self.assertRegex(entry["sha256"], r"^[0-9a-f]{64}$")
+            self.assertFalse(entry["path"].endswith((".so", ".moc")))
+
+    def test_candidate_sources_match_inventory_checksums(self):
+        inv = load_inventory()
+        candidates = [f for f in inv["files"] if f["publicInclusion"] == "candidate"]
+        self.assertEqual(len(candidates), 36)
+        for entry in candidates:
+            path = inventory_repo_path(entry)
+            self.assertTrue(path.is_file(), f"missing imported source: {path}")
+            self.assertEqual(sha256(path), entry["sha256"], f"checksum drift: {path}")
+
+    def test_repository_tree_matches_approved_inventory(self):
+        inv = load_inventory()
+        candidates = {inventory_repo_path(f) for f in inv["files"] if f["publicInclusion"] == "candidate"}
+        expected = candidates | {WEATHER_README}
+        actual = {p for p in PLASMA.rglob("*") if p.is_file()}
+        self.assertEqual(actual, expected)
+        self.assertEqual(len(actual), 37)
+        for name in APPLET_NAMES:
+            self.assertTrue((PLASMOIDS / f"org.darkforest.topbar.{name}").is_dir())
+        self.assertEqual(
+            {p.name for p in SHARED.iterdir() if p.is_file()},
+            {"TopBarStyle.qml", "TrayStyle.qml"},
+        )
+
+    def test_exclusions_not_imported(self):
+        forbidden_names = {"libdfaudio.so", "dfaudio_plugin.moc"}
+        for path in REPO.rglob("*"):
+            if not path.is_file():
+                continue
+            rel_parts = path.relative_to(REPO).parts
+            if ".git" in rel_parts or "__pycache__" in rel_parts:
+                continue
+            self.assertNotIn(path.name, forbidden_names, f"generated artifact imported: {path}")
+            self.assertNotIn(path.suffix, {".so", ".moc", ".o", ".a", ".dll", ".dylib"}, f"binary artifact: {path}")
+            if ".git" not in rel_parts and "tests" not in rel_parts:
+                self.assertFalse(path.read_bytes().startswith(b"\x7fELF"), f"ELF artifact: {path}")
+        svg_files = [p for p in THEME.rglob("*.svg") if p.is_file()]
+        self.assertEqual(svg_files, [], "launcher/conditional SVG must not be imported yet")
+        inv = load_inventory()
+        launcher = next(f for f in inv["files"] if f["component"] == "icon-asset")
+        self.assertEqual(launcher["publicInclusion"], "conditional")
+        self.assertFalse((THEME / launcher["path"]).exists())
+
+    def test_applet_metadata_json_valid(self):
+        found = list(PLASMOIDS.glob("org.darkforest.topbar.*"))
+        self.assertEqual({p.name for p in found}, {p.name for p in PACKAGE_DIRS})
+        for applet_dir in PACKAGE_DIRS:
+            meta_path = applet_dir / "metadata.json"
+            self.assertTrue(meta_path.is_file())
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            self.assertEqual(meta["KPackageStructure"], "Plasma/Applet")
+            self.assertEqual(meta["KPlugin"]["Id"], applet_dir.name)
+            self.assertEqual(meta["KPlugin"]["License"], "GPL-2.0+")
+            self.assertIn("Name", meta["KPlugin"])
+            self.assertIn("Version", meta["KPlugin"])
+            self.assertEqual(meta["X-Plasma-API-Minimum-Version"], "6.0")
+            if applet_dir.name.endswith(".tray"):
+                self.assertEqual(meta["X-Plasma-ContainmentType"], "CustomEmbedded")
+
+    def test_applet_config_xml_valid_and_defaults_safe(self):
+        for name, applet_dir in zip(APPLET_NAMES, PACKAGE_DIRS):
+            config_path = applet_dir / "contents/config/main.xml"
+            self.assertTrue(config_path.is_file())
+            root = ET.parse(config_path).getroot()
+            self.assertEqual(root.tag, f"{XML_NS}kcfg")
+            groups = root.findall(f"{XML_NS}group")
+            self.assertEqual([g.attrib.get("name") for g in groups], ["General"])
+            entries = groups[0].findall(f"{XML_NS}entry")
+            keys = [e.attrib["name"] for e in entries]
+            self.assertEqual(len(keys), len(set(keys)), f"duplicate config key in {name}")
+            self.assertEqual(set(keys), EXPECTED_CONFIG_KEYS[name])
+            defaults = {}
+            for entry in entries:
+                self.assertIn("type", entry.attrib)
+                default = entry.find(f"{XML_NS}default")
+                self.assertIsNotNone(default, f"missing default for {name}.{entry.attrib['name']}")
+                defaults[entry.attrib["name"]] = (default.text or "").strip()
+            if name in {"center", "tray"}:
+                self.assertEqual(defaults["weatherLatitude"], "")
+                self.assertEqual(defaults["weatherLongitude"], "")
+                self.assertEqual(defaults["weatherLocationName"], "")
+                self.assertEqual(defaults["weatherUnits"], "metric")
+                self.assertEqual(defaults["weatherRefreshMinutes"], "15")
+                self.assertEqual(defaults["weatherEnabled"], "true")
+
+    def test_package_structure_and_audio_module(self):
+        audio = PLASMOIDS / "org.darkforest.topbar.center/contents/ui/audio"
+        expected_audio = {
+            "README.md", "build.sh", "dfaudio_dsp.h",
+            "dfaudio_plugin.cpp", "qmldir",
+        }
+        self.assertEqual({p.name for p in audio.iterdir() if p.is_file()}, expected_audio)
+        qmldir = (audio / "qmldir").read_text(encoding="utf-8")
+        self.assertIn("module DFAudio", qmldir)
+        self.assertIn("plugin dfaudio", qmldir)
+        self.assertIn("classname DFAudioPlugin", qmldir)
+        build = (audio / "build.sh").read_text(encoding="utf-8")
+        self.assertIn("dfaudio_plugin.cpp", build)
+        self.assertIn("libpipewire-0.3", build)
+        for applet_dir in PACKAGE_DIRS:
+            self.assertTrue((applet_dir / "contents/ui/main.qml").is_file())
+
+    def test_qml_and_js_imports_resolve(self):
+        import_re = re.compile(r'^\s*import\s+(".*?"|\S+)')
+        shared_target = SHARED.resolve()
+        main_files = {applet_dir / "contents/ui/main.qml" for applet_dir in PACKAGE_DIRS}
+        for main in main_files:
+            self.assertTrue(main.is_file())
+            self.assertIn('import "../../../../topbar" as TopBarShared', main.read_text(encoding="utf-8"))
+
+        for path in sorted(PLASMA.rglob("*")):
+            if path.suffix not in {".qml", ".js"}:
+                continue
+            text = path.read_text(encoding="utf-8")
+            for line in text.splitlines():
+                match = import_re.match(line)
+                if not match:
+                    continue
+                spec = match.group(1)
+                if spec.startswith('"'):
+                    imported = spec.strip('"')
+                    candidate = (path.parent / imported).resolve()
+                    if imported == ".":
+                        self.assertTrue(candidate.is_dir(), f"invalid relative import in {path}: {line}")
+                    elif imported.endswith(".js"):
+                        self.assertTrue(candidate.is_file(), f"missing JS import in {path}: {line}")
+                    else:
+                        self.assertTrue(candidate.is_dir(), f"missing directory import in {path}: {line}")
+                    if imported == "../../../../topbar":
+                        self.assertEqual(candidate, shared_target, f"shared style path drift in {path}")
+                else:
+                    self.assertTrue(
+                        spec.startswith(("Qt", "org.kde.")),
+                        f"unexpected non-relative QML import in {path}: {spec}",
+                    )
+
+        for style_name in ("TopBarStyle.qml", "TrayStyle.qml"):
+            self.assertTrue((SHARED / style_name).is_file())
+
+    def test_shared_styles_single_source_and_theme_aware(self):
+        topbar_named = sorted(p for p in REPO.rglob("TopBarStyle.qml") if p.is_file())
+        tray_named = sorted(p for p in REPO.rglob("TrayStyle.qml") if p.is_file())
+        self.assertEqual(topbar_named, [SHARED / "TopBarStyle.qml"])
+        self.assertEqual(tray_named, [SHARED / "TrayStyle.qml"])
+        topbar = (SHARED / "TopBarStyle.qml").read_text(encoding="utf-8")
+        tray = (SHARED / "TrayStyle.qml").read_text(encoding="utf-8")
+        self.assertIn("Kirigami.Theme", topbar)
+        self.assertIn("TopBarStyle", tray)
+        self.assertNotIn("palettes/", topbar)
+        self.assertNotIn("palettes/", tray)
+
+        palette_values = set()
+        for palette_path in (REPO / "palettes").glob("*/palette.json"):
+            palette = json.loads(palette_path.read_text(encoding="utf-8"))
+            for value in palette.get("tokens", {}).values():
+                if isinstance(value, str):
+                    palette_values.add(value.lower())
+        hex_re = re.compile(r"#[0-9a-fA-F]{3,8}\b")
+        for path in sorted(PLASMA.rglob("*")):
+            if path.suffix not in {".qml", ".js"}:
+                continue
+            text = path.read_text(encoding="utf-8")
+            self.assertIsNone(hex_re.search(text), f"hardcoded hex color in {path}")
+            lower = text.lower()
+            for value in palette_values:
+                self.assertNotIn(value, lower, f"hardcoded palette token {value} in {path}")
+
+    def test_weather_readme_sanitized_and_attribution_preserved(self):
+        self.assertTrue(WEATHER_README.is_file())
+        text = WEATHER_README.read_text(encoding="utf-8")
+        inv = load_inventory()
+        original = next(f for f in inv["files"] if f["path"].endswith("WeatherREADME.md"))
+        self.assertEqual(original["publicInclusion"], "conditional")
+        self.assertNotEqual(sha256(WEATHER_README), original["sha256"], "expected sanitized documentation copy")
+        self.assertNotRegex(text, r"\[Containments\]\[\d+\]")
+        self.assertNotRegex(text, r"\[Applets\]\[\d+\]")
+        self.assertNotIn("[Containments]", text)
+        for required in (
+            "weatherEnabled=true",
+            "weatherLocationName=Your label",
+            "weatherLatitude=00.000",
+            "weatherLongitude=00.000",
+            "weatherUnits=metric",
+            "weatherRefreshMinutes=15",
+            "Open-Meteo",
+            "CC BY 4.0",
+            "Weather data and place search by Open-Meteo.com",
+        ):
+            self.assertIn(required, text)
+
+        weather_module = (PLASMOIDS / "org.darkforest.topbar.center/contents/ui/WeatherModule.qml").read_text(encoding="utf-8")
+        weather_popup = (PLASMOIDS / "org.darkforest.topbar.center/contents/ui/WeatherPopup.qml").read_text(encoding="utf-8")
+        weather_api = (PLASMOIDS / "org.darkforest.topbar.center/contents/ui/WeatherApi.js").read_text(encoding="utf-8")
+        self.assertIn("Weather data by Open-Meteo.com", weather_module)
+        self.assertIn("Weather data and place search by", weather_popup)
+        self.assertIn("https://open-meteo.com/", weather_popup)
+        self.assertIn("https://api.open-meteo.com/v1/forecast", weather_api)
+        self.assertIn("https://geocoding-api.open-meteo.com/v1/search", weather_api)
+
+    def test_no_forbidden_private_runtime_or_generated_content(self):
+        forbidden = {
+            "personal absolute path": re.compile(r"/(?:home|Users)/[A-Za-z0-9._-]+"),
+            "transient harness path": re.compile("/tmp/" + "opencode"),
+            "containment identifier": re.compile(r"\[Containments\]\[\d+\]"),
+            "applet identifier": re.compile(r"\[Applets\]\[\d+\]"),
+            "applet order with identifiers": re.compile(r"^\s*AppletOrder\s*=\s*\d", re.M),
+            "activity UUID": re.compile(
+                r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"
+            ),
+            "screen mapping assignment": re.compile(r"^\s*screenMapping\s*=", re.M),
+            "runtime activity assignment": re.compile(r"^\s*activityId\s*=", re.M),
+            "screen mapping section": re.compile(r"^\s*\[ScreenMapping\]", re.M),
+            "runtime geometry state": re.compile(r"^\s*(?:ItemGeometries|positions|changedPositions|lastResolution)\s*=", re.M),
+        }
+        coordinate_assign = re.compile(r"weather(?:Latitude|Longitude)\s*=\s*([^\s`\"',;)\]]*)")
+        label_assign = re.compile(r"weatherLocationName\s*=\s*([^\n`\"';]*)")
+
+        for path in repo_text_files():
+            if path.suffix in {".pyc"}:
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            for label, pattern in forbidden.items():
+                match = pattern.search(text)
+                if match is not None:
+                    self.fail(f"forbidden {label} in {path}: {match.group(0)!r}")
+            if path.suffix in {".md", ".xml", ".ini", ".conf", ".json"}:
+                for match in coordinate_assign.finditer(text):
+                    value = match.group(1).strip().strip("'\"")
+                    self.assertIn(value, {"", "00.000"}, f"private weather coordinate in {path}")
+                for match in label_assign.finditer(text):
+                    value = match.group(1).strip().strip("'\"")
+                    self.assertIn(value, {"", "Your label"}, f"private weather label in {path}")
+
+    def test_governance_docs_present_and_import_not_deployed(self):
+        self.assertTrue(BASELINE_DOC.is_file())
+        self.assertTrue(TOPBAR_DOC.is_file())
+        self.assertFalse((REPO / "LICENSE").exists(), "license decision remains with repository owner")
+        self.assertFalse((REPO / "lib").exists(), "CLI implementation must not start in Milestone 1")
+        self.assertFalse((REPO / "scripts").exists(), "deployment scripts must not start in Milestone 1")
+        import_doc = TOPBAR_DOC.read_text(encoding="utf-8")
+        self.assertIn("tests/topbar/static/test_topbar_sources.py", import_doc)
+        self.assertIn("themes/dark-forest/plasma/", import_doc)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

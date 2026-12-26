@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{"Name": "Dark Forest local"}],
+        "Category": "Date and Time",
+        "Description": "Compact top-bar center zone with MPRIS media controls and clock",
+        "EnabledByDefault": true,
+        "Icon": "media-playback-start-symbolic",
+        "Id": "org.darkforest.topbar.center",
+        "License": "GPL-2.0+",
+        "Name": "Top Bar Center",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

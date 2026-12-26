@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{"Name": "Dark Forest local"}],
+        "Category": "Windows and Tasks",
+        "Description": "Compact Serpantinum-inspired workspace indicator for the top bar",
+        "EnabledByDefault": true,
+        "Icon": "preferences-desktop-virtual-desktops",
+        "Id": "org.darkforest.topbar.workspaces",
+        "License": "GPL-2.0+",
+        "Name": "Top Bar Workspaces",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
