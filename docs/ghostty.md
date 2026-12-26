@@ -187,6 +187,98 @@ detection, journaling, automatic rollback and interrupted-operation recovery.
 The domain does not restart Ghostty; new windows or Ghostty's reload action
 pick up configuration changes.
 
+## Isolated staging and deployment-readiness evidence (pending approval)
+
+No live Ghostty configuration, alternate template, backup file, Ghostty
+process, package or font was modified during implementation, testing or
+staging.
+
+### Isolated build and Ghostty validation
+
+`./desksetup build --domain ghostty` was run with an isolated staging
+directory. The stage validated successfully with 1 managed file, 0 generated
+files and package digest
+`282ad29e6abb287a0861db0d1c7828a63c1c191ffe6c34fa1a78c52927998841`.
+
+- Observed Ghostty binary version: `1.4.0-arch2.1`
+- Tested package version recorded in metadata: `1.4.0-2.1`
+- `ghostty +validate-config`: passed in an isolated temporary
+  `HOME`/`XDG_CONFIG_HOME` tree.
+- `ghostty +show-config`: 20 accepted effective keys matched the reviewed
+  inline palette, font fallback list, cursor/selection, window dimensions,
+  opacity/blur, padding and GTK tab/toolbar values.
+
+### Live read-only dry-run previews
+
+Read-only status against the accepted live environment reported `unmanaged`:
+
+- managed target detected as an existing unmanaged file: `ghostty/config`;
+- Ghostty prerequisite available: `1.4.0-arch2.1`;
+- alternate `ghostty/config.ghostty`: `comments-only`, no conflict;
+- adjacent `ghostty/config.backup`: preserved.
+
+Without adoption (`install --domain ghostty --dry-run --use-existing-stage`):
+
+- 1 conflict: existing unmanaged `ghostty/config` requires explicit
+  `--adopt-existing` authorization;
+- 0 creates, 0 replaces, 0 removes;
+- no backup required or created;
+- preserved files listed: `ghostty/config.backup`, `ghostty/config.ghostty`;
+- no live target/state/backup changes.
+
+With adoption (`install --domain ghostty --dry-run --use-existing-stage
+--adopt-existing`):
+
+- 0 conflicts;
+- 1 replace for `ghostty/config` (mode `0644`, owner `adopted-existing`);
+- required pre-install backup destination under
+  `<state-root>/ghostty/backups/<timestamp>-pre-install` (not created by
+  dry-run);
+- unrelated adjacent `ghostty/config.ghostty` and `ghostty/config.backup`
+  preserved.
+
+Exact resource an approved deployment would replace:
+
+1. `<config-root>/ghostty/config` — replace the existing unmanaged file with
+   the reviewed portable configuration (mode `0644`), backing up original
+   bytes/modes first.
+2. Preserve `<config-root>/ghostty/config.ghostty`,
+   `<config-root>/ghostty/config.backup`, all other Ghostty files, the Ghostty
+   process, fonts/packages, shell configuration and every other DeskSetup
+   domain.
+
+The live Ghostty config/template/backup hashes and running process were
+unchanged after dry-run, and no live `desksetup/ghostty` state directory was
+created.
+
+### Lifecycle, rollback and isolation evidence
+
+The complete automated suite passed: **111 tests, 0 failures**, including
+10 Ghostty tests. The Ghostty suite covers manifest/config integrity, Ghostty
+`+validate-config`/`+show-config` validation including invalid-config
+rejection, missing Ghostty prerequisite, active alternate-config conflicts,
+comments-only templates, inline `#`/quoted/escaped value parsing, paths with
+spaces, clean install/idempotence, explicit adoption with original bytes/mode
+backup, dry-run read-only behavior, backup/restore including original absence,
+injected-failure rollback, interrupted transaction detection/recovery,
+ownership-bounded removal with adjacent-file preservation, six-domain
+coexistence and documentation invariants. All tests use isolated temporary
+HOME/XDG/target/state/stage roots and never target the live Ghostty config.
+
+### Approval gate
+
+Deployment through DeskSetup is **not** performed in this milestone. After
+explicit approval, the controlled command is:
+
+```sh
+./desksetup install --domain ghostty --stage-dir <approved-stage-dir> \
+  --use-existing-stage --adopt-existing
+```
+
+Then open a new Ghostty window or use Ghostty's reload action (`Ctrl+Shift+,`)
+to apply the managed configuration; no Ghostty process restart is performed
+automatically.
+
 ## Manual post-deployment acceptance checklist
 
 After an explicitly approved deployment through DeskSetup:
