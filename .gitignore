@@ -15,7 +15,8 @@
 configurations/**/private/
 configurations/**/local/
 
-# Runtime, cache, and log state
+# Runtime, cache, build staging, and log state
+/build/
 *.log
 *.sqlite
 *.sqlite-*

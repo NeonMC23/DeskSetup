@@ -1,9 +1,10 @@
 # Dark Forest Top Bar — Repository Source and Validation
 
-Status: **Milestone 1 source import complete.** The repository now contains the
-canonical source for the approved Dark Forest Top Bar files. Installation,
-deployment, backup/restore commands, layout application, and live Plasma changes
-are not implemented in this milestone.
+Status: **Milestone 2 build and staging pipeline complete.** The repository
+contains the canonical source for the approved Dark Forest Top Bar files and an
+isolated build/staging pipeline for validating them. Installation, deployment,
+backup/restore commands, layout application, and live Plasma changes are not
+implemented in this milestone.
 
 The Milestone 0 inventory and governance snapshot remain in
 [`topbar-baseline.md`](topbar-baseline.md) and
@@ -99,16 +100,81 @@ provenance questions recorded in `docs/topbar-baseline.md`. Accordingly:
 - Owner approval is required before publication assumptions, licensing
   notices, or redistribution of unresolved assets are changed.
 
+## Build and staging pipeline
+
+The isolated pipeline is `tools/topbar/build_stage.py`. It reads only the
+canonical source tree and the Milestone 0 source inventory, builds DFAudio in a
+staging copy, validates the staged packages, and writes a deterministic
+machine-readable manifest. It does not read or modify live Plasma files or
+configuration.
+
+Requirements for building the native plugin from the staged recipe:
+
+- Python 3 (standard library only)
+- POSIX shell and executable `build.sh`
+- `moc` and Qt6 QML/Core development interfaces
+- C++17 compiler (`g++` as used by the existing DFAudio build recipe)
+- `pkg-config` with `Qt6Qml`, `Qt6Core`, and `libpipewire-0.3`
+
+Commands, run from the repository root:
+
+```sh
+# Validate source integrity, build the plugin, stage and validate packages
+python3 tools/topbar/build_stage.py stage
+
+# Validate an existing staging directory and its manifest/checksums
+python3 tools/topbar/build_stage.py validate
+
+# Remove only the generated staging directory
+python3 tools/topbar/build_stage.py clean
+```
+
+The default staging directory is `build/topbar-stage/` (git-ignored via
+`/build/`). It mirrors the future deployment prefix:
+
+```text
+build/topbar-stage/
+├── STAGE_MANIFEST.json
+└── plasma/
+    ├── topbar/
+    │   ├── TopBarStyle.qml
+    │   └── TrayStyle.qml
+    └── plasmoids/
+        ├── org.darkforest.topbar.center/
+        │   └── contents/ui/audio/{dfaudio_plugin.moc,libdfaudio.so}  # generated in stage only
+        ├── org.darkforest.topbar.tray/
+        ├── org.darkforest.topbar.workspaces/
+        └── org.darkforest.topbar.showdesktop/
+```
+
+`STAGE_MANIFEST.json` records:
+
+- schema/id/milestone and source inventory hash/count;
+- component paths for shared styles and all four applets;
+- DFAudio build inputs with source and staged SHA-256 checksums;
+- generated plugin outputs with checksums and sizes;
+- relevant toolchain metadata (Python/platform, compiler, moc, pkg-config
+  versions);
+- every staged file with size and SHA-256, using relative POSIX paths only.
+
+The manifest contains no absolute staging path or timestamp. Repeated staging
+builds are expected to produce equivalent manifests excluding explicitly
+variable toolchain metadata, and generated binaries are confined to the
+staging directory. `clean` refuses to remove non-staging directories and
+cannot remove the canonical source tree or protected repository directories.
+
 ## Static validation
 
-Run the repository-only static validation suite from the repository root:
+Run the repository-only Milestone 1 and Milestone 2 test suites from the
+repository root:
 
 ```sh
 python3 tests/topbar/static/test_topbar_sources.py
+python3 tests/topbar/build/test_topbar_staging.py
 ```
 
-The suite uses only the repository tree and Python standard library; it does
-not read live Plasma files, transient test-harness directories, or backup
+The static suite uses only the repository tree and Python standard library; it
+does not read live Plasma files, transient test-harness directories, or backup
 directories. It checks:
 
 - inventory JSON structure, counts, paths, and checksums;
@@ -122,7 +188,15 @@ directories. It checks:
 - sanitized weather documentation and preserved Open-Meteo attribution;
 - forbidden private configuration, coordinates, panel/applet identifiers,
   activity UUIDs, personal paths, and generated binaries;
-- governance boundaries (no repository LICENSE or CLI/deployment scripts yet).
+- governance boundaries (no repository LICENSE or DeskSetup CLI/deployment scripts yet).
+
+The build/staging suite additionally checks clean source-to-staging
+completeness, package structure, metadata/config XML, staged import resolution,
+DFAudio build success and output validation, missing/corrupt source detection,
+manifest checksum/integrity validation, repeated-build manifest equivalence
+(excluding toolchain metadata), and safe cleanup without source or live-system
+modifications. It uses temporary isolated staging directories and never reads
+live Plasma state.
 
 ## Boundaries and next steps
 
@@ -130,8 +204,11 @@ directories. It checks:
   unmanaged deployment targets until future Milestones.
 - Do not run installation/deployment tooling, edit live Plasma files, or
   restart Plasma as part of source/validation work.
-- Milestone 2 (isolated build/package validation) may use this source tree in
-  staging, but unresolved license/provenance decisions and the withheld launcher
-  SVG remain owner decisions to settle before any public redistribution or
-  deployment automation.
+- Generated binaries and MOC output are permitted only under the git-ignored
+  staging directory and must never be committed or placed in the canonical
+  source tree.
+- Milestone 2 staging is local build/package validation only; it must not be
+  treated as a release or distribution. Unresolved license/provenance decisions
+  and the withheld launcher SVG remain owner decisions before public
+  redistribution or deployment automation.
 - Phase 12 remains unstarted.

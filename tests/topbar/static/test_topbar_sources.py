@@ -66,7 +66,7 @@ def repo_text_files() -> list[Path]:
         if not path.is_file():
             continue
         rel_parts = path.relative_to(REPO).parts
-        if ".git" in rel_parts or "__pycache__" in rel_parts:
+        if ".git" in rel_parts or "__pycache__" in rel_parts or rel_parts[0] == "build":
             continue
         if path.suffix in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico"}:
             continue
@@ -137,7 +137,7 @@ class TopbarSourceTests(unittest.TestCase):
             if not path.is_file():
                 continue
             rel_parts = path.relative_to(REPO).parts
-            if ".git" in rel_parts or "__pycache__" in rel_parts:
+            if ".git" in rel_parts or "__pycache__" in rel_parts or rel_parts[0] == "build":
                 continue
             self.assertNotIn(path.name, forbidden_names, f"generated artifact imported: {path}")
             self.assertNotIn(path.suffix, {".so", ".moc", ".o", ".a", ".dll", ".dylib"}, f"binary artifact: {path}")
@@ -247,8 +247,14 @@ class TopbarSourceTests(unittest.TestCase):
             self.assertTrue((SHARED / style_name).is_file())
 
     def test_shared_styles_single_source_and_theme_aware(self):
-        topbar_named = sorted(p for p in REPO.rglob("TopBarStyle.qml") if p.is_file())
-        tray_named = sorted(p for p in REPO.rglob("TrayStyle.qml") if p.is_file())
+        topbar_named = sorted(
+            p for p in REPO.rglob("TopBarStyle.qml")
+            if p.is_file() and p.relative_to(REPO).parts[0] != "build"
+        )
+        tray_named = sorted(
+            p for p in REPO.rglob("TrayStyle.qml")
+            if p.is_file() and p.relative_to(REPO).parts[0] != "build"
+        )
         self.assertEqual(topbar_named, [SHARED / "TopBarStyle.qml"])
         self.assertEqual(tray_named, [SHARED / "TrayStyle.qml"])
         topbar = (SHARED / "TopBarStyle.qml").read_text(encoding="utf-8")
@@ -346,6 +352,7 @@ class TopbarSourceTests(unittest.TestCase):
         self.assertFalse((REPO / "LICENSE").exists(), "license decision remains with repository owner")
         self.assertFalse((REPO / "lib").exists(), "CLI implementation must not start in Milestone 1")
         self.assertFalse((REPO / "scripts").exists(), "deployment scripts must not start in Milestone 1")
+        self.assertIn("/build/", (REPO / ".gitignore").read_text(encoding="utf-8").splitlines())
         import_doc = TOPBAR_DOC.read_text(encoding="utf-8")
         self.assertIn("tests/topbar/static/test_topbar_sources.py", import_doc)
         self.assertIn("themes/dark-forest/plasma/", import_doc)
