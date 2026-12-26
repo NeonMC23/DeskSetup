@@ -665,6 +665,19 @@ def edit_config_text(text: str, group: str, key: str, value: str | None) -> tupl
         if not matches:
             return text, False
         del lines[matches[0][0]]
+        if group_indexes:
+            group_index = group_indexes[0]
+            if group_index < len(lines) and lines[group_index].strip() == f"[{group}]":
+                end = group_index + 1
+                while end < len(lines):
+                    stripped = lines[end].strip()
+                    if stripped.startswith("[") and stripped.endswith("]"):
+                        break
+                    end += 1
+                if all(lines[idx].strip() == "" for idx in range(group_index + 1, end)):
+                    del lines[group_index:end]
+                    if group_index > 0 and group_index <= len(lines) and lines[group_index - 1].strip() == "":
+                        del lines[group_index - 1]
     elif matches:
         lines[matches[0][0]] = f"{key}={value}"
     elif group_indexes:
@@ -823,6 +836,45 @@ def _setting_spec(entry: dict) -> dict:
         "key": entry["key"],
         "value": entry["value"],
     }
+
+
+def _config_file_states(config_root: Path, settings: list[dict]) -> list[dict]:
+    states = []
+    for config_file in sorted({entry["configFile"] for entry in settings}):
+        path = config_root / config_file
+        kind = target_kind(path)
+        if kind == "file":
+            states.append(
+                {
+                    "configFile": config_file,
+                    "existed": True,
+                    "mode": f"{path.stat().st_mode & 0o777:04o}",
+                }
+            )
+        elif kind == "absent":
+            states.append(
+                {
+                    "configFile": config_file,
+                    "existed": False,
+                    "mode": None,
+                }
+            )
+        else:
+            raise ResourceLifecycleError(
+                f"cannot back up config file {config_file}: target is a {kind}"
+            )
+    return states
+
+
+def _config_has_only_structure(text: str) -> bool:
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or stripped.startswith(";"):
+            continue
+        if stripped.startswith("[") and stripped.endswith("]"):
+            continue
+        return False
+    return True
 
 
 def _plan_setting_actions(
@@ -1293,6 +1345,7 @@ def create_backup(
             ),
             "installationMetadata": copy.deepcopy(previous_installation),
             "ownedDirectories": list(owned_directories),
+            "configFiles": _config_file_states(config_root, settings),
             "entries": entries,
         }
         manifest["contentDigest"] = _backup_content_digest(manifest)
@@ -1338,6 +1391,27 @@ def verify_backup(backup_path: Path, *, domain_id: str | None = None) -> tuple[d
     if not isinstance(entries, list):
         raise ResourceLifecycleError("backup entries must be a list")
     normalize_owned_directories(manifest.get("ownedDirectories"))
+    config_files = manifest.get("configFiles")
+    config_file_names: set[str] = set()
+    if config_files is not None:
+        if not isinstance(config_files, list):
+            raise ResourceLifecycleError("backup configFiles must be a list")
+        for item in config_files:
+            if not isinstance(item, dict):
+                raise ResourceLifecycleError("backup config file state must be an object")
+            config_file = require_safe_relative(item.get("configFile"), "backup config file")
+            if config_file in config_file_names:
+                raise ResourceLifecycleError(f"duplicate backup config file state: {config_file}")
+            existed = item.get("existed")
+            if not isinstance(existed, bool):
+                raise ResourceLifecycleError("backup config file existed must be boolean")
+            mode = validate_file_mode(item.get("mode"))
+            if existed:
+                if mode is None:
+                    raise ResourceLifecycleError(f"backup config file mode missing: {config_file}")
+            elif item.get("mode") is not None:
+                raise ResourceLifecycleError(f"absent backup config file has mode: {config_file}")
+            config_file_names.add(config_file)
     expected_payload: set[str] = set()
     seen_ids = set()
     file_count = 0
@@ -1402,6 +1476,14 @@ def verify_backup(backup_path: Path, *, domain_id: str | None = None) -> tuple[d
                 raise ResourceLifecycleError(f"absent backup setting has value: {sid}")
         else:
             raise ResourceLifecycleError(f"unknown backup entry kind: {kind!r}")
+    if config_files is not None:
+        settings_config_files = {
+            entry["configFile"] for entry in entries if entry["kind"] == "setting"
+        }
+        if config_file_names != settings_config_files:
+            raise ResourceLifecycleError(
+                "backup config file states do not match managed setting config files"
+            )
     payload_root = backup_dir / "payload"
     actual_payload = (
         {
@@ -1868,6 +1950,21 @@ def restore_backup(
                 _prune_empty_parents(target.parent, root_path)
         setting_actions = [item for item in actions if item["kind"] == "setting"]
         apply_setting_actions(config_root, setting_actions)
+        for config_state in backup_manifest.get("configFiles", []):
+            config_file = config_state["configFile"]
+            path = config_root / config_file
+            if config_state["existed"]:
+                if target_kind(path) == "file":
+                    os.chmod(path, int(config_state["mode"], 8))
+            else:
+                if target_kind(path) == "file":
+                    try:
+                        text = path.read_text(encoding="utf-8")
+                    except (OSError, UnicodeDecodeError):
+                        text = None
+                    if text is not None and _config_has_only_structure(text):
+                        path.unlink()
+                        _prune_empty_parents(path.parent, config_root)
         if state_action == "write-state":
             atomic_write_json(current_state_path, expected_installation)
         elif state_action == "remove-state":

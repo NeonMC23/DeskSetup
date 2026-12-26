@@ -10,6 +10,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -451,6 +452,121 @@ class ManagedResourcesTests(unittest.TestCase):
             invalid["files"][0]["mode"] = "755"
             with self.assertRaises(resources.ResourceLifecycleError):
                 resources.validate_source_manifest(invalid, "sample")
+
+    def test_missing_config_files_restore_to_absence_and_rollback(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-managed-missingcfg-") as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            source.mkdir()
+            manifest = {
+                "schemaVersion": 1,
+                "id": "test-missing-config",
+                "domain": "sample",
+                "hashAlgorithm": "sha256",
+                "files": [],
+                "settings": [
+                    {
+                        "configFile": "newrc",
+                        "group": "General",
+                        "key": "NewKey",
+                        "value": "yes",
+                    },
+                    {
+                        "configFile": "existingrc",
+                        "group": "General",
+                        "key": "Managed",
+                        "value": "on",
+                    },
+                ],
+                "ownedDirectories": [],
+                "prerequisites": [],
+            }
+            manifest_path = source / "manifest.json"
+            manifest_path.write_text(
+                json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+            )
+            stage_dir = root / "stage"
+            stage_manifest, _ = resources.prepare_stage(
+                source,
+                manifest_path,
+                stage_dir,
+                "sample",
+                repo_root=REPO,
+                use_existing=False,
+            )
+            target_root = root / "share"
+            config_root = root / "config"
+            state_dir = root / "state/sample"
+            config_root.mkdir(parents=True)
+            existing = config_root / "existingrc"
+            original_text = "[Other]\nKeep=yes\n"
+            existing.write_text(original_text, encoding="utf-8")
+            existing.chmod(0o600)
+            new_file = config_root / "newrc"
+
+            # Failure after settings apply rolls back and removes newly-created
+            # config file while restoring existing file exactly.
+            plan = resources.plan_install(
+                target_root,
+                config_root,
+                state_dir,
+                stage_dir,
+                stage_manifest,
+                domain_id="sample",
+                mode="install",
+                adopt_existing=False,
+                dry_run=False,
+            )
+            with mock.patch.object(
+                resources,
+                "verify_installation_or_raise",
+                side_effect=resources.ResourceLifecycleError("simulated post-apply failure"),
+            ):
+                with self.assertRaises(resources.ResourceLifecycleError) as caught:
+                    resources.apply_install_plan(plan, stage_manifest, domain_id="sample")
+            self.assertIn("rollback=success", str(caught.exception))
+            self.assertFalse(new_file.exists())
+            self.assertEqual(existing.read_text(encoding="utf-8"), original_text)
+            self.assertEqual(existing.stat().st_mode & 0o777, 0o600)
+            self.assertFalse((state_dir / "installation.json").exists())
+
+            # Clean install, then restore pre-install backup restores absence.
+            plan = resources.plan_install(
+                target_root,
+                config_root,
+                state_dir,
+                stage_dir,
+                stage_manifest,
+                domain_id="sample",
+                mode="install",
+                adopt_existing=False,
+                dry_run=False,
+            )
+            installed = resources.apply_install_plan(plan, stage_manifest, domain_id="sample")
+            self.assertTrue(installed["verification"]["ok"])
+            backup_dir = Path(installed["backup"]["destination"])
+            backup_manifest, _ = resources.verify_backup(backup_dir, domain_id="sample")
+            config_states = {
+                item["configFile"]: item for item in backup_manifest["configFiles"]
+            }
+            self.assertFalse(config_states["newrc"]["existed"])
+            self.assertTrue(config_states["existingrc"]["existed"])
+            self.assertEqual(config_states["existingrc"]["mode"], "0600")
+
+            new_file.unlink()
+            restored = resources.restore_backup(
+                backup_dir,
+                target_root,
+                config_root,
+                state_dir,
+                dry_run=False,
+                domain_id="sample",
+            )
+            self.assertTrue(restored["verification"]["ok"])
+            self.assertFalse(new_file.exists())
+            self.assertEqual(existing.read_text(encoding="utf-8"), original_text)
+            self.assertEqual(existing.stat().st_mode & 0o777, 0o600)
+            self.assertFalse((state_dir / "installation.json").exists())
 
     def test_manifest_rejects_invalid_file_root_and_duplicate_target(self):
         with tempfile.TemporaryDirectory(prefix="desksetup-managed-manifest-") as tmp:
