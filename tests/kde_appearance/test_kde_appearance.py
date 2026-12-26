@@ -851,6 +851,45 @@ class KdeAppearanceTests(unittest.TestCase):
             self.assertEqual(after_status["domains"][0]["status"], "installed")
             self.assertFalse(after_status["domains"][0]["details"]["pendingRecovery"])
 
+    def test_11_deployment_acceptance_documentation_invariants(self):
+        doc = (REPO / "docs/kde-appearance.md").read_text(encoding="utf-8")
+        readme = (REPO / "README.md").read_text(encoding="utf-8")
+        required_terms = (
+            "Deployment and manual acceptance (2026-12-26)",
+            "./desksetup install --domain kde-appearance --adopt-existing --use-existing-stage --json",
+            "10 file replacements and 5 key replacements",
+            "15/15 entries verified",
+            "10/10",
+            "5/5",
+            "adopted-existing",
+            "no package installation or removal was performed",
+            "no pending or interrupted",
+            "Top Bar remained unchanged: 45/45",
+            "manual acceptance evidence only",
+            "not an automated test",
+            "Forest color scheme",
+            "window decoration",
+            "Colloid-Green-Everforest-Dark icon theme",
+            "Colloid-dark-cursors cursor theme",
+            "visually correct",
+            "may be changed in future",
+            "no logout/login or panel refresh",
+            "No cursor size, fonts, wallpaper, panels",
+        )
+        for term in required_terms:
+            self.assertIn(term, doc)
+        for stale in (
+            "No live KDE appearance configuration was changed during this milestone",
+            "implemented and tested in isolation",
+        ):
+            self.assertNotIn(stale, doc)
+        self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")
+        self.assertNotIn("/tmp/opencode", doc)
+        self.assertNotIn("20261226T120304Z", doc)
+        self.assertIn("docs/kde-appearance.md", readme)
+        self.assertIn("global CLI on 2026-12-26", readme)
+        self.assertIn("manual", readme.lower())
+
     def test_10_stage_path_validation_allows_build_but_refuses_unsafe_paths(self):
         allowed = REPO / "build" / "kde-appearance-stage-regression"
         self.assertEqual(
