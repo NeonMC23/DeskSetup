@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "id": "dark-forest-kde-plasma-settings",
+  "domain": "kde-plasma",
+  "hashAlgorithm": "sha256",
+  "name": "Dark Forest KDE / Plasma Portable Settings",
+  "description": "Narrow reviewed portable subset of exact KWin and Plasma config keys; no files or machine-specific state.",
+  "license": "MIT",
+  "provenance": {
+    "summary": "Declarative selection of nine reviewed portable KDE Plasma settings; KWin, Plasma components, and built-in theme/effect metadata remain external LGPL-licensed components and are never bundled.",
+    "excluded": [
+      "Panel layouts, panel IDs, widget instances, applet configs, and panel runtime state",
+      "Activities, activity UUIDs, virtual desktop layouts, tiling state, and screen mappings",
+      "Display topology, output configuration, GPU/compositing backend, and renderer state",
+      "Hardware/device IDs, touchpad/mouse tuning, drivers, power, kernel, and system services",
+      "Personal paths, account identifiers, locale, bookmarks, recent files, history, and session state",
+      "Window positions/geometry, wallpaper paths/slideshow state, and per-application rules",
+      "Fonts, font rendering, global look-and-feel packages, and Qt/Kvantum/qt6ct styling frameworks",
+      "Full live KDE configuration files and configuration directories"
+    ]
+  },
+  "ownedDirectories": [],
+  "prerequisites": [
+    {
+      "id": "kwin",
+      "kind": "external-application",
+      "identifier": "kwin",
+      "package": "kwin",
+      "observedVersion": "6.8.4-3.1",
+      "upstream": "https://kde.org/plasma-desktop/",
+      "license": "LGPL-2.0-or-later",
+      "bundled": false,
+      "managedAssets": false,
+      "purpose": "KWin 6 compositor provides the built-in effect flags and window-decoration settings managed in kwinrc."
+    },
+    {
+      "id": "plasma-workspace",
+      "kind": "external-application",
+      "identifier": "plasma-workspace",
+      "package": "plasma-workspace",
+      "observedVersion": "6.8.4-1.1",
+      "upstream": "https://kde.org/plasma-desktop/",
+      "license": "LGPL-2.0-or-later",
+      "bundled": false,
+      "managedAssets": false,
+      "purpose": "Plasma workspace consumes plasmarc style settings; not bundled or modified."
+    },
+    {
+      "id": "libplasma",
+      "kind": "external-library",
+      "identifier": "libplasma",
+      "package": "libplasma",
+      "observedVersion": "6.8.4-1.1",
+      "upstream": "https://kde.org/plasma-desktop/",
+      "license": "LGPL-2.0-or-later",
+      "bundled": false,
+      "managedAssets": false,
+      "purpose": "Provides the distribution-owned default Plasma desktop theme referenced by plasmarc; theme assets are never bundled."
+    }
+  ],
+  "files": [],
+  "settings": [
+    {
+      "configFile": "kwinrc",
+      "group": "Plugins",
+      "key": "glideEnabled",
+      "value": "true",
+      "role": "Enable the accepted KWin glide window effect",
+      "origin": "reviewed-portable-kde-plasma-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "kwinrc",
+      "group": "Plugins",
+      "key": "magiclampEnabled",
+      "value": "true",
+      "role": "Enable the accepted KWin magic lamp window effect",
+      "origin": "reviewed-portable-kde-plasma-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "kwinrc",
+      "group": "Plugins",
+      "key": "scaleEnabled",
+      "value": "false",
+      "role": "Disable the KWin scale effect for the accepted behavior",
+      "origin": "reviewed-portable-kde-plasma-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "kwinrc",
+      "group": "Plugins",
+      "key": "squashEnabled",
+      "value": "false",
+      "role": "Disable the KWin squash effect for the accepted behavior",
+      "origin": "reviewed-portable-kde-plasma-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "kwinrc",
+      "group": "org.kde.kdecoration2",
+      "key": "BorderSize",
+      "value": "Tiny",
+      "role": "Use the accepted Tiny outer window border size",
+      "origin": "reviewed-portable-kde-plasma-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "kwinrc",
+      "group": "org.kde.kdecoration2",
+      "key": "BorderSizeAuto",
+      "value": "false",
+      "role": "Keep explicit border size rather than automatic selection",
+      "origin": "reviewed-portable-kde-plasma-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "kwinrc",
+      "group": "org.kde.kdecoration2",
+      "key": "ButtonsOnLeft",
+      "value": "",
+      "role": "Keep the titlebar left button area empty",
+      "origin": "reviewed-portable-kde-plasma-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "kwinrc",
+      "group": "org.kde.kdecoration2",
+      "key": "ButtonsOnRight",
+      "value": "IAX",
+      "role": "Use the accepted Minimize/Maximize/Close right button order",
+      "origin": "reviewed-portable-kde-plasma-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "plasmarc",
+      "group": "Theme",
+      "key": "name",
+      "value": "default",
+      "role": "Select the distribution-provided default Plasma desktop style",
+      "origin": "reviewed-portable-kde-plasma-preference",
+      "license": "MIT"
+    }
+  ]
+}
