@@ -391,7 +391,7 @@ class DolphinActivationTests(unittest.TestCase):
             self.assertNotRegex(text, r"/home/[A-Za-z0-9._-]+")
             self.assertNotIn("/tmp/" + "opencode", text)
             self.assertNotIn("20261226T131726Z", text)
-        self.assertIn("0.7.0-milestone7", cli_doc)
+        self.assertIn("0.8.0-milestone8", cli_doc)
         self.assertIn("portable QSS activation", cli_doc)
         self.assertIn("test_dolphin_activation.py", cli_doc)
         self.assertIn("docs/dolphin-activation.md", readme)

@@ -869,8 +869,8 @@ class DolphinDomainTests(unittest.TestCase):
             self.assertNotIn(stale, doc)
         self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")
         self.assertNotIn("/tmp/" + "opencode", doc)
-        self.assertIn("0.7.0-milestone7", cli_doc)
-        self.assertIn("three fully integrated", cli_doc)
+        self.assertIn("0.8.0-milestone8", cli_doc)
+        self.assertIn("four fully integrated", cli_doc)
         for text in (cli_doc, readme, migration):
             self.assertIn("dolphin", text.lower())
         self.assertIn("dolphin.md", cli_doc)
@@ -879,7 +879,7 @@ class DolphinDomainTests(unittest.TestCase):
         self.assertIn("docs/dolphin.md", migration)
         self.assertIn("docs/dolphin-activation.md", migration)
         self.assertIn("Dolphin (`dolphin`)", cli_doc)
-        self.assertIn("**Supported domains:** `topbar`, `kde-appearance`, and `dolphin`", readme)
+        self.assertIn("**Supported domains:** `topbar`, `kde-appearance`, `dolphin`, and", readme)
 
     def test_09_manifest_boundaries_reject_overbroad_or_external_content(self):
         def expect_invalid(mutator):

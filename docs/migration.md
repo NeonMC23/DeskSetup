@@ -1,12 +1,13 @@
 # Migration boundaries and Dark Forest inventory
 
 This document records migration boundaries and remaining candidates for Dark
-Forest components outside the completed Top Bar, narrow KDE Appearance, and
-Dolphin configuration integrations. The Top Bar source and lifecycle are
-documented in `docs/topbar.md` and `docs/topbar-lifecycle.md`; the KDE
-Appearance domain is documented in `docs/kde-appearance.md` and the Dolphin
-domain in `docs/dolphin.md`. Nothing is applied automatically and existing live
-desktop state/backups are not modified implicitly.
+Forest components outside the completed Top Bar, narrow KDE Appearance,
+Dolphin configuration, and portable KDE/Plasma settings integrations. The Top
+Bar source and lifecycle are documented in `docs/topbar.md` and
+`docs/topbar-lifecycle.md`; KDE Appearance is documented in
+`docs/kde-appearance.md`, Dolphin in `docs/dolphin.md`, and portable KDE/Plasma
+settings in `docs/kde-plasma.md`. Nothing is applied automatically and existing
+live desktop state/backups are not modified implicitly.
 
 ## Data boundaries
 
@@ -93,17 +94,22 @@ manifests, backups, rollback, and recovery; see `docs/cli.md` and
 
 ### Portable configurations
 
-- `~/.config/kdeglobals` — remaining portable KDE/Plasma subset (for example
-  fonts, widget style, contrast) is still a migration candidate. The reviewed
-  `ColorScheme` and `Icons/Theme` selection keys are managed narrowly by
-  `kde-appearance`; full-file export remains forbidden.
-- `~/.config/kwinrc` — remaining reviewed portable settings are still a
-  migration candidate. `kde-appearance` manages only the two Aurorae
-  decoration selection keys; exclude activity UUIDs, tiling state,
-  display/output and input/device-specific sections.
+- `~/.config/kdeglobals` — reviewed `ColorScheme` and `Icons/Theme` keys are
+  managed by `kde-appearance`; full-file export remains forbidden. Remaining
+  font/font-rendering/look-and-feel/contrast candidates remain excluded pending
+  portability and conflict review.
+- `~/.config/kwinrc` — `kde-appearance` owns only the two Aurorae decoration
+  selection keys; `kde-plasma` narrowly manages the built-in effect flags and
+  decoration border/button keys documented in `docs/kde-plasma.md`. Activity
+  UUIDs, tiling state, display/output, and device-specific sections remain
+  excluded.
+- `~/.config/plasmarc` — `kde-plasma` manages only `[Theme] name=default`;
+  personal wallpaper paths/slideshow state remain excluded.
 - `~/.config/kcminputrc` — only the reviewed `Mouse/cursorTheme` selection key
-  is managed by `kde-appearance`; cursor size and other input settings remain
-  out of scope.
+  is managed by `kde-appearance`; device-specific input settings and cursor size
+  remain out of scope.
+- `~/.config/plasma-localerc` — language/locale remains a personal preference
+  and is excluded.
 - `~/.config/dolphinrc` — reviewed display/view keys are managed key-by-key
   by the `dolphin` domain; timestamps, view-state metadata, plugin lists,
   `KFileDialog Settings`, menu/toolbar layout, and full-file copies remain
@@ -117,9 +123,6 @@ manifests, backups, rollback, and recovery; see `docs/cli.md` and
   portable prompt/tooling subset of `~/.bashrc`/`~/.zshrc` — candidates for
   `configurations/shell/`; exclude personal `PATH` entries, toolchain paths, and
   histories.
-- `~/.config/plasmarc` — currently contains personal wallpaper paths; do not
-  copy as-is. Split wallpaper selection/assets into a reviewed theme asset and
-  keep personal paths out of portable configuration.
 
 ### Keep out of portable configuration
 

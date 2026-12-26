@@ -1,9 +1,10 @@
 # DeskSetup Global CLI (Milestone 3)
 
-Status: **Global CLI architecture implemented with three fully integrated
-management domains: `topbar` (Milestone 3), `kde-appearance` (Milestone 4), and
-`dolphin` (Milestones 6–7, including portable QSS activation).** Version:
-`0.7.0-milestone7` (development milestone; no release artifact is created).
+Status: **Global CLI architecture implemented with four fully integrated
+management domains: `topbar` (Milestone 3), `kde-appearance` (Milestone 4),
+`dolphin` (Milestones 6–7, including portable QSS activation), and
+`kde-plasma` (Milestone 8, portable KDE/Plasma settings).** Version:
+`0.8.0-milestone8` (development milestone; no release artifact is created).
 
 The repository-root `desksetup` executable is the unified entry point. It
 reuses the existing Top Bar lifecycle under `tools/topbar/` and adds the narrow
@@ -26,11 +27,13 @@ tools/desksetup/
     ├── base.py                   domain contract, statuses, request/result types
     ├── topbar.py                 adapter over tools/topbar/lifecycle.py
     ├── kde_appearance.py         KDE appearance asset/settings adapter
-    └── dolphin.py                Dolphin asset/settings adapter
+    ├── dolphin.py                Dolphin asset/settings adapter
+    └── kde_plasma.py             portable KDE/Plasma settings adapter
 tools/topbar/lifecycle.py         existing canonical Top Bar lifecycle
 tools/topbar/build_stage.py       existing canonical Top Bar build pipeline
 themes/dark-forest/kde-appearance/  reviewed KDE appearance resources + manifest
-configurations/dolphin/resources/   reviewed Dolphin manifest + assets
+configurations/dolphin/resources/   reviewed Dolphin manifest + activation assets
+configurations/kde-plasma/resources/ reviewed keys-only KDE/Plasma manifest
 ```
 
 Responsibilities stay separated:
@@ -75,7 +78,7 @@ All commands support:
 - `--domain ID` — limit the operation to one domain. `status` shows every
   registered domain when omitted; non-status operations target every registered
   domain when omitted. Registered domains today are `topbar`, `kde-appearance`,
-  and `dolphin`.
+  `dolphin`, and `kde-plasma`.
 - `--json` — emit machine-readable JSON.
 - `--target-root PATH` — override the managed target root (default
   `~/.local/share`).
@@ -113,8 +116,8 @@ The `topbar` domain additionally accepts these canonical staging overrides on
 
 These correspond directly to the existing `tools/topbar/lifecycle.py` options;
 the direct lifecycle tool remains available for domain-specific use. The
-`kde-appearance` and `dolphin` domains deliberately use their canonical
-ownership manifests and reject those Top Bar-specific overrides.
+`kde-appearance`, `dolphin`, and `kde-plasma` domains deliberately use their
+canonical ownership manifests and reject those Top Bar-specific overrides.
 
 ## Domain selection and status
 
@@ -251,6 +254,39 @@ Example:
 ./desksetup restore --domain dolphin --backup <backup-dir> --dry-run
 ```
 
+## KDE / Plasma integration
+
+The `kde-plasma` domain is implemented in `tools/desksetup/domains/kde_plasma.py`
+and registered beside the existing three domains. It is a keys-only domain
+using `tools/desksetup/managed_resources.py` for nine reviewed portable keys:
+
+- 4 built-in KWin effect flags in `kwinrc [Plugins]`
+  (`glideEnabled`, `magiclampEnabled`, `scaleEnabled`, `squashEnabled`);
+- 4 DarkForest-compatible decoration keys in
+  `kwinrc [org.kde.kdecoration2]` (`BorderSize`, `BorderSizeAuto`,
+  `ButtonsOnLeft`, `ButtonsOnRight`);
+- 1 built-in Plasma style selection in `plasmarc [Theme] name=default`;
+- 0 managed files; external `kwin`, `plasma-workspace`, and `libplasma`
+  components remain non-bundled LGPL prerequisites.
+
+No panels/widgets/activities, display/GPU state, hardware/input device tuning,
+wallpaper paths, fonts/font rendering, locale, bookmarks/history, sessions,
+shortcuts, MIME associations, global look-and-feel packages, or full KDE
+configuration files are managed. Exact-key edits preserve unrelated content;
+backups store key states plus config-file existence/mode metadata, never full
+config files. See [`kde-plasma.md`](kde-plasma.md) for audit, rationale,
+exclusions, compatibility assumptions, and lifecycle details.
+
+Example:
+
+```sh
+./desksetup status --domain kde-plasma --json
+./desksetup build --domain kde-plasma
+./desksetup install --domain kde-plasma --dry-run
+./desksetup verify --domain kde-plasma
+./desksetup restore --domain kde-plasma --backup <backup-dir> --dry-run
+```
+
 ## Dry-run and execution semantics
 
 - `install`, `update`, `restore`, and `recover` require an explicit command
@@ -281,7 +317,7 @@ Success JSON for operations has this shape:
 {
   "schemaVersion": 1,
   "command": "verify",
-  "version": "0.7.0-milestone7",
+  "version": "0.8.0-milestone8",
   "ok": true,
   "exitCode": 0,
   "dryRun": false,
@@ -324,8 +360,8 @@ automatic plugin loading or configuration language in this milestone:
    - `execute(command, request)` delegating to the domain's own implementation;
    - optional `preflight(request)` and `format_result(command, result)`.
 2. Register it in `tools/desksetup/builtin_domains.py` with
-   `registry.register(MyDomain())`; `topbar`, `kde-appearance`, and `dolphin`
-   are currently registered.
+   `registry.register(MyDomain())`; `topbar`, `kde-appearance`, `dolphin`, and
+   `kde-plasma` are currently registered.
 3. Store local state under `request.state_dir_for(domain_id)` so the shared
    state layout remains `<state-root>/<domain-id>/`.
 4. Reuse `managed_resources.py` when the domain is a narrow file/config-key set,
@@ -353,12 +389,18 @@ Genuinely supported today:
   24 reviewed `dolphinrc` display/view keys; bookmarks, sessions, per-directory
   metadata, personal-path launcher content, and full live config copies are
   excluded.
+- **KDE / Plasma (`kde-plasma`)**: build/validate zero-file manifest, status,
+  install, update, backup, verify, restore, and recovery for nine reviewed
+  portable keys across `kwinrc` and `plasmarc` (KWin effect flags, decoration
+  border/button layout, default Plasma style); panels/widgets, hardware/display,
+  wallpaper, fonts, locale, personal state, and full config copies are excluded.
 
 Not yet implemented as management domains:
 
 - CachyOS system configuration and machine-specific profiles.
-- Broader KDE Plasma/KWin configuration outside the reviewed appearance subset
-  (panels, widgets, activities, fonts, wallpaper, display/output state).
+- Broader KDE Plasma/KWin configuration outside the reviewed appearance/settings
+  subsets (panels, widgets, activities, fonts, wallpaper, display/output state,
+  look-and-feel aggregation).
 - Other applications and application-specific preferences beyond the narrow
   Dolphin subset (for example Dolphin `KFileDialog Settings`/`dolphinui.rc`,
   Ghostty, terminal, shell, and Fastfetch).
@@ -374,6 +416,7 @@ python3 tests/cli/test_desksetup_cli.py
 python3 tests/desksetup/test_managed_resources.py
 python3 tests/dolphin/test_dolphin.py
 python3 tests/dolphin/test_dolphin_activation.py
+python3 tests/kde_plasma/test_kde_plasma.py
 python3 tests/kde_appearance/test_kde_appearance.py
 python3 tests/topbar/static/test_topbar_sources.py
 python3 tests/topbar/static/test_topbar_licensing.py
@@ -387,8 +430,8 @@ command parsing, orchestration, status classification, Top Bar delegation,
 dry-run safety, conflicts/adoption, backup/verify/restore/update/recovery
 behavior, platform/state helpers, license headers, and multi-domain
 registration. The KDE appearance and Dolphin suites add manifest/licensing
-boundaries, config-root/data-root staging, managed executable modes, source
-integrity, lifecycle safety, settings preservation, adoption, rollback,
-interrupted recovery, portable activation behavior (space/XDG/missing-QSS
-fallback/desktop launch), and their documentation invariants. No automated
-suite touches the live desktop.
+boundaries, config-root/data-root staging, managed executable modes,
+keys-only/missing-file domains, source integrity, lifecycle safety, settings
+preservation, adoption, rollback, interrupted recovery, portable activation
+behavior (space/XDG/missing-QSS fallback/desktop launch), and their
+documentation invariants. No automated suite touches the live desktop.

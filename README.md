@@ -9,10 +9,11 @@ general-purpose configuration management framework.
 - Repository: <https://github.com/NeonMC23/DeskSetup>
 - Clone: `git clone https://github.com/NeonMC23/DeskSetup.git`
 
-The **global DeskSetup CLI** (`./desksetup`, version `0.7.0-milestone7`)
-provides a unified, domain-aware interface with three integrated management
+The **global DeskSetup CLI** (`./desksetup`, version `0.8.0-milestone8`)
+provides a unified, domain-aware interface with four integrated management
 domains: **Top Bar** (`topbar`, Milestone 3), **KDE Appearance**
-(`kde-appearance`, Milestone 4), and **Dolphin** (`dolphin`, Milestones 6–7).
+(`kde-appearance`, Milestone 4), **Dolphin** (`dolphin`, Milestones 6–7), and
+**KDE / Plasma Settings** (`kde-plasma`, Milestone 8).
 Other Dark Forest files remain migration candidates, and the repository never
 modifies the live desktop automatically.
 
@@ -67,7 +68,8 @@ Top-level directories:
   application. Hardware-dependent fragments live separately under
   `configurations/hardware/` and are never applied automatically.
   `configurations/dolphin/resources/` contains the reviewed Dolphin manifest
-  and source assets.
+  and source assets; `configurations/kde-plasma/resources/` contains the
+  reviewed KDE/Plasma keys-only manifest.
 - `tools/desksetup/` — global CLI parsing, orchestration, state/platform
   helpers, reusable managed-resource lifecycle, and management domain adapters.
 - `tools/topbar/` — existing Top Bar build/staging and lifecycle tooling.
@@ -83,6 +85,8 @@ Top-level directories:
   exclusions, lifecycle, and examples.
 - `docs/dolphin-activation.md` — portable QSS activation audit/design,
   deployment evidence, and manual acceptance record.
+- `docs/kde-plasma.md` — KDE/Plasma settings audit, owned keys, exclusions,
+  compatibility, lifecycle, and examples.
 - `docs/metadata.md` — minimal theme and palette metadata formats.
 - `docs/migration.md` — portability/private-data boundaries and migration
   candidates.
@@ -110,9 +114,13 @@ management and domain-aware operations:
 ./desksetup status --domain dolphin
 ./desksetup install --domain dolphin --dry-run
 ./desksetup verify --domain dolphin
+
+./desksetup status --domain kde-plasma
+./desksetup install --domain kde-plasma --dry-run
+./desksetup verify --domain kde-plasma
 ```
 
-Three domains are genuinely supported today:
+Four domains are genuinely supported today:
 
 - **Top Bar (`topbar`)** — preserves the existing ownership, checksum, conflict,
   backup, rollback, recovery, and manual-panel-integration safeguards.
@@ -125,20 +133,26 @@ Three domains are genuinely supported today:
   explicit `dolphinrc` display/view keys; bookmarks, sessions, per-directory
   metadata, personal-path launcher content, and full live config copies are
   excluded.
+- **KDE / Plasma Settings (`kde-plasma`)** — manages nine reviewed portable
+  keys across `kwinrc` and `plasmarc` (built-in KWin effect flags, decoration
+  border/button layout, default Plasma style selection), as a keys-only domain
+  with no bundled assets; panels/widgets, hardware/display, wallpaper, fonts,
+  locale, personal state, and full config copies are excluded.
 
-Other desktop components (broader KDE/Plasma configuration, other applications,
-shell, theme/palette adapters, machine profiles) are future domains rather
-than placeholder implementations.
+Other desktop components (broader KDE/Plasma configuration outside the reviewed
+subsets, other applications, shell, theme/palette adapters, machine profiles)
+are future domains rather than placeholder implementations.
 
 Top Bar-specific lifecycle tooling remains under `tools/topbar/` and is
 documented in [`docs/topbar-lifecycle.md`](docs/topbar-lifecycle.md). KDE
 appearance ownership, licensing boundaries, and lifecycle details are in
 [`docs/kde-appearance.md`](docs/kde-appearance.md); Dolphin audit, defaults, and
-lifecycle details are in [`docs/dolphin.md`](docs/dolphin.md), with activation/deployment evidence in
-[`docs/dolphin-activation.md`](docs/dolphin-activation.md). See
-[`docs/cli.md`](docs/cli.md) for the complete command/option reference, domain
-registration contract, status model, JSON output, exit codes, and safety
-boundaries.
+lifecycle details are in [`docs/dolphin.md`](docs/dolphin.md), with
+activation/deployment evidence in [`docs/dolphin-activation.md`](docs/dolphin-activation.md);
+portable KDE/Plasma settings are documented in
+[`docs/kde-plasma.md`](docs/kde-plasma.md). See [`docs/cli.md`](docs/cli.md) for
+the complete command/option reference, domain registration contract, status
+model, JSON output, exit codes, and safety boundaries.
 
 ## Boundaries
 
@@ -169,11 +183,12 @@ for scope, dependency notes, and remaining caveats.
 
 ## Status
 
-- Global CLI architecture and command interface implemented (Milestones 3–7,
-  `0.7.0-milestone7`): status, build, validate, install, update, backup,
+- Global CLI architecture and command interface implemented (Milestones 3–8,
+  `0.8.0-milestone8`): status, build, validate, install, update, backup,
   verify, restore, and recover with domain-aware selection, dry-run support,
   human/JSON output, and explicit exit codes.
-- **Supported domains:** `topbar`, `kde-appearance`, and `dolphin`.
+- **Supported domains:** `topbar`, `kde-appearance`, `dolphin`, and
+  `kde-plasma`.
   - The Dark Forest Top Bar source (five applets including Active Window
     Indicator, plus shared styles) and its build/staging/lifecycle tooling are
     integrated; see [`docs/topbar.md`](docs/topbar.md) and
@@ -189,9 +204,14 @@ for scope, dependency notes, and remaining caveats.
     visually accepted by the user (manual acceptance evidence, current state
     only). See [`docs/dolphin.md`](docs/dolphin.md) and
     [`docs/dolphin-activation.md`](docs/dolphin-activation.md).
+  - KDE / Plasma Settings manages nine reviewed portable `kwinrc`/`plasmarc`
+    keys as a keys-only domain; implementation and isolated tests are complete,
+    with live deployment pending explicit approval. See
+    [`docs/kde-plasma.md`](docs/kde-plasma.md).
 - **Future domains:** CachyOS/system profiles, broader KDE Plasma/KWin
-  configuration outside the reviewed appearance subset, panels/widgets, other
-  applications beyond the narrow Dolphin subset, shell environment, and
-  additional theme/palette/asset adapters are not yet implemented.
+  configuration outside the reviewed appearance/settings subsets,
+  panels/widgets, other applications beyond the narrow Dolphin subset, shell
+  environment, and additional theme/palette/asset adapters are not yet
+  implemented.
 - Repository original project code is MIT-licensed; third-party material and
   the excluded launcher SVG remain separately governed as documented.
