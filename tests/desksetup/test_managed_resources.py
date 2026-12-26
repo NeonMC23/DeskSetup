@@ -305,6 +305,153 @@ class ManagedResourcesTests(unittest.TestCase):
             self.assertIn("Example=enabled", config_text)
             self.assertNotIn("Example=broken", config_text)
 
+    def test_managed_file_modes_install_verify_backup_and_restore(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-managed-modes-") as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            source.mkdir()
+            script = source / "launch.sh"
+            script.write_text("#!/bin/sh\nexec /bin/true\n", encoding="utf-8")
+            script.chmod(0o755)
+            manifest = {
+                "schemaVersion": 1,
+                "id": "test-modes",
+                "domain": "sample",
+                "hashAlgorithm": "sha256",
+                "files": [
+                    {
+                        "source": "launch.sh",
+                        "target": "bin/launch.sh",
+                        "mode": "0755",
+                        "role": "executable test script",
+                        "origin": "test",
+                        "license": "MIT",
+                        "licenseEvidence": "test fixture",
+                        "sha256": sha256_file(script),
+                        "size": script.stat().st_size,
+                    }
+                ],
+                "settings": [],
+                "ownedDirectories": [],
+                "prerequisites": [],
+            }
+            manifest_path = source / "manifest.json"
+            manifest_path.write_text(
+                json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+            )
+            loaded, loaded_path = resources.load_source_manifest(
+                manifest_path, "sample"
+            )
+            resources.validate_source_tree(source, loaded, loaded_path)
+            script.chmod(0o644)
+            with self.assertRaises(resources.ResourceLifecycleError):
+                resources.validate_source_tree(source, loaded, loaded_path)
+            script.chmod(0o755)
+
+            stage_dir = root / "stage"
+            stage_manifest, _ = resources.prepare_stage(
+                source,
+                manifest_path,
+                stage_dir,
+                "sample",
+                repo_root=REPO,
+                use_existing=False,
+            )
+            self.assertEqual(stage_manifest["files"][0]["mode"], "0755")
+
+            target_root = root / "share"
+            config_root = root / "config"
+            state_dir = root / "state/sample"
+            target = target_root / "bin/launch.sh"
+            target.parent.mkdir(parents=True)
+            target.write_text("#!/bin/sh\necho old\n", encoding="utf-8")
+            target.chmod(0o640)
+            old_hash = sha256_file(target)
+            plan = resources.plan_install(
+                target_root,
+                config_root,
+                state_dir,
+                stage_dir,
+                stage_manifest,
+                domain_id="sample",
+                mode="install",
+                adopt_existing=True,
+                dry_run=False,
+            )
+            self.assertEqual(plan["changes"]["replace"], ["bin/launch.sh"])
+            result = resources.apply_install_plan(plan, stage_manifest, domain_id="sample")
+            self.assertTrue(result["verification"]["ok"])
+            self.assertEqual(target.stat().st_mode & 0o777, 0o755)
+            preinstall_backup = Path(result["backup"]["destination"])
+            backup_manifest, _ = resources.verify_backup(
+                preinstall_backup, domain_id="sample"
+            )
+            self.assertEqual(backup_manifest["entries"][0]["mode"], "0640")
+            self.assertEqual(backup_manifest["entries"][0]["sha256"], old_hash)
+
+            installation = resources.load_installation(state_dir, "sample")
+            managed_backup_manifest, managed_backup = resources.create_backup(
+                target_root,
+                config_root,
+                state_dir,
+                domain_id="sample",
+                previous_installation=installation,
+                files=installation["files"],
+                settings=[],
+                owned_directories=[],
+                label="managed-mode",
+            )
+            self.assertEqual(managed_backup_manifest["entries"][0]["mode"], "0755")
+            resources.verify_backup(managed_backup, domain_id="sample")
+
+            target.chmod(0o644)
+            drift = resources.verify_installation_report(
+                target_root, config_root, state_dir, "sample"
+            )
+            self.assertFalse(drift["ok"])
+            self.assertEqual(drift["modified"][0]["reason"], "file mode mismatch")
+            update_plan = resources.plan_install(
+                target_root,
+                config_root,
+                state_dir,
+                stage_dir,
+                stage_manifest,
+                domain_id="sample",
+                mode="update",
+                adopt_existing=False,
+                dry_run=False,
+            )
+            self.assertEqual(update_plan["changes"]["replace"], ["bin/launch.sh"])
+            resources.apply_install_plan(update_plan, stage_manifest, domain_id="sample")
+            self.assertEqual(target.stat().st_mode & 0o777, 0o755)
+
+            target.chmod(0o600)
+            resources.restore_backup(
+                managed_backup,
+                target_root,
+                config_root,
+                state_dir,
+                dry_run=False,
+                domain_id="sample",
+            )
+            self.assertEqual(target.stat().st_mode & 0o777, 0o755)
+            restored = resources.restore_backup(
+                preinstall_backup,
+                target_root,
+                config_root,
+                state_dir,
+                dry_run=False,
+                domain_id="sample",
+            )
+            self.assertTrue(restored["verification"]["ok"])
+            self.assertEqual(target.stat().st_mode & 0o777, 0o640)
+            self.assertEqual(sha256_file(target), old_hash)
+
+            invalid = json.loads(manifest_path.read_text(encoding="utf-8"))
+            invalid["files"][0]["mode"] = "755"
+            with self.assertRaises(resources.ResourceLifecycleError):
+                resources.validate_source_manifest(invalid, "sample")
+
     def test_manifest_rejects_invalid_file_root_and_duplicate_target(self):
         with tempfile.TemporaryDirectory(prefix="desksetup-managed-manifest-") as tmp:
             source, manifest_path = self._make_sample(Path(tmp))

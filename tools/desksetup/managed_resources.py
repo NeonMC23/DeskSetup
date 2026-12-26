@@ -29,6 +29,7 @@ TRANSACTION_SCHEMA_VERSION = 1
 STAGE_SCHEMA_VERSION = 1
 SOURCE_SCHEMA_VERSION = 1
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+FILE_MODE_RE = re.compile(r"^0[0-7]{3}$")
 SETTING_TOKEN_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 ALLOWED_ORIGINS = {"managed", "adopted-existing", "absent"}
 
@@ -87,6 +88,24 @@ def resolve_file_path(target_root: Path, config_root: Path, entry: dict) -> Path
 
 def file_root_fields(entry: dict) -> dict:
     return {"root": "config"} if file_root(entry) == "config" else {}
+
+
+def validate_file_mode(value: object) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str) or not FILE_MODE_RE.fullmatch(value):
+        raise ResourceLifecycleError(f"invalid managed file mode: {value!r}")
+    return value
+
+
+def file_mode_fields(entry: dict) -> dict:
+    mode = validate_file_mode(entry.get("mode"))
+    return {"mode": mode} if mode is not None else {}
+
+
+def _mode_int(entry: dict) -> int | None:
+    mode = validate_file_mode(entry.get("mode"))
+    return int(mode, 8) if mode is not None else None
 
 
 def target_kind(path: Path) -> str:
@@ -207,6 +226,7 @@ def validate_source_manifest(
         source = require_safe_relative(entry.get("source"), "source path")
         target = require_safe_relative(entry.get("target"), "target path")
         file_root(entry)
+        validate_file_mode(entry.get("mode"))
         if source == "manifest.json":
             raise ResourceLifecycleError("manifest.json cannot be a managed source entry")
         if source in sources:
@@ -261,6 +281,12 @@ def validate_source_tree(
             raise ResourceLifecycleError(f"source file missing or not regular: {entry['source']}")
         if path.stat().st_size != entry["size"] or sha256_file(path) != entry["sha256"]:
             raise ResourceLifecycleError(f"source checksum or size mismatch: {entry['source']}")
+        expected_mode = validate_file_mode(entry.get("mode"))
+        if expected_mode is not None and (path.stat().st_mode & 0o777) != int(expected_mode, 8):
+            raise ResourceLifecycleError(
+                f"source file mode mismatch for {entry['source']}: "
+                f"expected {expected_mode}, got {path.stat().st_mode & 0o777:04o}"
+            )
         expected_files.add(entry["source"])
     actual_files = {
         path.relative_to(source_root).as_posix()
@@ -284,6 +310,7 @@ def _stage_file_entries(manifest: dict) -> list[dict]:
             "size": entry["size"],
         }
         item.update(file_root_fields(entry))
+        item.update(file_mode_fields(entry))
         entries.append(item)
     return sorted(entries, key=lambda item: item["path"])
 
@@ -376,6 +403,9 @@ def validate_stage(
             raise ResourceLifecycleError(f"staged payload missing or not regular: {entry['path']}")
         if path.stat().st_size != entry["size"] or sha256_file(path) != entry["sha256"]:
             raise ResourceLifecycleError(f"staged payload checksum or size mismatch: {entry['path']}")
+        expected_mode = _mode_int(entry)
+        if expected_mode is not None and (path.stat().st_mode & 0o777) != expected_mode:
+            raise ResourceLifecycleError(f"staged payload mode mismatch: {entry['path']}")
     actual_paths = (
         {
             path.relative_to(payload_root).as_posix()
@@ -477,6 +507,7 @@ def validate_stage_manifest_paths(stage_manifest: dict) -> None:
     for entry in files:
         path = require_safe_relative(entry.get("path"), "managed file path")
         file_root(entry)
+        validate_file_mode(entry.get("mode"))
         if path in paths:
             raise ResourceLifecycleError(f"duplicate managed file path: {path}")
         if not isinstance(entry.get("sha256"), str) or not SHA256_RE.fullmatch(entry["sha256"]):
@@ -534,6 +565,7 @@ def validate_installation_data(data: object, domain_id: str) -> dict:
         seen_paths.add(rel)
         normalized_entry = {"path": rel, "sha256": entry["sha256"], "size": entry["size"]}
         normalized_entry.update(file_root_fields(entry))
+        normalized_entry.update(file_mode_fields(entry))
         normalized_files.append(normalized_entry)
     normalized = copy.deepcopy(data)
     normalized["files"] = sorted(normalized_files, key=lambda item: item["path"])
@@ -713,6 +745,8 @@ def verify_installation_report(
             continue
         if path.stat().st_size != entry["size"] or sha256_file(path) != entry["sha256"]:
             modified.append({"path": rel, "reason": "checksum or size mismatch"})
+        elif _mode_int(entry) is not None and (path.stat().st_mode & 0o777) != _mode_int(entry):
+            modified.append({"path": rel, "reason": "file mode mismatch"})
         else:
             ok_files.append(rel)
     missing_settings: list[str] = []
@@ -934,6 +968,7 @@ def plan_install(
             "stagedSize": entry["size"],
         }
         item.update(file_root_fields(entry))
+        item.update(file_mode_fields(entry))
         if previous is not None and file_root(previous) != file_root(entry):
             action = "conflict"
             item["owner"] = "managed"
@@ -947,12 +982,24 @@ def plan_install(
             item["currentSha256"] = current_sha
             item["currentSize"] = current_size
             if previous is not None:
-                if current_sha == entry["sha256"] and current_size == entry["size"]:
+                expected_mode = _mode_int(entry)
+                mode_matches = expected_mode is None or (path.stat().st_mode & 0o777) == expected_mode
+                if (
+                    current_sha == entry["sha256"]
+                    and current_size == entry["size"]
+                    and mode_matches
+                ):
                     action = "unchanged"
                     item["reason"] = "managed file already matches staged version"
                 else:
                     action = "replace"
-                    item["reason"] = "managed file differs from staged version"
+                    item["reason"] = (
+                        "managed file mode differs from staged version"
+                        if current_sha == entry["sha256"]
+                        and current_size == entry["size"]
+                        and not mode_matches
+                        else "managed file differs from staged version"
+                    )
             elif adopt_existing:
                 action = "replace"
                 item["owner"] = "adopted-existing"
@@ -1168,6 +1215,7 @@ def create_backup(
                     "origin": origin,
                     "sha256": sha256_bytes(data),
                     "size": len(data),
+                    "mode": f"{path.stat().st_mode & 0o777:04o}",
                 }
                 entry.update(root_fields)
                 entries.append(entry)
@@ -1313,6 +1361,7 @@ def verify_backup(backup_path: Path, *, domain_id: str | None = None) -> tuple[d
             if rel in seen_ids:
                 raise ResourceLifecycleError(f"duplicate backup entry: {rel}")
             seen_ids.add(rel)
+            validate_file_mode(entry.get("mode"))
             if existed:
                 if not isinstance(entry.get("sha256"), str) or not SHA256_RE.fullmatch(entry["sha256"]):
                     raise ResourceLifecycleError(f"invalid backup file sha256: {rel}")
@@ -1326,7 +1375,7 @@ def verify_backup(backup_path: Path, *, domain_id: str | None = None) -> tuple[d
                     raise ResourceLifecycleError(f"backup payload checksum mismatch: {rel}")
                 expected_payload.add(rel)
             else:
-                if entry.get("sha256") is not None or entry.get("size") != 0:
+                if entry.get("sha256") is not None or entry.get("size") != 0 or entry.get("mode") is not None:
                     raise ResourceLifecycleError(f"absent backup entry has payload metadata: {rel}")
         elif kind == "setting":
             setting_count += 1
@@ -1379,11 +1428,14 @@ def _atomic_deploy_file(
     target: Path,
     expected_sha256: str,
     expected_size: int,
+    *,
+    mode: int | None = None,
 ) -> None:
     data = source.read_bytes()
     if len(data) != expected_size or sha256_bytes(data) != expected_sha256:
         raise ResourceLifecycleError(f"staged file verification failed: {source.name}")
-    mode = target.stat().st_mode & 0o7777 if target.is_file() else 0o644
+    if mode is None:
+        mode = target.stat().st_mode & 0o7777 if target.is_file() else 0o644
     atomic_write_bytes(target, data, mode)
 
 
@@ -1549,7 +1601,11 @@ def apply_install_plan(
                 if item["action"] in {"create", "replace"}:
                     source = stage_dir / "payload" / item["path"]
                     _atomic_deploy_file(
-                        source, target, item["stagedSha256"], item["stagedSize"]
+                        source,
+                        target,
+                        item["stagedSha256"],
+                        item["stagedSize"],
+                        mode=_mode_int(item),
                     )
                 elif item["action"] == "remove" and target_kind(target) == "file":
                     target.unlink()
@@ -1648,9 +1704,12 @@ def restore_backup(
                     action = "create"
                     reason = "backup payload restores absent target file"
                 elif kind == "file":
+                    expected_mode = _mode_int(entry)
+                    mode_matches = expected_mode is None or (target.stat().st_mode & 0o777) == expected_mode
                     if (
                         target.stat().st_size == entry["size"]
                         and sha256_file(target) == entry["sha256"]
+                        and mode_matches
                     ):
                         action = "unchanged"
                         reason = "target already matches backup payload"
@@ -1797,7 +1856,13 @@ def restore_backup(
                     e for e in entries if e["kind"] == "file" and e["path"] == rel
                 )
                 payload = backup_dir / "payload" / rel
-                _atomic_deploy_file(payload, target, entry["sha256"], entry["size"])
+                _atomic_deploy_file(
+                    payload,
+                    target,
+                    entry["sha256"],
+                    entry["size"],
+                    mode=_mode_int(entry),
+                )
             elif item["action"] == "remove" and target_kind(target) == "file":
                 target.unlink()
                 _prune_empty_parents(target.parent, root_path)
@@ -1812,10 +1877,12 @@ def restore_backup(
                 rel = entry["path"]
                 target = resolve_file_path(target_root, config_root, entry)
                 if entry["existed"]:
+                    expected_mode = _mode_int(entry)
                     if (
                         target_kind(target) != "file"
                         or target.stat().st_size != entry["size"]
                         or sha256_file(target) != entry["sha256"]
+                        or (expected_mode is not None and (target.stat().st_mode & 0o777) != expected_mode)
                     ):
                         raise ResourceLifecycleError(
                             f"restore verification failed for restored file: {rel}"
