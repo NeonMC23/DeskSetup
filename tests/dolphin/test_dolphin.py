@@ -805,6 +805,72 @@ class DolphinDomainTests(unittest.TestCase):
             self.assertEqual(after["domains"][0]["status"], "installed")
             self.assertFalse(after["domains"][0]["details"]["pendingRecovery"])
 
+    def test_10_documentation_and_cli_invariants(self):
+        doc = (REPO / "docs/dolphin.md").read_text(encoding="utf-8")
+        cli_doc = (REPO / "docs/cli.md").read_text(encoding="utf-8")
+        readme = (REPO / "README.md").read_text(encoding="utf-8")
+        migration = (REPO / "docs/migration.md").read_text(encoding="utf-8")
+        required = (
+            "Dolphin configuration domain implemented and tested in isolation",
+            "No live Dolphin installation",
+            "configurations/dolphin/resources/",
+            "Managed files (2)",
+            "Managed Dolphin configuration keys (24)",
+            "Dolphin stylesheet",
+            "Dolphin launcher icon",
+            "original Dark Forest project asset",
+            "LGPL-2.0-or-later",
+            "bookmarks",
+            "dolphinui.rc",
+            "org.kde.dolphin.desktop",
+            "PreviewSettings",
+            "MIME associations",
+            "view_properties/global",
+            "user-places.xbel",
+            "implementation and isolated testing only",
+            "visual acceptance claim",
+            "./desksetup status --domain dolphin",
+            "./desksetup install --domain dolphin --dry-run",
+            "./desksetup restore --domain dolphin --backup <backup-dir> --dry-run",
+            "./desksetup recover --domain dolphin",
+            "pre-operation backup",
+            "interrupted",
+            "Palette-token QSS generation",
+        )
+        for term in required:
+            self.assertIn(term, doc)
+        normalized_doc = " ".join(doc.split())
+        self.assertIn("no live deployment", normalized_doc)
+        self.assertIn(
+            "no live dolphin installation, configuration, restart, or visual modification",
+            normalized_doc.lower(),
+        )
+        for key in (
+            "AlwaysShowTabBar", "LockPanels", "ShowCloseButtonOnTabs",
+            "ShowFullPath", "ShowFullPathInTitlebar", "ShowToolTips", "TabStyle",
+            "DynamicColumnWidth", "MaxVisibleColumns", "MinColumnWidth",
+            "MaximumTextWidthIndex", "RightPadding", "CompactSpacing",
+            "MaximumTextLines", "TextWidthIndex", "PlacesPanel",
+        ):
+            self.assertIn(key, doc)
+        for stale in (
+            "Configuration and asset audit complete",
+            "Implementation and isolated testing are in progress",
+            "No live Dolphin configuration was changed during this audit",
+        ):
+            self.assertNotIn(stale, doc)
+        self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")
+        self.assertNotIn("/tmp/" + "opencode", doc)
+        self.assertIn("0.6.0-milestone6", cli_doc)
+        self.assertIn("three fully integrated", cli_doc)
+        for text in (cli_doc, readme, migration):
+            self.assertIn("dolphin", text.lower())
+        self.assertIn("dolphin.md", cli_doc)
+        self.assertIn("docs/dolphin.md", readme)
+        self.assertIn("docs/dolphin.md", migration)
+        self.assertIn("Dolphin (`dolphin`)", cli_doc)
+        self.assertIn("**Supported domains:** `topbar`, `kde-appearance`, and `dolphin`", readme)
+
     def test_09_manifest_boundaries_reject_overbroad_or_external_content(self):
         def expect_invalid(mutator):
             manifest = copy.deepcopy(self.manifest)
