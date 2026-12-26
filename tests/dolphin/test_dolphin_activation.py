@@ -345,6 +345,59 @@ class DolphinActivationTests(unittest.TestCase):
                 f"unexpected launched location: {lines[2]!r}",
             )
 
+    def test_05_deployment_acceptance_documentation_invariants(self):
+        activation_doc = (REPO / "docs/dolphin-activation.md").read_text(encoding="utf-8")
+        domain_doc = (REPO / "docs/dolphin.md").read_text(encoding="utf-8")
+        cli_doc = (REPO / "docs/cli.md").read_text(encoding="utf-8")
+        readme = (REPO / "README.md").read_text(encoding="utf-8")
+        required = (
+            "Deployment audit, portable activation design, implementation",
+            "Implementation and deployment record (2026-12-26)",
+            "./desksetup install --domain dolphin --adopt-existing --use-existing-stage --json",
+            "27 conflicts",
+            "1 create, 27 replace, 0 remove",
+            "bd79736000811f3e4e4fb9125766dd9a77d3f5869283891ba358b4e359cd3b46",
+            "2d5eb5bb41650ac227469081f51884a6e2b34178d5e259662130909a122ac85e",
+            "28 entries",
+            "4/4 files and 24/24 keys verified",
+            "wrapper mode",
+            "desktop entry mode",
+            "desktop-file-validate",
+            "Rollback dry-run from pre-install backup",
+            "No pending transactions",
+            "Top Bar (45/45 + backup)",
+            "KDE Appearance (10/10 files + 5/5 keys)",
+            "Manual visual acceptance",
+            "Dolphin launches normally from the application launcher",
+            "Forest QSS styling is visibly loaded",
+            "tabs, Places, Information panel, and navigation remain correct",
+            "Custom Dolphin icon is correct",
+            "No other KDE/Qt application inherited Dolphin styling",
+            "manual acceptance evidence only",
+            "not automated/CI evidence",
+            "applies to the current deployed state",
+            "normal Plasma logout/login",
+        )
+        normalized_activation = " ".join(activation_doc.split())
+        for term in required:
+            self.assertIn(term, normalized_activation)
+        for stale in (
+            "Implementation, isolated tests, and live deployment follow in",
+            "Planned deployment preview constraints",
+            "Implementation and isolated testing are in progress",
+        ):
+            self.assertNotIn(stale, activation_doc)
+        for text in (activation_doc, domain_doc):
+            self.assertNotRegex(text, r"/home/[A-Za-z0-9._-]+")
+            self.assertNotIn("/tmp/" + "opencode", text)
+            self.assertNotIn("20261226T131726Z", text)
+        self.assertIn("0.7.0-milestone7", cli_doc)
+        self.assertIn("portable QSS activation", cli_doc)
+        self.assertIn("test_dolphin_activation.py", cli_doc)
+        self.assertIn("docs/dolphin-activation.md", readme)
+        self.assertIn("deployed through the global CLI on 2026-12-26", " ".join(readme.split()))
+        self.assertIn("Deployment and manual acceptance (2026-12-26)", domain_doc)
+
     def test_04_activation_adoption_backup_restore_and_modes(self):
         with tempfile.TemporaryDirectory(prefix="desksetup-activation-lifecycle-") as tmp:
             root = Path(tmp)
