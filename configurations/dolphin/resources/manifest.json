@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "id": "dark-forest-dolphin-config",
+  "domain": "dolphin",
+  "hashAlgorithm": "sha256",
+  "name": "Dark Forest Dolphin Configuration",
+  "description": "Narrow reviewed portable Dolphin subset: original Dark Forest QSS/icon assets and explicit dolphinrc display/view keys.",
+  "license": "MIT",
+  "provenance": {
+    "summary": "Repository-bundled files are original Dark Forest project resources. Dolphin/KDE/Qt remain external LGPL-licensed applications/libraries and are never bundled.",
+    "excluded": [
+      "Full live dolphinrc copies",
+      "Bookmarks, places, recent files, and history",
+      "Open tabs, split-view sessions, current locations, and window geometry",
+      "Runtime dolphin state and session files",
+      "Per-directory view_properties metadata/xattrs",
+      "dolphinui.rc KXmlGui layout state and Ghostty service-menu action coupling",
+      "org.kde.dolphin.desktop launcher override containing a personal absolute QSS path",
+      "MIME associations and unrelated KDE configuration"
+    ]
+  },
+  "ownedDirectories": [],
+  "prerequisites": [
+    {
+      "id": "dolphin-application",
+      "kind": "external-application",
+      "identifier": "dolphin",
+      "package": "dolphin",
+      "observedVersion": "26.12.0-1.1",
+      "upstream": "https://apps.kde.org/dolphin/",
+      "license": "LGPL-2.0-or-later",
+      "bundled": false,
+      "managedAssets": false,
+      "purpose": "External Dolphin application that reads dolphinrc and can load forest.qss and the custom icon; not bundled or modified."
+    }
+  ],
+  "files": [
+    {
+      "source": "forest.qss",
+      "target": "dolphin/forest.qss",
+      "role": "Dark Forest Dolphin stylesheet",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Dolphin-only stylesheet; embedded header states colors derive from the Forest palette and no global theme is changed; matches accepted Phase 5.7 evidence checksum; no third-party attribution embedded.",
+      "sha256": "3a88beaf2abe1ad5f96f7f1b268f74233b3d0bfefe5d8e44357e58949afd9521",
+      "size": 3428,
+      "root": "config"
+    },
+    {
+      "source": "assets/dark-forest-dolphin.svg",
+      "target": "icons/hicolor/scalable/apps/dark-forest-dolphin.svg",
+      "role": "Dark Forest Dolphin launcher icon",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Dolphin artwork; matches accepted Phase 5.3 chosen-icon evidence checksum; no embedded third-party attribution or external package ownership identified.",
+      "sha256": "a9881073c5a0b06a69cdfca319be6bd96e0e897020fc82786fa2bdda8ccd4433",
+      "size": 1466
+    }
+  ],
+  "settings": [
+    {
+      "configFile": "dolphinrc",
+      "group": "General",
+      "key": "AlwaysShowTabBar",
+      "value": "true",
+      "role": "Show Dolphin tab bar even with one tab",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "General",
+      "key": "LockPanels",
+      "value": "false",
+      "role": "Do not lock the Dolphin panels",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "General",
+      "key": "ShowCloseButtonOnTabs",
+      "value": "true",
+      "role": "Expose close buttons on tabs",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "General",
+      "key": "ShowFullPath",
+      "value": "false",
+      "role": "Use compact location display in breadcrumb bar",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "General",
+      "key": "ShowFullPathInTitlebar",
+      "value": "false",
+      "role": "Use compact titlebar location display",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "General",
+      "key": "ShowToolTips",
+      "value": "true",
+      "role": "Show Dolphin tooltips",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "General",
+      "key": "TabStyle",
+      "value": "AutoSize",
+      "role": "Use auto-sized tab style",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "ColumnsMode",
+      "key": "DynamicColumnWidth",
+      "value": "true",
+      "role": "Enable dynamic column width in Columns view",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "ColumnsMode",
+      "key": "IconSize",
+      "value": "22",
+      "role": "Columns-mode icon size",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "ColumnsMode",
+      "key": "MaxVisibleColumns",
+      "value": "4",
+      "role": "Maximum visible columns in Columns view",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "ColumnsMode",
+      "key": "MinColumnWidth",
+      "value": "300",
+      "role": "Minimum column width in Columns view",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "ColumnsMode",
+      "key": "PreviewSize",
+      "value": "48",
+      "role": "Columns-mode preview size",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "CompactMode",
+      "key": "IconSize",
+      "value": "22",
+      "role": "Compact-mode icon size",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "CompactMode",
+      "key": "MaximumTextWidthIndex",
+      "value": "2",
+      "role": "Compact-mode text width index",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "CompactMode",
+      "key": "PreviewSize",
+      "value": "48",
+      "role": "Compact-mode preview size",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "DetailsMode",
+      "key": "IconSize",
+      "value": "32",
+      "role": "Details-mode icon size",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "DetailsMode",
+      "key": "PreviewSize",
+      "value": "32",
+      "role": "Details-mode preview size",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "DetailsMode",
+      "key": "RightPadding",
+      "value": "0",
+      "role": "Details-mode right padding",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "IconsMode",
+      "key": "CompactSpacing",
+      "value": "false",
+      "role": "Use regular icon-mode spacing",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "IconsMode",
+      "key": "IconSize",
+      "value": "48",
+      "role": "Icons-mode icon size",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "IconsMode",
+      "key": "MaximumTextLines",
+      "value": "2",
+      "role": "Icons-mode maximum label lines",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "IconsMode",
+      "key": "PreviewSize",
+      "value": "64",
+      "role": "Icons-mode preview size",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "IconsMode",
+      "key": "TextWidthIndex",
+      "value": "1",
+      "role": "Icons-mode label width index",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "dolphinrc",
+      "group": "PlacesPanel",
+      "key": "IconSize",
+      "value": "24",
+      "role": "Places panel icon size",
+      "origin": "reviewed-portable-dolphin-preference",
+      "license": "MIT"
+    }
+  ]
+}

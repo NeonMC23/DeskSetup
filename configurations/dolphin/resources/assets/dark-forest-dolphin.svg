@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#304136"/><stop offset="1" stop-color="#1b2620"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e5eedb"/><stop offset="1" stop-color="#a7c080"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="236" height="236" rx="54" fill="url(#tile)" stroke="#4d624f" stroke-width="3"/>
+  <rect x="16" y="16" width="224" height="224" rx="48" fill="none" stroke="#a7c080" stroke-opacity=".18" stroke-width="2"/>
+  <path d="M 30 208 C 78 232 152 230 210 196 C 158 214 86 216 34 196 Z" fill="#89957e" opacity=".45"/>
+  <path d="M 128 101 C 136 82 148 62 164 46 C 165 64 166 82 160 98 C 150 97 139 99 128 101 Z" fill="url(#body)"/>
+  <path d="M 132 146 C 128 160 120 176 106 190 C 124 184 142 172 154 154 C 146 151 139 148 132 146 Z" fill="url(#body)"/>
+  <path d="M 70 158 C 54 156 38 148 26 134 C 40 148 58 158 78 160 C 66 170 50 186 40 204 C 56 192 74 180 92 174 C 82 170 74 164 70 158 Z" fill="url(#body)"/>
+  <path d="M 62 168 C 76 147 92 127 112 110 C 132 93 156 80 180 75 C 197 71 211 78 216 90 C 219 98 216 104 210 109 C 203 115 194 118 184 120 C 164 124 148 135 134 151 C 121 166 104 176 86 182 C 77 185 68 181 62 168 Z" fill="url(#body)"/>
+  <circle cx="195" cy="88" r="3.4" fill="#1b2620"/>
+</svg>

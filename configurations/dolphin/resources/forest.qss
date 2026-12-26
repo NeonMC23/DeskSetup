@@ -1,0 +1,122 @@
+/* Dark Forest — Dolphin-only visual polish.
+   Applied with: dolphin -stylesheet ~/.config/dolphin/forest.qss
+   Colors are derived from the existing Forest palette; no global theme is changed. */
+
+QMainWindow { background: #141514; }
+QTabWidget#tabWidget::pane { border: none; background: #181a18; }
+
+/* Tabs: quiet pill selection without heavy card borders */
+QTabBar { background: transparent; }
+QTabBar::tab {
+    background: transparent;
+    color: #969b91;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin: 5px -2px 3px 8px;
+    min-height: 18px;
+}
+QTabBar::tab:hover {
+    background: rgba(137, 149, 126, 0.10);
+    color: #c5c6ba;
+}
+QTabBar::tab:selected {
+    background: rgba(137, 149, 126, 0.20);
+    border-color: rgba(137, 149, 126, 0.12);
+    color: #e5e7da;
+}
+QTabBar::tab:selected:hover { background: rgba(137, 149, 126, 0.24); }
+QToolButton#AddTabButton {
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+    padding: 5px;
+    margin: 4px 2px;
+}
+QToolButton#AddTabButton:hover { background: rgba(137, 149, 126, 0.14); }
+
+/* Slim hamburger rail on the right */
+QToolBar#mainToolBar {
+    background: transparent;
+    border: none;
+    spacing: 0px;
+    padding: 2px 1px;
+}
+QToolBar#mainToolBar QToolButton {
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+    padding: 3px;
+    margin: 1px;
+}
+QToolBar#mainToolBar QToolButton:hover { background: rgba(137, 149, 126, 0.14); }
+QToolBar#mainToolBar QToolButton:pressed { background: rgba(137, 149, 126, 0.24); }
+
+/* Places sidebar: softer boundary and grouped, rounded rows */
+QDockWidget#placesDock {
+    background: #141514;
+    border: none;
+    border-right: 1px solid rgba(197, 198, 186, 0.07);
+}
+KFilePlacesView {
+    background: transparent;
+    border: none;
+    outline: 0;
+    padding: 2px 0px 6px 0px;
+    qproperty-spacing: 2px;
+}
+KFilePlacesView::item {
+    color: #c5c6ba;
+    border-radius: 7px;
+    margin: 0px 4px;
+    padding: 2px 0px;
+}
+KFilePlacesView::item:hover { background: rgba(137, 149, 126, 0.09); }
+KFilePlacesView::item:selected {
+    background: rgba(137, 149, 126, 0.24);
+    color: #e5e7da;
+}
+
+/* Slim rounded scrollbars */
+QScrollBar:vertical {
+    background: transparent;
+    width: 10px;
+    margin: 2px 2px 2px 0px;
+}
+QScrollBar::handle:vertical {
+    background: rgba(197, 198, 186, 0.18);
+    border-radius: 3px;
+    min-height: 30px;
+}
+QScrollBar::handle:vertical:hover { background: rgba(197, 198, 186, 0.30); }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
+    background: none;
+    border: none;
+}
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
+QScrollBar:horizontal {
+    background: transparent;
+    height: 10px;
+    margin: 0px 2px 2px 2px;
+}
+QScrollBar::handle:horizontal {
+    background: rgba(197, 198, 186, 0.18);
+    border-radius: 3px;
+    min-width: 30px;
+}
+QScrollBar::handle:horizontal:hover { background: rgba(197, 198, 186, 0.30); }
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+    width: 0px;
+    background: none;
+    border: none;
+}
+QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal { background: transparent; }
+
+/* Status bar: quieter separation */
+QStatusBar {
+    background: #141514;
+    color: #969b91;
+    border-top: 1px solid rgba(197, 198, 186, 0.06);
+}
+QStatusBar::item { border: none; }
