@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 NeonMC23
 """Repository-only static validation for the imported Dark Forest Top Bar."""
 
 from __future__ import annotations
@@ -159,7 +161,8 @@ class TopbarSourceTests(unittest.TestCase):
             meta = json.loads(meta_path.read_text(encoding="utf-8"))
             self.assertEqual(meta["KPackageStructure"], "Plasma/Applet")
             self.assertEqual(meta["KPlugin"]["Id"], applet_dir.name)
-            self.assertEqual(meta["KPlugin"]["License"], "GPL-2.0+")
+            self.assertEqual(meta["KPlugin"]["License"], "MIT")
+            self.assertEqual(meta["KPlugin"]["Authors"], [{"Name": "NeonMC23"}])
             self.assertIn("Name", meta["KPlugin"])
             self.assertIn("Version", meta["KPlugin"])
             self.assertEqual(meta["X-Plasma-API-Minimum-Version"], "6.0")
@@ -286,7 +289,9 @@ class TopbarSourceTests(unittest.TestCase):
         inv = load_inventory()
         original = next(f for f in inv["files"] if f["path"].endswith("WeatherREADME.md"))
         self.assertEqual(original["publicInclusion"], "conditional")
-        self.assertNotEqual(sha256(WEATHER_README), original["sha256"], "expected sanitized documentation copy")
+        self.assertEqual(sha256(WEATHER_README), original["sha256"])
+        self.assertIn("MIT", original["licenseProvenance"])
+        self.assertIn("Open-Meteo", original["licenseProvenance"])
         self.assertNotRegex(text, r"\[Containments\]\[\d+\]")
         self.assertNotRegex(text, r"\[Applets\]\[\d+\]")
         self.assertNotIn("[Containments]", text)
@@ -349,7 +354,10 @@ class TopbarSourceTests(unittest.TestCase):
     def test_governance_docs_present_and_import_not_deployed(self):
         self.assertTrue(BASELINE_DOC.is_file())
         self.assertTrue(TOPBAR_DOC.is_file())
-        self.assertFalse((REPO / "LICENSE").exists(), "license decision remains with repository owner")
+        license_text = (REPO / "LICENSE").read_text(encoding="utf-8")
+        self.assertIn("MIT License", license_text)
+        self.assertIn("Copyright (c) 2026 NeonMC23", license_text)
+        self.assertIn("Permission is hereby granted, free of charge", license_text)
         self.assertFalse((REPO / "lib").exists(), "CLI implementation must not start in Milestone 1")
         self.assertFalse((REPO / "scripts").exists(), "deployment scripts must not start in Milestone 1")
         self.assertIn("/build/", (REPO / ".gitignore").read_text(encoding="utf-8").splitlines())

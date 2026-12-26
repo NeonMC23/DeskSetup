@@ -1,13 +1,52 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "dark-forest-topbar-licensing-inventory",
+  "milestone": "milestone-2.2",
   "auditDate": "2026-12-26",
-  "scope": "Evidence inventory for canonical Dark Forest Top Bar sources, excluded launcher SVG, and relevant repository metadata/dependencies. Not legal advice and not a license grant.",
-  "ownershipDisclaimer": "No entry asserts copyright ownership, license validity, compatibility, or redistribution permission. Repository commit authorship is recorded only as commit-action evidence and is not treated as copyright ownership.",
+  "resolutionDate": "2026-12-26",
+  "scope": "Current licensing/provenance inventory for canonical Dark Forest Top Bar sources, excluded launcher SVG, relevant repository metadata, and third-party dependencies. Supersedes Milestone 2.1 unresolved-audit findings while preserving them in historicalAudit. Not legal advice.",
+  "ownershipDisclaimer": "This inventory records the owner-confirmed MIT licensing decision (copyright holder NeonMC23) for original DeskSetup and Top Bar sources, preserves superseded Milestone 2.1 findings, and does not relicense third-party dependencies or grant rights to excluded material.",
+  "license": {
+    "id": "MIT",
+    "name": "MIT License",
+    "licenseFile": "LICENSE",
+    "copyrightHolder": "NeonMC23",
+    "copyrightYear": 2026,
+    "copyrightNotice": "Copyright (c) 2026 NeonMC23",
+    "ownerConfirmed": true,
+    "scope": "Original DeskSetup project files and imported original Dark Forest Top Bar applets, QML/JavaScript sources, shared styles, DFAudio source/build files, configuration schemas, documentation, tests, and tools. Excludes third-party dependencies/material and the withheld launcher SVG.",
+    "permissiveDerivativesAllowed": true
+  },
+  "historicalAudit": {
+    "milestone": "milestone-2.1",
+    "commit": "2042fde298b8730d02b405f577911dd5439b0e76",
+    "status": "superseded-by-milestone-2.2-owner-decisions",
+    "findingsAtAuditTime": [
+      "Four applet metadata.json files declared License GPL-2.0+ and Authors label \"Dark Forest local\"; source files had no file-level license/copyright headers.",
+      "Shared styles and embedded DFAudio files had no independent license declaration.",
+      "Repository had no LICENSE file and documentation stated no repository-wide license had been selected.",
+      "Launcher SVG was excluded from the repository with no embedded author/license metadata; provenance and redistribution rights were unconfirmed.",
+      "Owner decisions OD-1 through OD-7 were recorded as open; dependency license metadata and Open-Meteo attribution were documented separately from Top Bar code licensing."
+    ],
+    "supersededBy": [
+      "Owner confirmed MIT as repository license and NeonMC23 as copyright holder, author, and rights holder of original Top Bar applets, shared styles, and DFAudio, with no unknown-ownership third-party code incorporated.",
+      "Four applet metadata declarations updated from GPL-2.0+ to MIT and author attribution updated to NeonMC23.",
+      "Root MIT LICENSE added with Copyright (c) 2026 NeonMC23; SPDX/copyright notices added to in-scope original sources, build files, tools, and tests.",
+      "Shared styles, DFAudio, repository docs/tests/tools are covered by MIT; third-party dependencies retain their own licenses and are not bundled.",
+      "Launcher SVG remains excluded and is not MIT-licensed; its provenance/redistribution rights remain unresolved."
+    ]
+  },
   "evidenceConfidenceScale": {
+    "owner-confirmed": "Explicit owner confirmation recorded in Milestone 2.2 decisions (MIT license; NeonMC23 copyright holder/author/rights holder of original sources; launcher SVG excluded; third-party dependencies retain own licenses).",
     "high": "Directly observed text/metadata/Git/package-manager evidence in tracked files or local system queries.",
     "medium": "Observed local artifact, timeline, or backup evidence that does not by itself prove authorship, ownership, or rights.",
     "low": "Not established; absence of evidence or missing authorization."
+  },
+  "thirdPartyPolicy": {
+    "repositoryLicenseDoesNotCoverThirdParty": true,
+    "thirdPartyMaterialDistributedInRepository": false,
+    "thirdPartyLicenseTextsCopied": false,
+    "notes": "System/runtime, external-service, and build-time dependencies are installed separately or accessed externally. They are not bundled, relicensed, or claimed as MIT-covered. Future binary redistribution requires separate review of upstream notices, source/relinking obligations, and attribution."
   },
   "entries": [
     {
@@ -19,22 +58,23 @@
         "themes/dark-forest/plasma/plasmoids/org.darkforest.topbar.center/contents/config/main.xml"
       ],
       "kind": "metadata-and-configuration",
-      "declaredLicense": "metadata.json declares GPL-2.0+; main.xml has no license declaration",
+      "declaredLicense": "MIT (metadata.json KPlugin.License = MIT; config main.xml carries SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23)",
       "declaredLicenseEvidence": [
-        "metadata.json KPlugin.License is \"GPL-2.0+\".",
-        "metadata.json KPlugin.Authors is [{\"Name\": \"Dark Forest local\"}].",
-        "contents/config/main.xml has no SPDX/copyright/license header."
+        "Root LICENSE contains the canonical MIT text with Copyright (c) 2026 NeonMC23.",
+        "metadata.json KPlugin.License is MIT and KPlugin.Authors is [{\"Name\": \"NeonMC23\"}].",
+        "contents/config/main.xml contains SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23 comments."
       ],
-      "authorshipEvidence": "Only the metadata author label \"Dark Forest local\"; no legal name, contact, copyright notice, or file-level author header is present.",
-      "upstreamProvenance": "No upstream URL, source attribution, or copied-file notice found; exact origin is unconfirmed.",
+      "authorshipEvidence": "Owner confirmed NeonMC23 as author, copyright holder, and rights holder of original DeskSetup/Top Bar sources (Milestone 2.2); source/tool headers carry Copyright (c) 2026 NeonMC23 and applet metadata author is NeonMC23.",
+      "upstreamProvenance": "Owner confirmed no third-party code of unknown ownership was incorporated into the original Top Bar sources; dependencies are public external APIs/libraries under their own licenses; no vendored third-party source headers found.",
       "thirdPartyDependencies": [
         "plasma-runtime",
         "kde-frameworks",
         "qt6"
       ],
-      "redistributionStatus": "unclear",
-      "gplMetadataCompatibility": "The package metadata declares GPL-2.0+ and no conflicting license statement was found in these files. Ownership and the legal effect/coverage of the declaration are unconfirmed; this is not a compatibility determination.",
-      "evidenceConfidence": "high for the declaration text; low for copyright ownership and legal validity"
+      "redistributionStatus": "mit-owner-confirmed",
+      "resolutionStatus": "resolved",
+      "licenseScopeNotes": "MIT metadata declaration replaces prior GPL-2.0+ declaration under owner-confirmed ownership (superseded history). Third-party dependencies are not relicensed.",
+      "evidenceConfidence": "owner-confirmed for licensing decision; high for implementation evidence (LICENSE/metadata/SPDX tests)"
     },
     {
       "id": "center-qml-js",
@@ -56,22 +96,23 @@
         "themes/dark-forest/plasma/plasmoids/org.darkforest.topbar.center/contents/ui/main.qml"
       ],
       "kind": "source",
-      "declaredLicense": "No file-level license declaration; the separate center metadata.json declares GPL-2.0+",
+      "declaredLicense": "MIT (SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23 in all source files; repository LICENSE)",
       "declaredLicenseEvidence": [
-        "No copyright, SPDX, or license headers were found in these files.",
-        "Center metadata.json contains the package-level GPL-2.0+ declaration."
+        "All files begin with SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23.",
+        "Root LICENSE establishes MIT terms; center metadata declares MIT."
       ],
-      "authorshipEvidence": "No author or copyright notice in the source files. Repository Git history records the source import commit, which is evidence of commit action only, not copyright ownership.",
-      "upstreamProvenance": "No upstream source header, URL, copied-file attribution, or vendored third-party marker found. Files use documented Plasma/KDE/QML APIs; exact originality and provenance are unconfirmed.",
+      "authorshipEvidence": "Owner confirmed NeonMC23 as author, copyright holder, and rights holder of original DeskSetup/Top Bar sources (Milestone 2.2); source/tool headers carry Copyright (c) 2026 NeonMC23 and applet metadata author is NeonMC23.",
+      "upstreamProvenance": "Owner confirmed no third-party code of unknown ownership was incorporated into the original Top Bar sources; dependencies are public external APIs/libraries under their own licenses; no vendored third-party source headers found.",
       "thirdPartyDependencies": [
         "plasma-runtime",
         "kde-frameworks",
         "qt6",
         "open-meteo"
       ],
-      "redistributionStatus": "unclear",
-      "gplMetadataCompatibility": "Package metadata declares GPL-2.0+ and no contrary header appears in these files. Whether package metadata is intended to cover every source file and whether ownership exists are unconfirmed; no compatibility conclusion is made.",
-      "evidenceConfidence": "high for absence of file-level headers; low for ownership and license grant"
+      "redistributionStatus": "mit-owner-confirmed",
+      "resolutionStatus": "resolved",
+      "licenseScopeNotes": "Original QML/JavaScript covered by MIT LICENSE and SPDX headers; dependency APIs remain under their own licenses.",
+      "evidenceConfidence": "owner-confirmed for licensing decision; high for implementation evidence (LICENSE/metadata/SPDX tests)"
     },
     {
       "id": "center-weather-documentation",
@@ -81,20 +122,20 @@
         "themes/dark-forest/plasma/plasmoids/org.darkforest.topbar.center/contents/ui/WeatherREADME.md"
       ],
       "kind": "documentation",
-      "declaredLicense": "No code/documentation license declaration; documents Open-Meteo data and place-search results as CC BY 4.0",
+      "declaredLicense": "MIT via repository LICENSE for original documentation; Open-Meteo data/place-search attribution/CC BY 4.0 remains separately documented",
       "declaredLicenseEvidence": [
-        "README states Open-Meteo data and place-search results are licensed under CC BY 4.0.",
-        "README requires attribution \"Weather data and place search by Open-Meteo.com\".",
-        "No copyright/SPDX/license header for the README text itself."
+        "WeatherREADME.md is repository documentation covered by root MIT LICENSE.",
+        "Open-Meteo data/place-search CC BY 4.0 attribution remains documented and preserved; it is not a license for Top Bar code."
       ],
-      "authorshipEvidence": "No author or copyright notice in the document; repository commit history records import of the sanitized copy only.",
-      "upstreamProvenance": "Local Dark Forest weather module documentation; Open-Meteo provider terms and attribution are cited in the text. No copied upstream documentation notice found.",
+      "authorshipEvidence": "Owner confirmed NeonMC23 as author, copyright holder, and rights holder of original DeskSetup/Top Bar sources (Milestone 2.2); source/tool headers carry Copyright (c) 2026 NeonMC23 and applet metadata author is NeonMC23.",
+      "upstreamProvenance": "Owner confirmed no third-party code of unknown ownership was incorporated into the original Top Bar sources; dependencies are public external APIs/libraries under their own licenses; no vendored third-party source headers found.",
       "thirdPartyDependencies": [
         "open-meteo"
       ],
-      "redistributionStatus": "unclear",
-      "gplMetadataCompatibility": "Open-Meteo CC BY 4.0 applies to weather data/place-search results as documented, not as a license grant for the module code or README text. Documentation license coverage and package metadata scope are unconfirmed.",
-      "evidenceConfidence": "high for documented attribution text; low for documentation copyright/license grant"
+      "redistributionStatus": "mit-owner-confirmed",
+      "resolutionStatus": "resolved",
+      "licenseScopeNotes": "MIT covers original documentation/code; Open-Meteo CC BY 4.0 attribution for data/place-search remains separate and preserved.",
+      "evidenceConfidence": "owner-confirmed for licensing decision; high for implementation evidence (LICENSE/metadata/SPDX tests)"
     },
     {
       "id": "center-dfaudio",
@@ -108,21 +149,22 @@
         "themes/dark-forest/plasma/plasmoids/org.darkforest.topbar.center/contents/ui/audio/qmldir"
       ],
       "kind": "source-build-documentation",
-      "declaredLicense": "No file-level license declaration; the embedded center applet metadata.json declares GPL-2.0+",
+      "declaredLicense": "MIT (SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23 in C++ source/header, build.sh, and qmldir; repository LICENSE; audio README via LICENSE)",
       "declaredLicenseEvidence": [
-        "No copyright, SPDX, or license header in any audio source/build/doc file.",
-        "Center metadata.json is the only package-level GPL-2.0+ declaration adjacent to this plugin."
+        "dfaudio_plugin.cpp, dfaudio_dsp.h, build.sh, and qmldir carry SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23 notices.",
+        "audio/README.md is covered by root MIT LICENSE; center metadata declares MIT."
       ],
-      "authorshipEvidence": "No author or copyright notice in audio files. Repository commit history records the import, not copyright ownership.",
-      "upstreamProvenance": "Uses Qt QML extension-plugin interfaces and PipeWire/SPA APIs; no upstream source header, copied-file notice, URL, or vendored third-party source marker found. Exact origin/originality is unconfirmed.",
+      "authorshipEvidence": "Owner confirmed NeonMC23 as author, copyright holder, and rights holder of original DeskSetup/Top Bar sources (Milestone 2.2); source/tool headers carry Copyright (c) 2026 NeonMC23 and applet metadata author is NeonMC23.",
+      "upstreamProvenance": "Owner confirmed no third-party code of unknown ownership was incorporated into the original Top Bar sources; dependencies are public external APIs/libraries under their own licenses; no vendored third-party source headers found.",
       "thirdPartyDependencies": [
         "qt6",
         "pipewire-stack",
         "build-tools"
       ],
-      "redistributionStatus": "unclear",
-      "gplMetadataCompatibility": "The plugin is embedded under the center package whose metadata declares GPL-2.0+, but it has no independent header and links against Qt and PipeWire libraries with their own licenses. Scope, ownership, notice obligations, and compatibility are unconfirmed and require owner/legal review; no compatibility conclusion is made.",
-      "evidenceConfidence": "high for absence of file-level headers and dependency imports; low for ownership and license coverage"
+      "redistributionStatus": "mit-owner-confirmed",
+      "resolutionStatus": "resolved",
+      "licenseScopeNotes": "Owner confirmed original DFAudio source/build files; MIT headers applied. Qt/PipeWire libraries retain their own licenses, are not bundled, and are not relicensed.",
+      "evidenceConfidence": "owner-confirmed for licensing decision; high for implementation evidence (LICENSE/metadata/SPDX tests)"
     },
     {
       "id": "tray-package-metadata-config",
@@ -133,22 +175,23 @@
         "themes/dark-forest/plasma/plasmoids/org.darkforest.topbar.tray/contents/config/main.xml"
       ],
       "kind": "metadata-and-configuration",
-      "declaredLicense": "metadata.json declares GPL-2.0+; main.xml has no license declaration",
+      "declaredLicense": "MIT (metadata.json KPlugin.License = MIT; config main.xml carries SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23)",
       "declaredLicenseEvidence": [
-        "metadata.json KPlugin.License is \"GPL-2.0+\".",
-        "metadata.json KPlugin.Authors is [{\"Name\": \"Dark Forest local\"}].",
-        "contents/config/main.xml has no SPDX/copyright/license header."
+        "Root LICENSE contains the canonical MIT text with Copyright (c) 2026 NeonMC23.",
+        "metadata.json KPlugin.License is MIT and KPlugin.Authors is [{\"Name\": \"NeonMC23\"}].",
+        "contents/config/main.xml contains SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23 comments."
       ],
-      "authorshipEvidence": "Only the metadata author label \"Dark Forest local\"; no legal identity, copyright notice, or file-level author header.",
-      "upstreamProvenance": "No external repository, upstream commit, or copied-file notice referenced; exact origin unconfirmed.",
+      "authorshipEvidence": "Owner confirmed NeonMC23 as author, copyright holder, and rights holder of original DeskSetup/Top Bar sources (Milestone 2.2); source/tool headers carry Copyright (c) 2026 NeonMC23 and applet metadata author is NeonMC23.",
+      "upstreamProvenance": "Owner confirmed no third-party code of unknown ownership was incorporated into the original Top Bar sources; dependencies are public external APIs/libraries under their own licenses; no vendored third-party source headers found.",
       "thirdPartyDependencies": [
         "plasma-runtime",
         "kde-frameworks",
         "qt6"
       ],
-      "redistributionStatus": "unclear",
-      "gplMetadataCompatibility": "Package metadata declares GPL-2.0+ with no contrary statement in these files. Ownership and legal scope of the declaration are unconfirmed; no compatibility determination.",
-      "evidenceConfidence": "high for declaration text; low for ownership and license validity"
+      "redistributionStatus": "mit-owner-confirmed",
+      "resolutionStatus": "resolved",
+      "licenseScopeNotes": "MIT metadata declaration replaces prior GPL-2.0+ declaration under owner-confirmed ownership (superseded history).",
+      "evidenceConfidence": "owner-confirmed for licensing decision; high for implementation evidence (LICENSE/metadata/SPDX tests)"
     },
     {
       "id": "tray-qml-js",
@@ -163,21 +206,22 @@
         "themes/dark-forest/plasma/plasmoids/org.darkforest.topbar.tray/contents/ui/main.qml"
       ],
       "kind": "source",
-      "declaredLicense": "No file-level license declaration; the separate tray metadata.json declares GPL-2.0+",
+      "declaredLicense": "MIT (SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23 in all source files; repository LICENSE)",
       "declaredLicenseEvidence": [
-        "No copyright, SPDX, or license header found in these files.",
-        "Tray metadata.json contains the package-level GPL-2.0+ declaration."
+        "All files begin with SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23.",
+        "Root LICENSE establishes MIT terms; tray metadata declares MIT."
       ],
-      "authorshipEvidence": "No author or copyright notice in source files; repository Git history records import only.",
-      "upstreamProvenance": "Uses native Plasma/KDE/Qt tray and sensor APIs; no upstream source header, copied-file notice, URL, or vendored third-party source marker found. Exact originality/origin is unconfirmed.",
+      "authorshipEvidence": "Owner confirmed NeonMC23 as author, copyright holder, and rights holder of original DeskSetup/Top Bar sources (Milestone 2.2); source/tool headers carry Copyright (c) 2026 NeonMC23 and applet metadata author is NeonMC23.",
+      "upstreamProvenance": "Owner confirmed no third-party code of unknown ownership was incorporated into the original Top Bar sources; dependencies are public external APIs/libraries under their own licenses; no vendored third-party source headers found.",
       "thirdPartyDependencies": [
         "plasma-runtime",
         "kde-frameworks",
         "qt6"
       ],
-      "redistributionStatus": "unclear",
-      "gplMetadataCompatibility": "Package metadata declares GPL-2.0+ and no contrary header appears. Ownership and whether metadata covers each file are unconfirmed; no compatibility conclusion.",
-      "evidenceConfidence": "high for absence of file-level headers; low for ownership and license grant"
+      "redistributionStatus": "mit-owner-confirmed",
+      "resolutionStatus": "resolved",
+      "licenseScopeNotes": "Original QML/JavaScript covered by MIT LICENSE and SPDX headers; dependency APIs remain under their own licenses.",
+      "evidenceConfidence": "owner-confirmed for licensing decision; high for implementation evidence (LICENSE/metadata/SPDX tests)"
     },
     {
       "id": "workspaces-applet",
@@ -189,22 +233,22 @@
         "themes/dark-forest/plasma/plasmoids/org.darkforest.topbar.workspaces/contents/ui/main.qml"
       ],
       "kind": "source-metadata-configuration",
-      "declaredLicense": "metadata.json declares GPL-2.0+; config and QML have no file-level license declaration",
+      "declaredLicense": "MIT (metadata.json KPlugin.License = MIT; config/QML carry SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23)",
       "declaredLicenseEvidence": [
-        "metadata.json KPlugin.License is \"GPL-2.0+\".",
-        "metadata.json KPlugin.Authors is [{\"Name\": \"Dark Forest local\"}].",
-        "No copyright/SPDX/license header in config or QML."
+        "metadata.json declares MIT and author NeonMC23.",
+        "config/main.xml and main.qml carry SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23."
       ],
-      "authorshipEvidence": "Metadata author label \"Dark Forest local\" only; no legal identity or file-level copyright notice.",
-      "upstreamProvenance": "No upstream URL, copied-file attribution, or vendored source marker found; uses TaskManager/KWin DBus APIs. Exact origin unconfirmed.",
+      "authorshipEvidence": "Owner confirmed NeonMC23 as author, copyright holder, and rights holder of original DeskSetup/Top Bar sources (Milestone 2.2); source/tool headers carry Copyright (c) 2026 NeonMC23 and applet metadata author is NeonMC23.",
+      "upstreamProvenance": "Owner confirmed no third-party code of unknown ownership was incorporated into the original Top Bar sources; dependencies are public external APIs/libraries under their own licenses; no vendored third-party source headers found.",
       "thirdPartyDependencies": [
         "plasma-runtime",
         "kde-frameworks",
         "qt6"
       ],
-      "redistributionStatus": "unclear",
-      "gplMetadataCompatibility": "Metadata declares GPL-2.0+ and no conflicting header was found. Ownership and legal scope of the declaration are unconfirmed; no compatibility determination.",
-      "evidenceConfidence": "high for declaration text; low for ownership and license grant"
+      "redistributionStatus": "mit-owner-confirmed",
+      "resolutionStatus": "resolved",
+      "licenseScopeNotes": "MIT metadata/config/source under owner confirmation; no third-party material bundled.",
+      "evidenceConfidence": "owner-confirmed for licensing decision; high for implementation evidence (LICENSE/metadata/SPDX tests)"
     },
     {
       "id": "showdesktop-applet",
@@ -216,22 +260,22 @@
         "themes/dark-forest/plasma/plasmoids/org.darkforest.topbar.showdesktop/contents/ui/main.qml"
       ],
       "kind": "source-metadata-configuration",
-      "declaredLicense": "metadata.json declares GPL-2.0+; config and QML have no file-level license declaration",
+      "declaredLicense": "MIT (metadata.json KPlugin.License = MIT; config/QML carry SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23)",
       "declaredLicenseEvidence": [
-        "metadata.json KPlugin.License is \"GPL-2.0+\".",
-        "metadata.json KPlugin.Authors is [{\"Name\": \"Dark Forest local\"}].",
-        "No copyright/SPDX/license header in config or QML."
+        "metadata.json declares MIT and author NeonMC23.",
+        "config/main.xml and main.qml carry SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23."
       ],
-      "authorshipEvidence": "Metadata author label \"Dark Forest local\" only; no legal identity or file-level copyright notice.",
-      "upstreamProvenance": "No upstream URL, copied-file attribution, or vendored source marker found; uses KWindowSystem APIs. Exact origin unconfirmed.",
+      "authorshipEvidence": "Owner confirmed NeonMC23 as author, copyright holder, and rights holder of original DeskSetup/Top Bar sources (Milestone 2.2); source/tool headers carry Copyright (c) 2026 NeonMC23 and applet metadata author is NeonMC23.",
+      "upstreamProvenance": "Owner confirmed no third-party code of unknown ownership was incorporated into the original Top Bar sources; dependencies are public external APIs/libraries under their own licenses; no vendored third-party source headers found.",
       "thirdPartyDependencies": [
         "plasma-runtime",
         "kde-frameworks",
         "qt6"
       ],
-      "redistributionStatus": "unclear",
-      "gplMetadataCompatibility": "Metadata declares GPL-2.0+ and no conflicting header was found. Ownership and legal scope of the declaration are unconfirmed; no compatibility determination.",
-      "evidenceConfidence": "high for declaration text; low for ownership and license grant"
+      "redistributionStatus": "mit-owner-confirmed",
+      "resolutionStatus": "resolved",
+      "licenseScopeNotes": "MIT metadata/config/source under owner confirmation; no third-party material bundled.",
+      "evidenceConfidence": "owner-confirmed for licensing decision; high for implementation evidence (LICENSE/metadata/SPDX tests)"
     },
     {
       "id": "shared-topbar-styles",
@@ -242,20 +286,21 @@
         "themes/dark-forest/plasma/topbar/TrayStyle.qml"
       ],
       "kind": "source",
-      "declaredLicense": "No license declaration; files are outside applet package metadata",
+      "declaredLicense": "MIT (SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23; repository LICENSE)",
       "declaredLicenseEvidence": [
-        "No copyright, SPDX, or license header found in either file.",
-        "Shared topbar/ directory is outside the four applet package metadata files."
+        "Both shared style files carry SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23.",
+        "Owner confirmed original shared styles are covered by MIT."
       ],
-      "authorshipEvidence": "No author or copyright notice in the files; repository Git history records import of the canonical copies only.",
-      "upstreamProvenance": "No upstream URL, copied-file notice, or vendored source marker found; files derive colors from Kirigami.Theme at runtime. Exact origin unconfirmed.",
+      "authorshipEvidence": "Owner confirmed NeonMC23 as author, copyright holder, and rights holder of original DeskSetup/Top Bar sources (Milestone 2.2); source/tool headers carry Copyright (c) 2026 NeonMC23 and applet metadata author is NeonMC23.",
+      "upstreamProvenance": "Owner confirmed no third-party code of unknown ownership was incorporated into the original Top Bar sources; dependencies are public external APIs/libraries under their own licenses; no vendored third-party source headers found.",
       "thirdPartyDependencies": [
         "kde-frameworks",
         "qt6"
       ],
-      "redistributionStatus": "unclear",
-      "gplMetadataCompatibility": "No license declaration accompanies these shared files; no evidence establishes that the applet metadata GPL-2.0+ declaration covers the shared topbar/ directory. Coverage and compatibility are unconfirmed.",
-      "evidenceConfidence": "high for absence of file-level license; low for coverage/ownership"
+      "redistributionStatus": "mit-owner-confirmed",
+      "resolutionStatus": "resolved",
+      "licenseScopeNotes": "Original shared styles explicitly covered by MIT and given SPDX/copyright headers after owner confirmation.",
+      "evidenceConfidence": "owner-confirmed for licensing decision; high for implementation evidence (LICENSE/metadata/SPDX tests)"
     },
     {
       "id": "excluded-launcher-svg",
@@ -265,17 +310,19 @@
         "~/.local/share/icons/hicolor/scalable/apps/dark-forest-launcher-symbolic.svg"
       ],
       "kind": "excluded-asset",
-      "declaredLicense": "No license or provenance declaration",
+      "declaredLicense": "No license declaration; excluded from repository and not covered by repository MIT LICENSE",
       "declaredLicenseEvidence": [
         "SVG contains paths and a symbolic currentColor style class only.",
-        "No author, copyright, license, source URL, or RDF/title/description metadata is embedded."
+        "No author, copyright, license, source URL, or RDF/title/description metadata is embedded.",
+        "Milestone 2.2 owner decision: launcher SVG provenance and redistribution rights remain unestablished and it remains excluded."
       ],
       "authorshipEvidence": "No embedded author evidence. Local file metadata records mtime 2026-12-25 and size 958 bytes; the same filename/content is present in a local phase7.1 backup directory. Local presence and timeline do not establish authorship or copyright ownership.",
       "upstreamProvenance": "Path data search found no match in local or system icon themes; no upstream source reference was found. Originality and derivation remain unconfirmed.",
       "thirdPartyDependencies": [],
       "redistributionStatus": "withheld-from-repository",
-      "gplMetadataCompatibility": "The asset is outside applet package metadata and no GPL-2.0+ declaration applies to it; redistribution and license terms are unconfirmed.",
-      "evidenceConfidence": "high for absence of embedded metadata and repository exclusion; low for authorship and redistribution rights"
+      "resolutionStatus": "open-excluded",
+      "licenseScopeNotes": "Not covered by MIT; must not be imported, MIT-licensed, or redistributed until ownership and rights are established by the owner.",
+      "evidenceConfidence": "high for exclusion/no MIT claim; low for authorship and redistribution rights"
     },
     {
       "id": "repository-theme-palette-metadata",
@@ -286,18 +333,18 @@
         "palettes/forest-sage/palette.json"
       ],
       "kind": "repository-metadata",
-      "declaredLicense": "No license, author, or copyright declaration",
+      "declaredLicense": "MIT via repository LICENSE (original DeskSetup project metadata; JSON format has no comment headers)",
       "declaredLicenseEvidence": [
-        "theme.json contains id/name/description/defaultPalette only.",
-        "palette.json contains id/name/appearance/description/tokens only.",
-        "README.md states no repository-wide license has been selected yet."
+        "Root LICENSE covers original DeskSetup project files including JSON metadata.",
+        "Theme/palette JSON formats do not carry SPDX comments; documented coverage is via root LICENSE."
       ],
-      "authorshipEvidence": "Repository-authored metadata committed in repository history; commit author account is evidence of commit action, not copyright ownership.",
-      "upstreamProvenance": "Palette description records Forest KDE color scheme seeding; no copied third-party source notice found. Repository ownership/license unconfirmed.",
+      "authorshipEvidence": "Owner confirmed NeonMC23 as author, copyright holder, and rights holder of original DeskSetup/Top Bar sources (Milestone 2.2); source/tool headers carry Copyright (c) 2026 NeonMC23 and applet metadata author is NeonMC23.",
+      "upstreamProvenance": "Owner confirmed no third-party code of unknown ownership was incorporated into the original Top Bar sources; dependencies are public external APIs/libraries under their own licenses; no vendored third-party source headers found.",
       "thirdPartyDependencies": [],
-      "redistributionStatus": "unclear",
-      "gplMetadataCompatibility": "No repository-wide license is selected; no compatibility determination is made for these files.",
-      "evidenceConfidence": "high for absence of license metadata; low for ownership/license grant"
+      "redistributionStatus": "mit-owner-confirmed",
+      "resolutionStatus": "resolved",
+      "licenseScopeNotes": "Original DeskSetup metadata covered by root MIT LICENSE.",
+      "evidenceConfidence": "owner-confirmed for licensing decision; high for implementation evidence (LICENSE/metadata/SPDX tests)"
     },
     {
       "id": "repository-governance-docs",
@@ -312,20 +359,42 @@
         "docs/topbar.md"
       ],
       "kind": "documentation",
-      "declaredLicense": "No repository-wide license selected or declared",
+      "declaredLicense": "MIT via repository LICENSE (original DeskSetup documentation; historical sections retain superseded GPL-2.0+ audit references as history)",
       "declaredLicenseEvidence": [
-        "README.md states no repository-wide software license has been selected yet.",
-        "docs/migration.md lists repository-wide license choice as an unresolved decision.",
-        "Top Bar docs record unresolved provenance/license questions."
+        "Root LICENSE establishes MIT for original repository documentation; licensing docs state MIT policy.",
+        "Historical GPL-2.0+ declarations and earlier audit findings are explicitly marked superseded audit history."
       ],
-      "authorshipEvidence": "Repository documentation committed in repository history; no per-file copyright/license header. Commit author account does not establish copyright ownership.",
-      "upstreamProvenance": "DeskSetup governance documentation; no copied third-party text identified. References third-party dependencies/attribution without granting rights.",
+      "authorshipEvidence": "Owner confirmed NeonMC23 as author, copyright holder, and rights holder of original DeskSetup/Top Bar sources (Milestone 2.2); source/tool headers carry Copyright (c) 2026 NeonMC23 and applet metadata author is NeonMC23.",
+      "upstreamProvenance": "Owner confirmed no third-party code of unknown ownership was incorporated into the original Top Bar sources; dependencies are public external APIs/libraries under their own licenses; no vendored third-party source headers found.",
       "thirdPartyDependencies": [
         "open-meteo"
       ],
-      "redistributionStatus": "unclear",
-      "gplMetadataCompatibility": "Repository-wide license decision remains open; docs describe GPL-2.0+ applet metadata without resolving repository license or compatibility.",
-      "evidenceConfidence": "high for documented license decision gap; low for ownership/license grant"
+      "redistributionStatus": "mit-owner-confirmed",
+      "resolutionStatus": "resolved",
+      "licenseScopeNotes": "Original DeskSetup docs covered by MIT; historical GPL-2.0+ references are intentionally preserved only as superseded audit history.",
+      "evidenceConfidence": "owner-confirmed for licensing decision; high for implementation evidence (LICENSE/metadata/SPDX tests)"
+    },
+    {
+      "id": "repository-license-file",
+      "component": "repository-license",
+      "title": "Root canonical MIT license file",
+      "paths": [
+        "LICENSE"
+      ],
+      "kind": "license",
+      "declaredLicense": "MIT License",
+      "declaredLicenseEvidence": [
+        "LICENSE contains canonical MIT License text.",
+        "Copyright (c) 2026 NeonMC23 is the single copyright notice.",
+        "Permission grant, notice-retention condition, and warranty disclaimer are present."
+      ],
+      "authorshipEvidence": "Copyright notice names NeonMC23 per confirmed owner decision; repository commits record file addition only.",
+      "upstreamProvenance": "Standard MIT License template text; no third-party license texts are bundled.",
+      "thirdPartyDependencies": [],
+      "redistributionStatus": "mit-owner-confirmed",
+      "resolutionStatus": "resolved",
+      "licenseScopeNotes": "Establishes MIT terms for original DeskSetup and Top Bar project files; does not cover third-party dependencies or excluded launcher SVG.",
+      "evidenceConfidence": "owner-confirmed and high direct file evidence"
     },
     {
       "id": "licensing-audit-documentation",
@@ -336,17 +405,18 @@
         "docs/topbar-licensing-inventory.json"
       ],
       "kind": "audit-documentation",
-      "declaredLicense": "No license declaration; repository-wide license remains unselected",
+      "declaredLicense": "MIT via repository LICENSE (original DeskSetup audit documentation)",
       "declaredLicenseEvidence": [
-        "Audit deliverables contain evidence summaries and open owner decisions only.",
-        "No LICENSE file exists in the repository."
+        "Root LICENSE establishes MIT for original audit documentation and inventory.",
+        "Milestone 2.1 findings are preserved as superseded history with current state documented."
       ],
-      "authorshipEvidence": "Prepared in repository history for this audit; commit author account is not treated as copyright ownership evidence.",
-      "upstreamProvenance": "Evidence compiled from repository files, Git history, local backup artifacts, and installed package metadata; no third-party text copied.",
+      "authorshipEvidence": "Owner confirmed NeonMC23 as author, copyright holder, and rights holder of original DeskSetup/Top Bar sources (Milestone 2.2); source/tool headers carry Copyright (c) 2026 NeonMC23 and applet metadata author is NeonMC23.",
+      "upstreamProvenance": "Owner confirmed no third-party code of unknown ownership was incorporated into the original Top Bar sources; dependencies are public external APIs/libraries under their own licenses; no vendored third-party source headers found.",
       "thirdPartyDependencies": [],
-      "redistributionStatus": "unclear",
-      "gplMetadataCompatibility": "Audit does not grant or change any license and makes no compatibility determination.",
-      "evidenceConfidence": "high for audit method/contents; low for repository ownership/license grant"
+      "redistributionStatus": "mit-owner-confirmed",
+      "resolutionStatus": "resolved",
+      "licenseScopeNotes": "Audit docs/inventory are original MIT-licensed DeskSetup documentation; they do not relicense dependencies or excluded assets.",
+      "evidenceConfidence": "owner-confirmed for licensing decision; high for implementation evidence (LICENSE/metadata/SPDX tests)"
     },
     {
       "id": "repository-tooling-and-skeleton",
@@ -361,20 +431,21 @@
         "tests/topbar/static/test_topbar_licensing.py"
       ],
       "kind": "repository-tooling",
-      "declaredLicense": "No file-level license declaration; no repository-wide license selected",
+      "declaredLicense": "MIT (SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23 in desksetup, tools, and tests; repository LICENSE)",
       "declaredLicenseEvidence": [
-        "No copyright, SPDX, or license header in these repository files.",
-        "README.md states no repository-wide software license has been selected yet."
+        "desksetup, tools/topbar/build_stage.py, and tests begin with SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23.",
+        "Root LICENSE establishes MIT for original DeskSetup tooling/tests."
       ],
-      "authorshipEvidence": "Authored in repository commits; commit author account is evidence of commit action only, not copyright ownership.",
-      "upstreamProvenance": "Repository-local shell/Python/test tooling. Uses standard-library Python and invokes existing build tools; no vendored third-party source identified.",
+      "authorshipEvidence": "Owner confirmed NeonMC23 as author, copyright holder, and rights holder of original DeskSetup/Top Bar sources (Milestone 2.2); source/tool headers carry Copyright (c) 2026 NeonMC23 and applet metadata author is NeonMC23.",
+      "upstreamProvenance": "Owner confirmed no third-party code of unknown ownership was incorporated into the original Top Bar sources; dependencies are public external APIs/libraries under their own licenses; no vendored third-party source headers found.",
       "thirdPartyDependencies": [
         "python-runtime",
         "build-tools"
       ],
-      "redistributionStatus": "unclear",
-      "gplMetadataCompatibility": "No repository-wide license selected; tooling license coverage/compatibility unconfirmed.",
-      "evidenceConfidence": "high for absence of license headers; low for ownership/license grant"
+      "redistributionStatus": "mit-owner-confirmed",
+      "resolutionStatus": "resolved",
+      "licenseScopeNotes": "Original DeskSetup tools/tests covered by MIT LICENSE and SPDX headers; invoking external build tools does not relicense them.",
+      "evidenceConfidence": "owner-confirmed for licensing decision; high for implementation evidence (LICENSE/metadata/SPDX tests)"
     },
     {
       "id": "repository-configuration-placeholders",
@@ -389,17 +460,18 @@
         "configurations/hardware/README.md"
       ],
       "kind": "documentation",
-      "declaredLicense": "No repository-wide license selected or declared",
+      "declaredLicense": "MIT via repository LICENSE (original DeskSetup documentation)",
       "declaredLicenseEvidence": [
-        "No copyright, SPDX, or license header in these placeholder documents.",
-        "README.md states no repository-wide license has been selected yet."
+        "Root LICENSE establishes MIT for original DeskSetup placeholder documentation.",
+        "These placeholders are outside Top Bar implementation scope but covered by repository MIT policy."
       ],
-      "authorshipEvidence": "Repository-authored placeholder docs committed in repository history; commit author account is not copyright ownership evidence.",
-      "upstreamProvenance": "DeskSetup placeholder documentation; no copied third-party text identified. Outside Top Bar implementation scope but included for repository license-context coverage.",
+      "authorshipEvidence": "Owner confirmed NeonMC23 as author, copyright holder, and rights holder of original DeskSetup/Top Bar sources (Milestone 2.2); source/tool headers carry Copyright (c) 2026 NeonMC23 and applet metadata author is NeonMC23.",
+      "upstreamProvenance": "Owner confirmed no third-party code of unknown ownership was incorporated into the original Top Bar sources; dependencies are public external APIs/libraries under their own licenses; no vendored third-party source headers found.",
       "thirdPartyDependencies": [],
-      "redistributionStatus": "unclear",
-      "gplMetadataCompatibility": "Repository-wide license choice pending; no compatibility determination.",
-      "evidenceConfidence": "high for absence of license declaration; low for ownership/license grant"
+      "redistributionStatus": "mit-owner-confirmed",
+      "resolutionStatus": "resolved",
+      "licenseScopeNotes": "Original DeskSetup docs covered by MIT LICENSE.",
+      "evidenceConfidence": "owner-confirmed for licensing decision; high for implementation evidence (LICENSE/metadata/SPDX tests)"
     }
   ],
   "thirdPartyDependencies": [
@@ -416,8 +488,9 @@
         "LGPL-2.0-or-later"
       ],
       "usage": "Plasma Core/Plasmoid APIs, native AppletPopup, private MPRIS module, TaskManager/workspace DBus, KWin desktop switching, KSysGuard sensors, KWindowSystem.",
-      "bundledInRepository": false,
-      "attributionObligations": "No third-party source is bundled here. Distribution of combined works/binaries may trigger upstream license/notice/source and relinking obligations; not assessed as legal advice."
+      "attributionObligations": "Not bundled; installed system prerequisites retain their own licenses. Future binary redistribution obligations remain separate from the repository MIT license.",
+      "category": "system-runtime",
+      "distributedInRepository": false
     },
     {
       "id": "kde-frameworks",
@@ -432,8 +505,9 @@
         "LGPL-3.0-only"
       ],
       "usage": "Kirigami theme tokens/icons, KItemModels tray proxies, KWindowSystem Show Desktop integration.",
-      "bundledInRepository": false,
-      "attributionObligations": "Not bundled; retained as system runtime dependencies. Distribution/notice/relinking obligations require owner/legal review."
+      "attributionObligations": "Not bundled; installed system prerequisites retain their own licenses. Future binary distribution notice/relinking obligations require separate review.",
+      "category": "system-runtime",
+      "distributedInRepository": false
     },
     {
       "id": "qt6",
@@ -449,8 +523,9 @@
         "Qt-GPL-exception-1.0"
       ],
       "usage": "QtQuick/QtQuick.Controls/Layouts, QML engine, XMLHttpRequest, QtCore/QtQml APIs, moc, DFAudio plugin build/link.",
-      "bundledInRepository": false,
-      "attributionObligations": "Not bundled. Qt offers multiple licensing routes; owner must confirm applicable terms, notices, relinking/source obligations, and interaction with GPL-2.0+ metadata before distribution."
+      "attributionObligations": "Not bundled. Qt offers multiple licensing routes; confirm applicable terms, notices, relinking/source obligations, and combined-work compliance with qualified review before any binary distribution. Repository MIT does not relicense Qt.",
+      "category": "system-runtime-and-build-time",
+      "distributedInRepository": false
     },
     {
       "id": "pipewire-stack",
@@ -465,8 +540,9 @@
         "LGPL-2.1-or-later"
       ],
       "usage": "DFAudio capture stream, sink monitor, SPA DSP/audio headers, PipeWire linking; runtime system service.",
-      "bundledInRepository": false,
-      "attributionObligations": "Not bundled; MIT/LGPL license notices and obligations apply to dependencies if distributed or linked; owner review required before binary distribution."
+      "attributionObligations": "Not bundled; MIT/LGPL terms apply to PipeWire/WirePlumber components themselves. Their notices/obligations are separate from DeskSetup MIT licensing and require review before binary distribution.",
+      "category": "system-runtime-and-build-time",
+      "distributedInRepository": false
     },
     {
       "id": "open-meteo",
@@ -478,8 +554,9 @@
         "CC BY 4.0 (documented in source README for data/place-search results)"
       ],
       "usage": "Weather forecast and geocoding requests; attribution shown in weather footer/tooltip and README.",
-      "bundledInRepository": false,
-      "attributionObligations": "Preserve attribution \"Weather data and place search by Open-Meteo.com\" / documented Open-Meteo credit when weather data is displayed or redistributed. Attribution is documented in source; no data is bundled."
+      "attributionObligations": "Preserve documented attribution \"Weather data and place search by Open-Meteo.com\" when weather data is displayed or redistributed. Open-Meteo CC BY 4.0 data terms are separate from repository code licensing; no data is bundled.",
+      "category": "external-service",
+      "distributedInRepository": false
     },
     {
       "id": "colloid-icon-theme",
@@ -491,8 +568,9 @@
         "GPL-3.0-or-later"
       ],
       "usage": "System icon theme used by accepted desktop visuals for symbolic weather/media/tray/navigation icons.",
-      "bundledInRepository": false,
-      "attributionObligations": "Not bundled; documented as external prerequisite. No icon assets are imported; redistribution/notice policy remains an owner decision if ever bundled."
+      "attributionObligations": "Not bundled; documented external prerequisite. No theme assets are imported; any future bundling requires separate GPL-3.0-or-later notice/redistribution review.",
+      "category": "system-asset-prerequisite",
+      "distributedInRepository": false
     },
     {
       "id": "external-font-and-plasma-theme",
@@ -505,8 +583,9 @@
         "Not established by repository evidence or package ownership query"
       ],
       "usage": "Accepted desktop typography (inherited via Kirigami.Theme.defaultFont) and native Plasma popup/theme rendering.",
-      "bundledInRepository": false,
-      "attributionObligations": "Not bundled; external environment state. Redistribution terms are unverified; keep out of repository unless separately reviewed."
+      "attributionObligations": "Not bundled; external environment state. Redistribution terms remain unverified and separate from repository MIT licensing.",
+      "category": "system-asset-prerequisite",
+      "distributedInRepository": false
     },
     {
       "id": "python-runtime",
@@ -518,8 +597,9 @@
         "PSF-2.0"
       ],
       "usage": "Runs static tests and tools/topbar/build_stage.py (standard library only).",
-      "bundledInRepository": false,
-      "attributionObligations": "Build/test-time dependency only; not bundled or needed by the installed applets."
+      "attributionObligations": "Tests/staging tooling runtime only; not bundled or required by installed applets; Python remains under PSF-2.0.",
+      "category": "test-runtime",
+      "distributedInRepository": false
     },
     {
       "id": "build-tools",
@@ -534,59 +614,67 @@
         "ISC"
       ],
       "usage": "Compiles staged DFAudio plugin via existing build.sh/moc/pkg-config; no generated binaries are committed.",
-      "bundledInRepository": false,
-      "attributionObligations": "Build-time tools only; not bundled. Generated staged binaries remain local and are not published as releases."
+      "attributionObligations": "Build-time tools only; not bundled. Generated DFAudio staging binaries remain local and are not released; tool licenses are separate from repository MIT licensing.",
+      "category": "build-time",
+      "distributedInRepository": false
     }
   ],
   "ownerDecisions": [
     {
       "id": "OD-1",
       "topic": "Repository-wide license",
-      "missingInformationOrAuthorization": "Owner must select a repository-wide license and confirm in writing whether it is compatible with the four applet metadata declarations of GPL-2.0+; owner must authorize adding a LICENSE file and any notice policy in a later milestone.",
-      "implications": "Without this, DeskSetup has no declared repository license for Top Bar sources, docs, tests, or tools, and public redistribution terms remain unresolved.",
-      "status": "open"
+      "status": "resolved",
+      "resolution": "Owner selected MIT as repository-wide license; canonical LICENSE added with Copyright (c) 2026 NeonMC23. Owner confirmed permissive licensing permits proprietary derivatives.",
+      "missingInformationOrAuthorization": "None for the repository MIT decision; any future relicense change would require explicit owner authorization.",
+      "implications": "Original DeskSetup and Top Bar sources are MIT-licensed; third-party dependencies remain under their own licenses."
     },
     {
       "id": "OD-2",
       "topic": "Copyright ownership, authorship, and originality",
-      "missingInformationOrAuthorization": "Owner must identify the legal copyright holder(s) for each Top Bar source group and confirm whether the code is original project work or derived from any upstream/third-party source (including any contributor assignments or permissions). The metadata label \"Dark Forest local\" is not a legal identity or ownership proof.",
-      "implications": "Without this, the GPL-2.0+ declarations cannot be treated as verified grants from a confirmed rights holder, and derived-work obligations cannot be evaluated.",
-      "status": "open"
+      "status": "resolved",
+      "resolution": "Owner confirmed NeonMC23 is the author, copyright holder, and rights holder of original Top Bar applets, shared styles, and DFAudio, and confirmed no third-party code of unknown ownership was incorporated. Applet metadata author attribution and copyright notices updated to NeonMC23.",
+      "missingInformationOrAuthorization": "None for the confirmed original Top Bar sources. Any later discovery of third-party derivation must be disclosed and reviewed separately.",
+      "implications": "Copyright notices may name NeonMC23; no additional copyright holders were invented."
     },
     {
       "id": "OD-3",
       "topic": "License coverage for shared styles and DFAudio",
-      "missingInformationOrAuthorization": "Owner must state whether the GPL-2.0+ applet metadata declarations are intended to cover the shared topbar/ style files and the embedded DFAudio source/build files, or designate another license; owner must authorize any later file-level headers/notices.",
-      "implications": "These files currently have no file-level license declaration and shared topbar/ sits outside applet packages; redistribution rights and binary/source notice obligations remain unclear.",
-      "status": "open"
+      "status": "resolved",
+      "resolution": "Owner confirmed shared Top Bar styles and embedded DFAudio source/build files are original works and covered by MIT; SPDX/copyright notices added and repository LICENSE applies.",
+      "missingInformationOrAuthorization": "None for these original sources.",
+      "implications": "Shared styles and DFAudio are explicitly MIT-licensed; linked Qt/PipeWire dependencies remain separate."
     },
     {
       "id": "OD-4",
       "topic": "Launcher SVG authorship and redistribution rights",
-      "missingInformationOrAuthorization": "Owner must confirm the author/copyright owner and original source of dark-forest-launcher-symbolic.svg, confirm redistribution permission/license terms, and authorize either importing it with an approved notice or excluding/replacing it.",
-      "implications": "The SVG remains excluded and cannot be added or distributed until authorship and rights are established.",
-      "status": "open"
+      "status": "open",
+      "resolution": "Not resolved. Launcher SVG remains excluded from the repository and is not MIT-licensed.",
+      "missingInformationOrAuthorization": "Owner must establish and provide authorship/copyright ownership, original source/creation record, and explicit redistribution/license permission for dark-forest-launcher-symbolic.svg, or authorize leaving it excluded/replacing it.",
+      "implications": "Launcher SVG must not be imported, licensed as MIT, bundled, or redistributed until this is resolved."
     },
     {
       "id": "OD-5",
       "topic": "Third-party notices, attribution, and distribution model",
-      "missingInformationOrAuthorization": "Owner must approve the notice/attribution policy for Qt/KDE/PipeWire/Colloid/Open-Meteo and decide whether external prerequisites remain documented prerequisites only; owner must specify whether any binaries or source packages will ever be distributed and how source/notice/relinking obligations will be met.",
-      "implications": "Local staging currently builds a plugin and packages locally, but binary redistribution or release publication could trigger dependency notices/source obligations and requires an approved distribution plan.",
-      "status": "open"
+      "status": "partially-resolved",
+      "resolution": "Current repository source distributes no third-party material; dependencies remain external and retain their own licenses. Repository docs distinguish system/runtime, external-service, build-time, and asset prerequisites. No third-party license texts were copied.",
+      "missingInformationOrAuthorization": "If DeskSetup ever distributes binaries/packages, owner must approve a notice/attribution plan for upstream dependencies (Qt/KDE/PipeWire etc.) and confirm how source/relinking/notice obligations will be met. Open-Meteo attribution must remain preserved.",
+      "implications": "No redistribution issue for current local source/staging setup; future binary release requires separate compliance review and owner approval."
     },
     {
       "id": "OD-6",
-      "topic": "GPL-2.0+ metadata and dependency compatibility review",
-      "missingInformationOrAuthorization": "Owner (with qualified legal review if needed) must assess compatibility of the declared GPL-2.0+ metadata with the recorded LGPL-2.0/LGPL-3.0/GPL-3.0/Qt-commercial/GPL-exception/MIT dependency terms and decide whether any metadata changes are desired in a separate approved change.",
-      "implications": "No compatibility or legal conclusion is made here; metadata must not be changed until owner review and approval.",
-      "status": "open"
+      "topic": "Dependency compatibility review and prior GPL metadata transition",
+      "status": "partially-resolved",
+      "resolution": "MIT repository licensing is formalized for original project code. Dependency license metadata is documented without making a legal compatibility ruling; repository MIT does not relicense dependencies.",
+      "missingInformationOrAuthorization": "Owner-directed review (with qualified legal advice if needed) remains if any future binary distribution or combined-work licensing question arises; no metadata changes beyond the confirmed MIT relicensing are authorized.",
+      "implications": "No compatibility guarantee is asserted for third-party binaries; current MIT policy is consistent at source repository level and dependencies remain separate."
     },
     {
       "id": "OD-7",
       "topic": "License for repository documentation, tests, and tooling",
-      "missingInformationOrAuthorization": "Owner must confirm that the repository-wide license selected under OD-1 covers governance docs, audit docs, tests, and tools (or designate separate terms).",
-      "implications": "These files have no license headers today; public contribution/reuse terms remain unresolved.",
-      "status": "open"
+      "status": "resolved",
+      "resolution": "Repository documentation, audit docs, tests, tools, and CLI stub are original DeskSetup project files covered by root MIT LICENSE; SPDX/copyright notices added to tool/test source files.",
+      "missingInformationOrAuthorization": "None for the current repository MIT policy.",
+      "implications": "DeskSetup original docs/tools/tests are MIT-licensed; third-party material remains excluded from the grant."
     }
   ]
 }

@@ -1,10 +1,10 @@
 # Dark Forest Top Bar — Repository Source and Validation
 
-Status: **Milestone 2 build and staging pipeline complete.** The repository
-contains the canonical source for the approved Dark Forest Top Bar files and an
-isolated build/staging pipeline for validating them. Installation, deployment,
-backup/restore commands, layout application, and live Plasma changes are not
-implemented in this milestone.
+Status: **Milestone 2 build/staging pipeline complete; Milestone 2.2 MIT
+licensing formalized.** The repository contains the canonical source for the
+approved Dark Forest Top Bar files, an isolated build/staging pipeline, and
+the repository MIT license. Installation, deployment, backup/restore commands,
+layout application, and live Plasma changes are not implemented.
 
 The Milestone 0 inventory and governance snapshot remain in
 [`topbar-baseline.md`](topbar-baseline.md) and
@@ -57,9 +57,12 @@ or JavaScript.
 
 - **37 source/config/documentation files imported** under
   `themes/dark-forest/plasma/`:
-  - 36 byte-identical `candidate` files from the Milestone 0 inventory, with
-    matching SHA-256 checksums.
-  - 1 sanitized `WeatherREADME.md` copy.
+  - 36 original `candidate` files from the Milestone 0 inventory, now carrying
+    Milestone 2.2 MIT SPDX/copyright notices and metadata updates where
+    applicable; current checksums are recorded in the refreshed
+    `docs/topbar-source-inventory.json`.
+  - 1 sanitized `WeatherREADME.md` copy, covered by repository MIT licensing
+    while preserving Open-Meteo attribution.
 - **Imported documentation cleanup:** `WeatherREADME.md` no longer contains
   live-style containment/applet identifiers. The weather configuration example
   now lists generic key/value defaults without machine-specific section IDs.
@@ -68,7 +71,7 @@ or JavaScript.
   location of the weather module.
 - **Excluded generated build outputs:** `libdfaudio.so` and
   `dfaudio_plugin.moc` are not imported. They must be built from
-  `dfaudio_plugin.cpp`/`build.sh` in a future staging step.
+  `dfaudio_plugin.cpp`/`build.sh` in the isolated staging step.
 - **Excluded launcher SVG:** `dark-forest-launcher-symbolic.svg` remains
   conditional and is not imported; its authorship and redistribution rights are
   still unresolved.
@@ -77,33 +80,40 @@ or JavaScript.
   coordinates, and location labels are not imported or reproduced in
   repository docs or tests.
 
-No live source drift was found between the Milestone 0 inventory and this
-import: all 38 live inventory entries matched their recorded checksums before
-copying. The sanitized `WeatherREADME.md` is the only intentional content
-difference from its live copy; all other imported candidate files match the
-recorded baseline byte-for-byte.
+No live source drift was found between the Milestone 0 inventory and the
+Milestone 1 import: all 38 live inventory entries matched their recorded
+checksums before copying. The sanitized `WeatherREADME.md` was the only
+intentional content difference at import. Milestone 2.2 subsequently added MIT
+SPDX/copyright notices and updated applet metadata in the canonical repository
+sources without modifying live Plasma files; current repository checksums are
+recorded in the refreshed `docs/topbar-source-inventory.json`, and the original
+Milestone 0/1 baseline remains in Git history.
 
 ## License and provenance status
 
-Detailed evidence, confidence levels, third-party dependency findings, use
-contexts, and the owner decision list are recorded in
+Detailed evidence, historical audit findings, current MIT scope, third-party
+dependency obligations, use contexts, and owner decision status are recorded in
 [`topbar-licensing.md`](topbar-licensing.md) with the machine-readable
 [`topbar-licensing-inventory.json`](topbar-licensing-inventory.json).
 
-The owner has not yet approved a repository-wide license or resolved the
-provenance questions recorded in `docs/topbar-baseline.md`. Accordingly:
+The repository's original project code and imported original Top Bar sources
+are licensed under the **MIT License** (`LICENSE`, `Copyright (c) 2026
+NeonMC23`). Current state:
 
-- No `LICENSE` file is added.
-- The four applet `metadata.json` files retain their existing
-  `"License": "GPL-2.0+"` and `"Author": "Dark Forest local"` declarations.
-- Source files, shared styles, and embedded DFAudio files still lack
-  file-level copyright/license headers; their inclusion here does not invent
-  ownership or establish redistribution permission.
-- The launcher SVG remains withheld.
+- The four applet `metadata.json` files declare `"License": "MIT"` and
+  `"Authors": [{"Name": "NeonMC23"}]`.
+- In-scope original QML/JavaScript, shared styles, DFAudio C++/header/build
+  files, config schemas, DeskSetup tools, and tests carry SPDX MIT identifiers
+  and NeonMC23 copyright notices; JSON/docs are covered by root `LICENSE`.
+- Third-party dependencies retain their own licenses and are not relicensed or
+  bundled by DeskSetup's MIT grant.
+- The launcher SVG remains excluded and is **not** MIT-licensed; its
+  provenance/redistribution rights remain unresolved.
 - Open-Meteo attribution remains preserved in `WeatherModule.qml`,
-  `WeatherPopup.qml`, `WeatherApi.js`, and `WeatherREADME.md`.
-- Owner approval is required before publication assumptions, licensing
-  notices, or redistribution of unresolved assets are changed.
+  `WeatherPopup.qml`, `WeatherApi.js`, and `WeatherREADME.md`; Open-Meteo data
+  terms are separate from repository code licensing.
+- Historical GPL licensing references in baseline/audit history are explicitly
+  superseded and are not current license declarations.
 
 ## Build and staging pipeline
 
@@ -175,6 +185,7 @@ repository root:
 
 ```sh
 python3 tests/topbar/static/test_topbar_sources.py
+python3 tests/topbar/static/test_topbar_licensing.py
 python3 tests/topbar/build/test_topbar_staging.py
 ```
 
@@ -193,7 +204,12 @@ directories. It checks:
 - sanitized weather documentation and preserved Open-Meteo attribution;
 - forbidden private configuration, coordinates, panel/applet identifiers,
   activity UUIDs, personal paths, and generated binaries;
-- governance boundaries (no repository LICENSE or DeskSetup CLI/deployment scripts yet).
+- governance boundaries (MIT `LICENSE` and consistent MIT metadata/notices,
+  with no DeskSetup CLI/deployment scripts yet).
+
+The licensing-audit suite checks MIT `LICENSE`, applet metadata declarations,
+SPDX/copyright metadata coverage, excluded-asset boundaries, dependency
+inventory categories, and resolved/remaining owner decisions.
 
 The build/staging suite additionally checks clean source-to-staging
 completeness, package structure, metadata/config XML, staged import resolution,
@@ -213,7 +229,7 @@ live Plasma state.
   staging directory and must never be committed or placed in the canonical
   source tree.
 - Milestone 2 staging is local build/package validation only; it must not be
-  treated as a release or distribution. Unresolved license/provenance decisions
-  and the withheld launcher SVG remain owner decisions before public
-  redistribution or deployment automation.
+  treated as a release or distribution. The launcher SVG remains excluded and
+  unresolved; any future binary distribution must separately address
+  third-party dependency notices/obligations.
 - Phase 12 remains unstarted.

@@ -108,7 +108,9 @@ A future CLI must preserve native file formats and:
 
 ## Unresolved decisions
 
-- Repository-wide license choice (no license has been selected in DF-01).
+- Repository-wide license choice: **resolved in Milestone 2.2** — MIT License,
+  Copyright (c) 2026 NeonMC23; see `LICENSE` and `docs/topbar-licensing.md`.
 - Redistribution/provenance review for third-party assets and modified upstream
-  applets.
+  applets remains separate from the repository MIT license; excluded assets such
+  as the launcher SVG remain withheld.
 - Final CLI implementation language and restore-engine design (DF-02+).

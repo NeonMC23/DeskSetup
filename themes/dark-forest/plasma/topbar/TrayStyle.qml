@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 NeonMC23
+
 /*
  * Dark Forest Phase 7.1 — tray presentation tokens.
  * Inherits the accepted top-bar tokens and derives all tray colors from

@@ -1,13 +1,13 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
-        "Authors": [{"Name": "Dark Forest local"}],
+        "Authors": [{"Name": "NeonMC23"}],
         "Category": "Windows and Tasks",
         "Description": "Custom top bar system tray presentation using native Plasma tray models and applets",
         "EnabledByDefault": true,
         "Icon": "preferences-desktop-notification",
         "Id": "org.darkforest.topbar.tray",
-        "License": "GPL-2.0+",
+        "License": "MIT",
         "Name": "Top Bar System Tray",
         "Version": "7.1"
     },

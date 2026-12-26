@@ -6,6 +6,16 @@ in [`topbar.md`](topbar.md). This document remains the Milestone 0 inventory,
 provenance, and compatibility baseline; no live Plasma files were modified
 during Milestone 0.
 
+**Licensing update (Milestone 2.2):** the original project and Top Bar sources
+are now formalized under MIT (`LICENSE`, Copyright (c) 2026 NeonMC23), with
+applet metadata updated from the historical GPL-2.0+ declaration and
+SPDX/copyright notices added to in-scope original sources. The GPL references
+and open ownership questions below are preserved as superseded audit history;
+see [`topbar-licensing.md`](topbar-licensing.md) for the current licensing
+position. The machine-readable source inventory was refreshed in Milestone 2.2
+to track the current canonical repository files; the original Milestone 0/live
+baseline remains in Git history.
+
 Machine-readable source inventory and checksums:
 [`topbar-source-inventory.json`](topbar-source-inventory.json).
 

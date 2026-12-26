@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 NeonMC23
 """Repository-only tests for Milestone 2 Top Bar build and staging."""
 
 from __future__ import annotations

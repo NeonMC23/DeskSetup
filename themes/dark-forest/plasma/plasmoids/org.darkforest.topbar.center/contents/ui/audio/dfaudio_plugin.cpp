@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 NeonMC23
+
 #include <QMetaObject>
 #include <QObject>
 #include <QTimer>

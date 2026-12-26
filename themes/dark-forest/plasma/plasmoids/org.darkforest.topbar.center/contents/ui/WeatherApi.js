@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 NeonMC23
+
 .pragma library
 
 var defaultEndpoint = "https://api.open-meteo.com/v1/forecast"

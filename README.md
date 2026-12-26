@@ -91,9 +91,22 @@ DF-01. The `./desksetup` script is a placeholder for the future interface.
 - Preserve application-native formats and keep application-specific palette
   translation in adapters.
 
+## License
+
+Original DeskSetup project code and the imported original Dark Forest Top Bar
+sources are licensed under the **MIT License**, with copyright held by
+**NeonMC23** (`Copyright (c) 2026 NeonMC23`). See [`LICENSE`](LICENSE).
+
+Third-party dependencies, installed system assets, and external services are
+not bundled and retain their own licenses; DeskSetup's MIT grant does not
+relicense them. The excluded launcher SVG is not included and is not licensed
+under MIT. See [`docs/topbar-licensing.md`](docs/topbar-licensing.md) for scope,
+dependency notes, and remaining caveats.
+
 ## Status
 
 - DF-01 foundation is established.
-- Existing Dark Forest components have been inspected and inventoried, but not
-  migrated into this repository.
-- No repository-wide software license has been selected yet.
+- Existing Dark Forest components have been inspected and inventoried, with
+  the approved Top Bar sources imported into the theme tree.
+- Repository original project code is MIT-licensed; third-party material and
+  the excluded launcher SVG remain separately governed as documented.

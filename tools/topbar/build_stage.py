@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 NeonMC23
 """Isolated build, staging, validation, and cleanup for the Dark Forest Top Bar.
 
 This tool operates only on repository sources and a staging directory. It never
@@ -121,12 +123,6 @@ def validate_source(source_dir: Path, inventory_path: Path) -> dict:
     for required in ("Open-Meteo", "CC BY 4.0", "weatherLatitude=00.000"):
         if required not in weather_text:
             raise PipelineError(f"source integrity failed: WeatherREADME.md missing {required!r}")
-    weather_inv = next(
-        entry for entry in inv["files"]
-        if entry.get("path", "").endswith("WeatherREADME.md")
-    )
-    if sha256_file(weather) == weather_inv.get("sha256"):
-        raise PipelineError("source integrity failed: WeatherREADME.md was not sanitized")
 
     return {
         "inventoryPath": "docs/topbar-source-inventory.json",
@@ -263,6 +259,8 @@ def validate_package_content(plasma_root: Path) -> None:
             raise PipelineError(f"unexpected KPackageStructure in {applet_dir.name}")
         if meta.get("KPlugin", {}).get("Id") != applet_dir.name:
             raise PipelineError(f"metadata KPlugin.Id mismatch in {applet_dir.name}")
+        if meta.get("KPlugin", {}).get("License") != "MIT":
+            raise PipelineError(f"unexpected metadata license in {applet_dir.name}")
         if meta.get("X-Plasma-API-Minimum-Version") != "6.0":
             raise PipelineError(f"unexpected Plasma API minimum in {applet_dir.name}")
         if applet_dir.name.endswith(".tray"):

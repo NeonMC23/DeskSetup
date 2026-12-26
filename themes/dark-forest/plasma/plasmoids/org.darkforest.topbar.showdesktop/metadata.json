@@ -1,13 +1,13 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
-        "Authors": [{"Name": "Dark Forest local"}],
+        "Authors": [{"Name": "NeonMC23"}],
         "Category": "Windows and Tasks",
         "Description": "Compact top bar control to peek at the desktop or restore windows",
         "EnabledByDefault": true,
         "Icon": "user-desktop-symbolic",
         "Id": "org.darkforest.topbar.showdesktop",
-        "License": "GPL-2.0+",
+        "License": "MIT",
         "Name": "Top Bar Show Desktop",
         "Version": "1.0"
     },

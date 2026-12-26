@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 NeonMC23
+
 /*
  * Dark Forest top bar — shared theme-aware style tokens.
  * No palette colors are hardcoded: all colors derive from Kirigami.Theme at runtime.

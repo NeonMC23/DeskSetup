@@ -47,7 +47,7 @@
       "kind": "asset",
       "publicInclusion": "conditional",
       "publicInclusionNote": "Blocked until owner confirms authorship and redistribution rights/license.",
-      "licenseProvenance": "No author, provenance, or license metadata; redistribution rights not established; owner confirmation required.",
+      "licenseProvenance": "Excluded from repository; no author, provenance, or license metadata; not MIT-licensed; redistribution rights remain unestablished.",
       "sha256": "f604f5c2f6c428fe508288759c7e046e64f1cad46a015e588d3fef7fd3d5d843"
     },
     {
@@ -57,9 +57,9 @@
       "role": "KConfig schema and defaults for center applet preferences",
       "kind": "configuration",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "014af8c166e502b71b245d8f290309a68203d44106ca5e8d3ad8794716d05ea7"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "4bf46d2175cd0438435caa6036e78bf55501bcbc0e098312b5d74c8fa2b884c7"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/CalendarMath.js",
@@ -68,9 +68,9 @@
       "role": "Calendar date and grid computation helpers",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "42e08091da47122ce0dc863f7bf5ad6469a8b6d5b2cc0f2483aef6c2b2c4785f"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "7afeee4bdeaee3317fc64d5dd831790a2d68b71460b4ed621c814cb4c3a4b35a"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/CalendarPopup.qml",
@@ -79,9 +79,9 @@
       "role": "Interactive calendar popup and pointer/keyboard handling",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "df151ee387b09df0ed20c323e4b46a2e2920ef8682f742ca3ef2be56b1b8b425"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "37e1fb036b5e4a5e6f684ae44ffe1ce4cb06b2c052213b9c090abd07dde0bfad"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/ClockModule.qml",
@@ -90,9 +90,9 @@
       "role": "Clock/date module and calendar interaction anchor",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "7a3e979b7fdbad61ed1e3a5f4b3728c6d0dbcd2b665b35488b7c36bf83f5bfdc"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "07298ba22dd0fa6d0a21f352e90a9235c584f7fa327e328e0c180b61aa0ee9cd"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/MediaButton.qml",
@@ -101,9 +101,9 @@
       "role": "Reusable media control button",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "5a67498031fec01fd98a725fefe12e7e878f4b93d9a1d6ec40384def41969834"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "9adb053c6b1cba1eb5ad8fc1a180cfd9ef415854b4c87c90f74e4b32f3dff9c0"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/MediaModule.qml",
@@ -112,9 +112,9 @@
       "role": "MPRIS media controls and metadata binding",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "2ce02dc926960a34274abba42622d2f23ec054e67d79da5a0e965ceafa0ce476"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "73886583f4d5e57da275497863d5d899ef00cef8be3eddc86e042e57d2cd2d2d"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/MediaVisualizer.qml",
@@ -123,9 +123,9 @@
       "role": "Eight-band stereo audio visualizer component",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "c2b1605532374b7f3398ca8a5c019d16b8ee2d881626667832ace2e3c255fd00"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "4be2a42c14cf8139b3aa5563dfaebed1d25589f881adc08877cbe7931b1ce555"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/PopupState.qml",
@@ -134,9 +134,9 @@
       "role": "Calendar/weather popup lifecycle state machine",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "e9327d3ef13a037ccb02877aea5fd338813521e2210679aebcc74d98169cb812"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "33665faaae7bcb72d464bea6aca4b9dff70007405048d7900e0392800bb5b326"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/WeatherApi.js",
@@ -145,9 +145,9 @@
       "role": "Open-Meteo endpoints, weather mapping, and configuration/migration helpers",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "d3349d0e1a7be2b85c4a1ebeb74eea3c592beb9b6bc96218e9c1402f6c272249"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "1141815fe5e34e16c87192b7b03e6da3af8fa7c729daccd2d915a1e1839ad5a1"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/WeatherGeocoder.qml",
@@ -156,9 +156,9 @@
       "role": "Asynchronous Open-Meteo place search",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "80b7a4630c6c538beab3a77d7e7e82e7fde942713ab72fbcf03c99ef0fe8e7c1"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "127e0dab6e1752def64549c95cb93a49228dbcb62b7111d03b6ba8f3f4b48033"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/WeatherModule.qml",
@@ -167,9 +167,9 @@
       "role": "Compact center weather indicator and persistent frame",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "257c768dbb892b44f7d6a4e4593065de8b857f493cf1b7a2285984f285964d60"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "4e2db31843790b39126cecc8184dcff9d908e9af7afce0a40a53b4eb3437207d"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/WeatherPopup.qml",
@@ -178,9 +178,9 @@
       "role": "Weather details, forecast, and location editor popup",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "36c989d58fb14508e7f43e01aafa23be8e0e846e39c28748fbd29a07dd0befdf"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "38be1434dc5547e7fe3341296b8c17f03e5ef5e59b29503c8761378d65598cfa"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/WeatherREADME.md",
@@ -189,9 +189,9 @@
       "role": "Weather provider, privacy, configuration, and attribution documentation",
       "kind": "documentation",
       "publicInclusion": "conditional",
-      "publicInclusionNote": "Sanitize example Plasma containment/applet identifiers before public import; no live values are copied into this inventory.",
-      "licenseProvenance": "Documents Open-Meteo CC BY 4.0 data attribution; no file-level code license header; contains example containment/applet identifiers requiring sanitization; owner confirmation required.",
-      "sha256": "d6a4df48114373b90983cd3d26bca88d04660cef92380d49f295709f6b133340"
+      "publicInclusionNote": "Sanitized in Milestone 1; imported repository documentation is MIT-licensed in Milestone 2.2; retained conditional classification from Milestone 0 baseline for historical traceability.",
+      "licenseProvenance": "Repository documentation under MIT (Copyright (c) 2026 NeonMC23); documents Open-Meteo CC BY 4.0 attribution; sanitized copy; Open-Meteo data terms remain separate from repository code licensing.",
+      "sha256": "14e250d6c7760722c8869829d22203d54a7c90f7d191e7f03fa376943ceee622"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/WeatherSource.qml",
@@ -200,9 +200,9 @@
       "role": "Asynchronous weather fetch, cache, refresh, and error state",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "517013cd39a5f03f610fffc0a134a938a9c3553b9acfa45cd3c733140e05d688"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "6bfc6454e94091a92e3f12d91e96fa13770c8f5cd9da3ee3c69d20e9196d5f31"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/audio/README.md",
@@ -211,8 +211,8 @@
       "role": "DFAudio plugin behavior, privacy, and build documentation",
       "kind": "documentation",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "Repository documentation under MIT via repository LICENSE (Copyright (c) 2026 NeonMC23); accompanying DFAudio source/build files carry SPDX MIT notices; Qt/PipeWire dependencies retain their own licenses.",
       "sha256": "dc012c79006f163dafa817fb8be20fa4bda1bf173a07e80916917599ef26191e"
     },
     {
@@ -222,9 +222,9 @@
       "role": "DFAudio plugin build script",
       "kind": "build-source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "88eef86c4eb5d504702060d35fffac116c43d8b396916563eda441a0919ab394"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "a75b7c70c1cfd55d2007c98c5c41e1865dc69274f6f761035f1c50b44e6ca001"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/audio/dfaudio_dsp.h",
@@ -233,9 +233,9 @@
       "role": "Stereo eight-band DSP analyzer header",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "243460ad8f77b7ba7c1d637743bdc702bbad2a880aea00e3359110ff1d51252c"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "c71ade829384c5b82f6f17b1acdc39be63c55b0939605418a029baed89c0c8c5"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/audio/dfaudio_plugin.cpp",
@@ -244,9 +244,9 @@
       "role": "PipeWire sink-monitor QML plugin implementation",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "6231bbe306e134533d2d255dc6f8622098bce14fab3dbbaa3b47127793180078"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "c55765495a716ee5c62ac5a04d5fc39709357522945f4692bc4e8431b17b1499"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/audio/qmldir",
@@ -255,9 +255,9 @@
       "role": "DFAudio QML module descriptor",
       "kind": "metadata",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "f72ac2f00b65a29099f91acc5451a5fd8828555cea24f9ea8e22083f342eca17"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "KPlugin metadata declares MIT and author NeonMC23; repository LICENSE applies; Copyright (c) 2026 NeonMC23.",
+      "sha256": "93ddfcca989efdc4f308bf9c51ef0cae3b15b9c060add4ca5481e8c8290dff41"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/main.qml",
@@ -266,9 +266,9 @@
       "role": "Center applet entry point and centerRow composition",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "37227e755656d538c7796d3c4e91702be9a20301f7bea41c2d7b71aa07c6cabe"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "5d84705966e6ce48597a0e2fd37dc68c0a777a06bea34ca74e8d7d2904c9010d"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/metadata.json",
@@ -277,9 +277,9 @@
       "role": "KPlugin package metadata for the center applet",
       "kind": "metadata",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "KPlugin metadata declares GPL-2.0+ and author label \"Dark Forest local\"; no external provenance record or file-level copyright header.",
-      "sha256": "655253d5a05775c0c06a471cddd81aa22fbaf0626421d494270b3078d5cf9e73"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "KPlugin metadata declares MIT and author NeonMC23; repository LICENSE applies; Copyright (c) 2026 NeonMC23.",
+      "sha256": "df01e13ab0f470db1845076a4ba1300a76f4449f38408962ed46a0fade08229b"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.showdesktop/contents/config/main.xml",
@@ -288,9 +288,9 @@
       "role": "KConfig schema and defaults for Show Desktop preferences",
       "kind": "configuration",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "38344badd91630c6a97a6570386e341b8b8b0ef81ea805b91647e46b5ea1c2d5"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "95ae294c72f3125febb0878c9ca90d8befa8d95d79c5a08756a08e7d7fe71172"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.showdesktop/contents/ui/main.qml",
@@ -299,9 +299,9 @@
       "role": "Show Desktop and restore-windows control",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "bb70b1be3667fd0a5753c4462f9176eb865d5768ecaebbb6e6e8c7cf4b32f4b4"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "7cb9884d19544fc64bf27a98827a98ae0c6df50a02116ea9fdeb8256ea7afc78"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.showdesktop/metadata.json",
@@ -310,9 +310,9 @@
       "role": "KPlugin package metadata for the Show Desktop applet",
       "kind": "metadata",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "KPlugin metadata declares GPL-2.0+ and author label \"Dark Forest local\"; no external provenance record or file-level copyright header.",
-      "sha256": "8a97216da5dd27efb966b8cd9793c4aad8c30096acbc672a1ca4684346ef2818"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "KPlugin metadata declares MIT and author NeonMC23; repository LICENSE applies; Copyright (c) 2026 NeonMC23.",
+      "sha256": "77edc4f8c7c2b80c3113c191e8a3f2c7b97784e5b156040aab0f5949ff889074"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/config/main.xml",
@@ -321,9 +321,9 @@
       "role": "KConfig schema and defaults for tray applet preferences",
       "kind": "configuration",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "10dc37a06aeff8b5cd5dc6f93a06a80a8b06fd4cb7c0dcb28ed94216712ce7bb"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "2b8256044764d8b44e24695e9485133a4ac07a831ecf747e97f174462663470c"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/ui/MonitorFormat.js",
@@ -332,9 +332,9 @@
       "role": "System monitor formatting helpers",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "5188cf003182cfa955369862908e003d4637621d64c0a4a55fa50b248eb185eb"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "32662d0271296ce3f7f6fa16b589a99fc571dd359e087f9537af1f848ffabdc2"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/ui/MonitorModule.qml",
@@ -343,9 +343,9 @@
       "role": "Compact animated system monitor presentation",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "ec7195b9883b23dab3d46dd65ce9d0f692c068ddbea49415c6c53d936a9afa1b"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "b37cd0a4caeefbe39c60d0b15c5108d374602c95f5ae60c4e8241730afafe1fc"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/ui/MonitorSource.qml",
@@ -354,9 +354,9 @@
       "role": "KSysGuard sensor-backed CPU/RAM/GPU data source",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "5ce36a64a59f373184bd5b5c9881187ae319e0e3f5747ae3ee1a3cbde64a95da"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "24ed06600d9dabf00aa11313dec6d6f844409dc9a4cad8e43793db9bb68fa59a"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/ui/SniTile.qml",
@@ -365,9 +365,9 @@
       "role": "StatusNotifierItem tile presentation and activation",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "03136ef29dc5ff7303653d6b365dcba30e1a6a02d1061d2819499ac06558acb4"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "f7c93744ede52a32792b52d2deb925497f63b9afffa01964163d2754f394583d"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/ui/SystemAppletTile.qml",
@@ -376,9 +376,9 @@
       "role": "Embedded native Plasma applet tile host",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "488b8855406d838f2590a1996c1b1585b54cc0fb2895fbdaa7078e1fd242d59a"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "ebe652fbbe45afb0447f474ed11b8d58902bc0fee221b557312fd60077ec5ac6"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/ui/main.qml",
@@ -387,9 +387,9 @@
       "role": "Tray applet entry point, native tray model integration, and overflow popup",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "3c927271825caae6cb990897157d832c2bc217af16176d1da26e7943a71e4d60"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "3a1c1355273f549a544888c3b4d31e0f3fd66d024b71ffae119e5092450836e3"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.tray/metadata.json",
@@ -398,9 +398,9 @@
       "role": "KPlugin package metadata for the custom embedded tray applet",
       "kind": "metadata",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "KPlugin metadata declares GPL-2.0+ and author label \"Dark Forest local\"; no external provenance record or file-level copyright header.",
-      "sha256": "97f8e50acbb73bd4bc1b9fb6cf0cb609788d1810c7b05c4aaddd1116cf853ba1"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "KPlugin metadata declares MIT and author NeonMC23; repository LICENSE applies; Copyright (c) 2026 NeonMC23.",
+      "sha256": "85549510650651201607965bf51413ca27a0ffaabe53a2554a9601a9a08f747d"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.workspaces/contents/config/main.xml",
@@ -409,9 +409,9 @@
       "role": "KConfig schema and defaults for workspaces applet preferences",
       "kind": "configuration",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "ea3e3bdcdcff06ac5b59827bc9cb9ca424649b8a0630d2f3a736a77597145f34"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "fc24ea43e0f3e407217be91deb02fdda8f02051b470d1898b879b86459953d33"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.workspaces/contents/ui/main.qml",
@@ -420,9 +420,9 @@
       "role": "Compact workspace indicator and desktop switching",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
-      "sha256": "70d81d27fa0711dd3eb149cafaf914c0927d974d78af01d4595af1e27cb35003"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
+      "sha256": "e02ef88327e4300195641a5d8d0167bdb9d0742f958a0ae200f3461774bc2f81"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.workspaces/metadata.json",
@@ -431,9 +431,9 @@
       "role": "KPlugin package metadata for the workspaces applet",
       "kind": "metadata",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "KPlugin metadata declares GPL-2.0+ and author label \"Dark Forest local\"; no external provenance record or file-level copyright header.",
-      "sha256": "c60a098621692a6aea916e74b334a7303a74b21532f29e903e9c3adbc40ebfaf"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "KPlugin metadata declares MIT and author NeonMC23; repository LICENSE applies; Copyright (c) 2026 NeonMC23.",
+      "sha256": "a83ce07bc67ecd1d8a3fbace271a828f42efef1a728abbb181e53464ad0a7298"
     },
     {
       "path": "plasma/topbar/TopBarStyle.qml",
@@ -442,9 +442,9 @@
       "role": "Shared Kirigami-derived Top Bar layout and color tokens",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; outside applet package metadata; owner confirmation required.",
-      "sha256": "a1eed749f9bb7fe9dbd4f7471775070bbaa80fdacfd0b57ba77655e17e5c4d5c"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); original shared styles covered by repository LICENSE.",
+      "sha256": "7809acefa45fa05fdd852b80d15c594900333b047eaadeb06187543306ad3ce9"
     },
     {
       "path": "plasma/topbar/TrayStyle.qml",
@@ -453,9 +453,13 @@
       "role": "Tray tokens inheriting TopBarStyle",
       "kind": "source",
       "publicInclusion": "candidate",
-      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
-      "licenseProvenance": "No file-level copyright or license header; outside applet package metadata; owner confirmation required.",
-      "sha256": "54213c89ba7a255c1712250fd5034b036b0d87c2031a8adae979c18be1a983f1"
+      "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); original shared styles covered by repository LICENSE.",
+      "sha256": "b89e13772f4e965485ca6d781cdbf1b1e585cdc7a8994b552ff177c2e9727cc7"
     }
-  ]
+  ],
+  "revision": "milestone-2.2",
+  "revisionDate": "2026-12-26",
+  "historicalBaselineCommit": "f19c1fb5c826afd9ce84d11a479d6fb68de66df9",
+  "revisionNote": "Checksums and licenseProvenance refreshed in Milestone 2.2 after MIT formalization added SPDX/copyright notices and updated canonical applet metadata/license declarations. The pre-MIT Milestone 0 baseline remains preserved in Git history; live installed Plasma files were not modified."
 }
