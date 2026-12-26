@@ -23,6 +23,11 @@ def default_state_root() -> Path:
 
 
 def default_config_root() -> Path:
+    configured = os.environ.get("XDG_CONFIG_HOME")
+    if configured:
+        path = Path(configured)
+        if path.is_absolute():
+            return path
     return Path.home() / ".config"
 
 

@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -39,6 +40,7 @@ from tools.desksetup.domains.base import (  # noqa: E402
 )
 from tools.desksetup.platform_profile import (  # noqa: E402
     PlatformProfile,
+    default_config_root,
     detect_platform,
 )
 from tools.desksetup.state import StateLayout  # noqa: E402
@@ -898,6 +900,15 @@ class DesksetupCliTests(unittest.TestCase):
         self.assertEqual(unknown.desktop, "unknown")
         self.assertEqual(unknown.session_type, "unknown")
         self.assertFalse(unknown.is_plasma)
+
+        with tempfile.TemporaryDirectory(prefix="desksetup-xdg-config-") as tmp:
+            custom = Path(tmp) / "config root with spaces"
+            with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(custom)}):
+                self.assertEqual(default_config_root(), custom)
+            with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": "relative/path"}):
+                self.assertEqual(default_config_root(), Path.home() / ".config")
+            with mock.patch.dict(os.environ, {}, clear=True):
+                self.assertEqual(default_config_root(), Path.home() / ".config")
 
         with tempfile.TemporaryDirectory(prefix="desksetup-cli-state-") as tmp:
             layout = StateLayout(Path(tmp))
