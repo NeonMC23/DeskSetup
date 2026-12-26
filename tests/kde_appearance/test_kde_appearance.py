@@ -884,7 +884,7 @@ class KdeAppearanceTests(unittest.TestCase):
         ):
             self.assertNotIn(stale, doc)
         self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")
-        self.assertNotIn("/tmp/opencode", doc)
+        self.assertNotIn("/tmp/" + "opencode", doc)
         self.assertNotIn("20261226T120304Z", doc)
         self.assertIn("docs/kde-appearance.md", readme)
         self.assertIn("global CLI on 2026-12-26", readme)
