@@ -1,16 +1,18 @@
 # Dark Forest Top Bar — Repository Source and Validation
 
-Status: **Milestone 2 build/staging pipeline complete; Milestone 2.2 MIT
-licensing formalized; Phase 12 Active Window Indicator source implemented.**
-The repository contains the canonical source for the Dark Forest Top Bar files
-including the dedicated left-section active-window applet, an isolated
-build/staging pipeline, and the repository MIT license. Installation,
-deployment, backup/restore commands, layout application, and live Plasma
-changes are not implemented.
+Status: **Top Bar lifecycle integration implemented (Milestone 2.3); MIT
+licensing formalized; Phase 12 Active Window Indicator implemented.** The
+repository contains the canonical Dark Forest Top Bar source, isolated
+build/staging pipeline, and a Top Bar-specific lifecycle for install, update,
+backup, restore, verification, status, recovery, and dry-run planning.
+The live Plasma environment remains unchanged pending review and explicit
+deployment authorization; automatic panel editing is not implemented.
 
 The Milestone 0 inventory and governance snapshot remain in
 [`topbar-baseline.md`](topbar-baseline.md) and
-[`topbar-source-inventory.json`](topbar-source-inventory.json).
+[`topbar-source-inventory.json`](topbar-source-inventory.json). Lifecycle
+architecture, backup/restore format, recovery, and panel integration guidance
+are detailed in [`topbar-lifecycle.md`](topbar-lifecycle.md).
 
 ## Repository source layout
 
@@ -228,6 +230,39 @@ variable toolchain metadata, and generated binaries are confined to the
 staging directory. `clean` refuses to remove non-staging directories and
 cannot remove the canonical source tree or protected repository directories.
 
+## Lifecycle integration
+
+The Top Bar-specific lifecycle tool is `tools/topbar/lifecycle.py`. It reuses
+`tools/topbar/build_stage.py` for builds/validation and supports:
+
+```sh
+python3 tools/topbar/lifecycle.py build
+python3 tools/topbar/lifecycle.py validate
+python3 tools/topbar/lifecycle.py status
+python3 tools/topbar/lifecycle.py install --dry-run
+python3 tools/topbar/lifecycle.py install
+python3 tools/topbar/lifecycle.py update --dry-run
+python3 tools/topbar/lifecycle.py update
+python3 tools/topbar/lifecycle.py backup --label <label>
+python3 tools/topbar/lifecycle.py verify
+python3 tools/topbar/lifecycle.py restore --backup <backup-dir> --dry-run
+python3 tools/topbar/lifecycle.py restore --backup <backup-dir>
+python3 tools/topbar/lifecycle.py recover --dry-run
+python3 tools/topbar/lifecycle.py recover
+```
+
+It manages exact manifest-owned files under `~/.local/share/plasma/` and
+tracks ownership/backups under `~/.local/state/desksetup/topbar/`, without
+broad deletion or panel/config editing. Unmanaged Plasma files/applets are
+preserved; conflicts require explicit `--adopt-existing` authorization; safe
+updates use verified backups, transaction journals, per-file atomic writes,
+automatic rollback on failure, and post-deploy checksum verification.
+Backups contain only managed Top Bar files and manifest/installation metadata,
+never panel IDs, activity UUIDs, weather location, or personal paths. Live
+deployment has not been executed; see
+[`topbar-lifecycle.md`](topbar-lifecycle.md) for the full lifecycle contract
+and manual panel-integration procedure.
+
 ## Static validation
 
 Run the repository-only Milestone 1 and Milestone 2 test suites from the
@@ -238,6 +273,7 @@ python3 tests/topbar/static/test_topbar_sources.py
 python3 tests/topbar/static/test_topbar_licensing.py
 python3 tests/topbar/activewindow/test_topbar_activewindow.py
 python3 tests/topbar/build/test_topbar_staging.py
+python3 tests/topbar/lifecycle/test_topbar_lifecycle.py
 ```
 
 The static suite uses only the repository tree and Python standard library; it
@@ -272,15 +308,18 @@ live Plasma state.
 
 ## Boundaries and next steps
 
-- Repository sources are authoritative; installed Plasma packages remain
-  unmanaged deployment targets until future Milestones.
-- Do not run installation/deployment tooling, edit live Plasma files, or
-  restart Plasma as part of source/validation work.
+- Repository sources are authoritative; the lifecycle tool is the managed
+  deployment path for the five Top Bar applets and shared styles.
+- Implementation and tests use isolated temporary target/state roots only.
+  Do not run a live deployment or modify panel configuration until the user
+  reviews the dry-run report and explicitly authorizes it.
+- Automatic panel editing is intentionally unsupported; use the reversible
+  manual Edit Mode procedure in `docs/topbar-lifecycle.md`.
 - Generated binaries and MOC output are permitted only under the git-ignored
-  staging directory and must never be committed or placed in the canonical
-  source tree.
-- Milestone 2 staging is local build/package validation only; it must not be
-  treated as a release or distribution. The launcher SVG remains excluded and
-  unresolved; any future binary distribution must separately address
-  third-party dependency notices/obligations.
-- Phase 12 remains unstarted.
+  staging directory (or managed deployment targets when explicitly authorized)
+  and must never be committed to the repository.
+- Local lifecycle state/backups stay outside the repository; private user
+  data and machine-specific panel/weather state are excluded.
+- The launcher SVG remains excluded and unresolved; any binary redistribution
+  must separately address third-party dependency notices/obligations.
+- The global DeskSetup CLI Milestone 3 is not started.

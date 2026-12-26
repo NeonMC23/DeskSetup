@@ -387,7 +387,8 @@
         "docs/migration.md",
         "docs/topbar-baseline.md",
         "docs/topbar-source-inventory.json",
-        "docs/topbar.md"
+        "docs/topbar.md",
+        "docs/topbar-lifecycle.md"
       ],
       "kind": "documentation",
       "declaredLicense": "MIT via repository LICENSE (original DeskSetup documentation; historical sections retain superseded GPL-2.0+ audit references as history)",
@@ -461,7 +462,9 @@
         "tests/topbar/build/test_topbar_staging.py",
         "tests/topbar/static/test_topbar_licensing.py",
         "tests/topbar/activewindow/ActiveWindowTests.qml",
-        "tests/topbar/activewindow/test_topbar_activewindow.py"
+        "tests/topbar/activewindow/test_topbar_activewindow.py",
+        "tools/topbar/lifecycle.py",
+        "tests/topbar/lifecycle/test_topbar_lifecycle.py"
       ],
       "kind": "repository-tooling",
       "declaredLicense": "MIT (SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23 in desksetup, tools, and tests; repository LICENSE)",
