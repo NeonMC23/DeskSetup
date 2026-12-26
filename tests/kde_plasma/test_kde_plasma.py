@@ -195,7 +195,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
         registry = builtin_registry()
         self.assertEqual(
             registry.ids(),
-            ("topbar", "kde-appearance", "dolphin", "kde-plasma", "dock"),
+            ("topbar", "kde-appearance", "dolphin", "kde-plasma", "dock", "ghostty"),
         )
         domain = registry.require("kde-plasma")
         self.assertEqual(
@@ -229,11 +229,11 @@ class KdePlasmaDomainTests(unittest.TestCase):
             payload = json.loads(out.getvalue())
             self.assertEqual(
                 [item["id"] for item in payload["domains"]],
-                ["topbar", "kde-appearance", "dolphin", "kde-plasma", "dock"],
+                ["topbar", "kde-appearance", "dolphin", "kde-plasma", "dock", "ghostty"],
             )
             self.assertEqual(
                 [item["status"] for item in payload["domains"]],
-                ["supported", "supported", "supported", "supported", "supported"],
+                ["supported", "supported", "supported", "supported", "supported", "supported"],
             )
             kp = payload["domains"][3]
             self.assertEqual(kp["id"], "kde-plasma")
@@ -939,13 +939,13 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertNotIn(stale, doc)
         self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")
         self.assertNotIn("/tmp/" + "opencode", doc)
-        self.assertIn("0.9.0-milestone9", cli_doc)
-        self.assertIn("five fully integrated", cli_doc)
+        self.assertIn("0.10.0-milestone10", cli_doc)
+        self.assertIn("six fully integrated", cli_doc)
         self.assertIn("KDE / Plasma integration", cli_doc)
         self.assertIn("kde_plasma.py", cli_doc)
         self.assertIn("tests/kde_plasma/test_kde_plasma.py", cli_doc)
-        self.assertIn("0.9.0-milestone9", readme)
-        self.assertIn("Five domains are genuinely supported today", readme)
+        self.assertIn("0.10.0-milestone10", readme)
+        self.assertIn("Six domains are genuinely supported today", readme)
         self.assertIn("kde-plasma", readme)
         self.assertIn("docs/kde-plasma.md", readme)
         self.assertIn("docs/kde-plasma.md", migration)

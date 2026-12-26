@@ -9,7 +9,7 @@ Subdirectories:
 - `kde/` — portable KDE/Plasma settings.
 - `dolphin/` — Dolphin preferences and stylesheet.
 - `dock/` — Dark Forest dock QML + native Plasma Task Manager plugin build sources.
-- `ghostty/` — Ghostty terminal configuration.
+- `ghostty/` — reviewed portable Ghostty terminal configuration and manifest.
 - `shell/` — portable shell, prompt, and tooling configuration.
 - `hardware/` — hardware/display/device-specific fragments, kept separate and
   never applied automatically.

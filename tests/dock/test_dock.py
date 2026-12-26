@@ -660,7 +660,7 @@ class DockDomainTests(unittest.TestCase):
         registry = builtin_registry()
         self.assertEqual(
             registry.ids(),
-            ("topbar", "kde-appearance", "dolphin", "kde-plasma", "dock"),
+            ("topbar", "kde-appearance", "dolphin", "kde-plasma", "dock", "ghostty"),
         )
         domain = registry.require(DOMAIN_ID)
         self.assertEqual(list(domain.descriptor.capabilities), [
@@ -1053,7 +1053,7 @@ class DockDomainTests(unittest.TestCase):
 
 
     def test_13_documentation_and_version_invariants(self):
-        self.assertEqual(__version__, "0.9.0-milestone9")
+        self.assertEqual(__version__, "0.10.0-milestone10")
         doc = (REPO / "docs/dock.md").read_text(encoding="utf-8")
         cli_doc = (REPO / "docs/cli.md").read_text(encoding="utf-8")
         readme = (REPO / "README.md").read_text(encoding="utf-8")
@@ -1075,14 +1075,14 @@ class DockDomainTests(unittest.TestCase):
         self.assertNotIn("Containments][300", doc)
         self.assertNotIn("299", doc)
         self.assertNotIn("300", doc)
-        self.assertIn("0.9.0-milestone9", cli_doc)
-        self.assertIn("five fully integrated", cli_doc)
+        self.assertIn("0.10.0-milestone10", cli_doc)
+        self.assertIn("six fully integrated", cli_doc)
         self.assertIn("Dock integration", cli_doc)
         self.assertIn("--lib-root", cli_doc)
         self.assertIn("domains/dock.py", cli_doc)
         self.assertIn("tests/dock/test_dock.py", cli_doc)
-        self.assertIn("0.9.0-milestone9", readme)
-        self.assertIn("Five domains are genuinely supported today", readme)
+        self.assertIn("0.10.0-milestone10", readme)
+        self.assertIn("Six domains are genuinely supported today", readme)
         self.assertIn("docs/dock.md", readme)
         self.assertIn("configurations/dock/resources/", readme)
         self.assertIn("GPL-2.0-or-later", readme)

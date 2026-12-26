@@ -1,8 +1,8 @@
 # Ghostty Configuration Domain (Milestone 10)
 
-Status: **Scope and accepted design decisions defined; implementation and
-isolated verification follow in this milestone. No live Ghostty deployment has
-been performed.**
+Status: **Implemented as the sixth DeskSetup management domain in Milestone 10;
+isolated build/validation and lifecycle tests pass. Live deployment through
+DeskSetup is pending explicit user approval.**
 
 ## Purpose and ownership
 

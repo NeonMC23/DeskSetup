@@ -117,9 +117,11 @@ manifests, backups, rollback, and recovery; see `docs/cli.md` and
   excluded. Portable Dolphin QSS activation is managed through the wrapper and
   user-level `org.kde.dolphin.desktop` override described in
   `docs/dolphin-activation.md`; the system desktop entry/package is untouched.
-- `~/.config/ghostty/config` — portable terminal appearance/behavior settings
-  for `configurations/ghostty/`; clean duplicate entries and route palette colors
-  through a future adapter.
+- `~/.config/ghostty/config` — reviewed portable Ghostty terminal settings
+  managed by the `ghostty` domain; alternate `config.ghostty` active settings
+  are a hard deployment conflict, fonts/themes/shell configuration remain
+  excluded, and palette provenance caveats are documented in
+  `docs/ghostty.md`.
 - `~/.config/starship.toml`, `~/.config/fastfetch/config.jsonc`, and the
   portable prompt/tooling subset of `~/.bashrc`/`~/.zshrc` — candidates for
   `configurations/shell/`; exclude personal `PATH` entries, toolchain paths, and

@@ -9,12 +9,12 @@ general-purpose configuration management framework.
 - Repository: <https://github.com/NeonMC23/DeskSetup>
 - Clone: `git clone https://github.com/NeonMC23/DeskSetup.git`
 
-The **global DeskSetup CLI** (`./desksetup`, version `0.9.0-milestone9`)
-provides a unified, domain-aware interface with five integrated management
+The **global DeskSetup CLI** (`./desksetup`, version `0.10.0-milestone10`)
+provides a unified, domain-aware interface with six integrated management
 domains: **Top Bar** (`topbar`, Milestone 3), **KDE Appearance**
 (`kde-appearance`, Milestone 4), **Dolphin** (`dolphin`, Milestones 6–7),
-**KDE / Plasma Settings** (`kde-plasma`, Milestone 8), and **Dock** (`dock`,
-Milestone 9).
+**KDE / Plasma Settings** (`kde-plasma`, Milestone 8), **Dock** (`dock`,
+Milestone 9), and **Ghostty** (`ghostty`, Milestone 10).
 Other Dark Forest files remain migration candidates, and the repository never
 modifies the live desktop automatically.
 
@@ -49,7 +49,7 @@ DeskSetup/
 │   ├── kde/
 │   ├── dolphin/            # Reviewed Dolphin manifest + source assets
 │   ├── dock/               # Dock QML + native plugin build sources
-│   ├── ghostty/
+│   ├── ghostty/            # Reviewed portable Ghostty terminal config
 │   ├── shell/
 │   └── hardware/           # Hardware/display/device-specific fragments
 ├── tools/                  # Global CLI architecture and domain implementations
@@ -79,10 +79,10 @@ Top-level directories:
 - `tools/topbar/` — existing Top Bar build/staging and lifecycle tooling.
 - `themes/dark-forest/kde-appearance/` — narrow reviewed KDE appearance
   resources and explicit ownership manifest.
-- `tests/` — isolated Top Bar, KDE appearance, Dolphin, dock, and global CLI
-  test suites.
-- `docs/` — CLI, KDE appearance, Dolphin, dock, metadata conventions, and
-  migration notes.
+- `tests/` — isolated Top Bar, KDE appearance, Dolphin, dock, Ghostty and
+  global CLI test suites.
+- `docs/` — CLI, KDE appearance, Dolphin, dock, Ghostty, metadata conventions,
+  and migration notes.
 - `desksetup` — unified global CLI entry point.
 - `docs/cli.md` — CLI architecture, commands, statuses, safety, and examples.
 - `docs/kde-appearance.md` — KDE appearance inventory, provenance/licensing,
@@ -95,6 +95,8 @@ Top-level directories:
   compatibility, lifecycle, and examples.
 - `docs/dock.md` — dock provenance/licensing, compatibility, portable plugin
   build, deployment, lifecycle, safety and clean-machine prerequisites.
+- `docs/ghostty.md` — Ghostty scope, accepted settings, external dependencies,
+  alternate-config conflict protection, lifecycle and acceptance checklist.
 - `docs/metadata.md` — minimal theme and palette metadata formats.
 - `docs/migration.md` — portability/private-data boundaries and migration
   candidates.
@@ -131,9 +133,14 @@ management and domain-aware operations:
 ./desksetup build --domain dock
 ./desksetup install --domain dock --dry-run
 ./desksetup verify --domain dock
+
+./desksetup status --domain ghostty
+./desksetup build --domain ghostty
+./desksetup install --domain ghostty --dry-run
+./desksetup verify --domain ghostty
 ```
 
-Five domains are genuinely supported today:
+Six domains are genuinely supported today:
 
 - **Top Bar (`topbar`)** — preserves the existing ownership, checksum, conflict,
   backup, rollback, recovery, and manual-panel-integration safeguards.
@@ -158,6 +165,13 @@ Five domains are genuinely supported today:
   domain supports Plasma 6.8.4 + Qt 6.12.x + KF6 6.33.x initially and includes
   compatibility rejection, transactional lifecycle, adoption conflicts,
   rollback and recovery.
+- **Ghostty (`ghostty`)** — manages one reviewed portable Ghostty configuration
+  file at `ghostty/config` with the accepted inline Forest Retro palette,
+  font fallback order/size/style and 124×30 initial-window behavior. It checks
+  Ghostty availability/version and validates staged config with Ghostty's own
+  commands, and blocks deployment if `ghostty/config.ghostty` contains active
+  overriding settings. Fonts, themes, shell configuration and runtime state are
+  excluded.
 
 Other desktop components (broader KDE/Plasma configuration outside the reviewed
 subsets, other applications, shell, theme/palette adapters, machine profiles)
@@ -172,7 +186,9 @@ activation/deployment evidence in [`docs/dolphin-activation.md`](docs/dolphin-ac
 portable KDE/Plasma settings are documented in
 [`docs/kde-plasma.md`](docs/kde-plasma.md); the dock domain, upstream source
 provenance, compatibility and deployment architecture are documented in
-[`docs/dock.md`](docs/dock.md). See [`docs/cli.md`](docs/cli.md) for
+[`docs/dock.md`](docs/dock.md); the Ghostty domain scope, external
+dependencies, conflict protection and validation workflows are documented in
+[`docs/ghostty.md`](docs/ghostty.md). See [`docs/cli.md`](docs/cli.md) for
 the complete command/option reference, domain registration contract, status
 model, JSON output, exit codes, and safety boundaries.
 
@@ -200,21 +216,25 @@ not bundled and retain their own licenses; DeskSetup's MIT grant does not
 relicense them. The vendored dock Task Manager sources retain their upstream
 KDE `GPL-2.0-or-later` / `LGPL-2.0-or-later` terms (with bundled license
 texts), and vendored extra-cmake-modules build modules retain their BSD/CC0/MIT
-terms. The excluded launcher SVG is not included and is not licensed under
-MIT. Colloid icon/cursor themes are external `GPL-3.0-or-later` packages, not
-repository assets. See [`docs/topbar-licensing.md`](docs/topbar-licensing.md),
-[`docs/kde-appearance.md`](docs/kde-appearance.md), [`docs/dolphin.md`](docs/dolphin.md)
-and [`docs/dock.md`](docs/dock.md) for scope, dependency notes, and remaining
-caveats.
+terms. The Ghostty configuration is a cleaned DeskSetup asset; its inline
+“Everforest x Gruvbox” palette name is retained without invented attribution,
+and Ghostty itself, Noto fonts and manually installed Iosevka NF remain
+external dependencies with their own (in Iosevka NF's case, unresolved)
+provenance/licensing. The excluded launcher SVG is not included and is not
+licensed under MIT. Colloid icon/cursor themes are external `GPL-3.0-or-later`
+packages, not repository assets. See [`docs/topbar-licensing.md`](docs/topbar-licensing.md),
+[`docs/kde-appearance.md`](docs/kde-appearance.md), [`docs/dolphin.md`](docs/dolphin.md),
+[`docs/dock.md`](docs/dock.md) and [`docs/ghostty.md`](docs/ghostty.md) for scope,
+dependency notes, and remaining caveats.
 
 ## Status
 
-- Global CLI architecture and command interface implemented (Milestones 3–9,
-  `0.9.0-milestone9`): status, build, validate, install, update, backup,
+- Global CLI architecture and command interface implemented (Milestones 3–10,
+  `0.10.0-milestone10`): status, build, validate, install, update, backup,
   verify, restore, and recover with domain-aware selection, dry-run support,
   human/JSON output, and explicit exit codes.
-- **Supported domains:** `topbar`, `kde-appearance`, `dolphin`, `kde-plasma`, and
-  `dock`.
+- **Supported domains:** `topbar`, `kde-appearance`, `dolphin`, `kde-plasma`,
+  `dock`, and `ghostty`.
   - The Dark Forest Top Bar source (five applets including Active Window
     Indicator, plus shared styles) and its build/staging/lifecycle tooling are
     integrated; see [`docs/topbar.md`](docs/topbar.md) and
@@ -239,6 +259,11 @@ caveats.
     drop-in; implementation and tests are complete and isolated, with live
     deployment through the global CLI pending explicit approval. See
     [`docs/dock.md`](docs/dock.md).
+  - Ghostty manages one reviewed portable configuration file with the accepted
+    inline palette, fallback font order, size/style and 124×30 window target,
+    using Ghostty validation and alternate-config conflict protection; live
+    deployment through the global CLI is pending explicit approval. See
+    [`docs/ghostty.md`](docs/ghostty.md).
 - **Future domains:** CachyOS/system profiles, broader KDE Plasma/KWin
   configuration outside the reviewed appearance/settings subsets,
   panels/widgets, other applications beyond the narrow Dolphin subset, shell

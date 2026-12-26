@@ -243,7 +243,7 @@ class DolphinDomainTests(unittest.TestCase):
 
     def test_02_global_cli_five_domain_status_and_registration(self):
         registry = builtin_registry()
-        self.assertEqual(registry.ids(), ("topbar", "kde-appearance", "dolphin", "kde-plasma", "dock"))
+        self.assertEqual(registry.ids(), ("topbar", "kde-appearance", "dolphin", "kde-plasma", "dock", "ghostty"))
         dolphin = registry.require("dolphin")
         self.assertEqual(
             list(dolphin.descriptor.capabilities),
@@ -272,11 +272,11 @@ class DolphinDomainTests(unittest.TestCase):
             payload = json.loads(out.getvalue())
             self.assertEqual(
                 [item["id"] for item in payload["domains"]],
-                ["topbar", "kde-appearance", "dolphin", "kde-plasma", "dock"],
+                ["topbar", "kde-appearance", "dolphin", "kde-plasma", "dock", "ghostty"],
             )
             self.assertEqual(
                 [item["status"] for item in payload["domains"]],
-                ["supported", "supported", "supported", "supported", "supported"],
+                ["supported", "supported", "supported", "supported", "supported", "supported"],
             )
             dolphin_payload = payload["domains"][2]
             self.assertEqual(dolphin_payload["id"], "dolphin")
@@ -871,8 +871,8 @@ class DolphinDomainTests(unittest.TestCase):
             self.assertNotIn(stale, doc)
         self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")
         self.assertNotIn("/tmp/" + "opencode", doc)
-        self.assertIn("0.9.0-milestone9", cli_doc)
-        self.assertIn("five fully integrated", cli_doc)
+        self.assertIn("0.10.0-milestone10", cli_doc)
+        self.assertIn("six fully integrated", cli_doc)
         for text in (cli_doc, readme, migration):
             self.assertIn("dolphin", text.lower())
         self.assertIn("dolphin.md", cli_doc)
@@ -881,7 +881,8 @@ class DolphinDomainTests(unittest.TestCase):
         self.assertIn("docs/dolphin.md", migration)
         self.assertIn("docs/dolphin-activation.md", migration)
         self.assertIn("Dolphin (`dolphin`)", cli_doc)
-        self.assertIn("**Supported domains:** `topbar`, `kde-appearance`, `dolphin`, `kde-plasma`, and", readme)
+        self.assertIn("**Supported domains:** `topbar`, `kde-appearance`, `dolphin`, `kde-plasma`,", readme)
+        self.assertIn("`dock`, and `ghostty`", readme)
 
     def test_09_manifest_boundaries_reject_overbroad_or_external_content(self):
         def expect_invalid(mutator):

@@ -1,11 +1,12 @@
 # DeskSetup Global CLI (Milestone 3)
 
-Status: **Global CLI architecture implemented with five fully integrated
+Status: **Global CLI architecture implemented with six fully integrated
 management domains: `topbar` (Milestone 3), `kde-appearance` (Milestone 4),
 `dolphin` (Milestones 6–7, including portable QSS activation), `kde-plasma`
-(Milestone 8, portable KDE/Plasma settings), and `dock` (Milestone 9, portable
-native Task Manager plugin with embedded Dark Forest dock QML).** Version:
-`0.9.0-milestone9` (development milestone; no release artifact is created).
+(Milestone 8, portable KDE/Plasma settings), `dock` (Milestone 9, portable
+native Task Manager plugin with embedded Dark Forest dock QML), and `ghostty`
+(Milestone 10, reviewed portable Ghostty terminal configuration).** Version:
+`0.10.0-milestone10` (development milestone; no release artifact is created).
 
 The repository-root `desksetup` executable is the unified entry point. It
 reuses the existing Top Bar lifecycle under `tools/topbar/` and adds the narrow
@@ -31,13 +32,15 @@ tools/desksetup/
     ├── dolphin.py                Dolphin asset/settings adapter
     ├── kde_plasma.py             portable KDE/Plasma settings adapter
     ├── dock.py                   dock plugin/systemd lifecycle adapter
-    └── dock_build.py             portable dock plugin build/compatibility checks
+    ├── dock_build.py             portable dock plugin build/compatibility checks
+    └── ghostty.py                Ghostty config validation/conflict adapter
 tools/topbar/lifecycle.py         existing canonical Top Bar lifecycle
 tools/topbar/build_stage.py       existing canonical Top Bar build pipeline
 themes/dark-forest/kde-appearance/  reviewed KDE appearance resources + manifest
 configurations/dolphin/resources/   reviewed Dolphin manifest + activation assets
 configurations/kde-plasma/resources/ reviewed keys-only KDE/Plasma manifest
 configurations/dock/resources/   dock QML + native Task Manager plugin sources
+configurations/ghostty/resources/ reviewed portable Ghostty config + manifest
 ```
 
 Responsibilities stay separated:
@@ -123,8 +126,9 @@ The `topbar` domain additionally accepts these canonical staging overrides on
 
 These correspond directly to the existing `tools/topbar/lifecycle.py` options;
 the direct lifecycle tool remains available for domain-specific use. The
-`kde-appearance`, `dolphin`, `kde-plasma`, and `dock` domains deliberately use
-their canonical ownership manifests and reject those Top Bar-specific overrides.
+`kde-appearance`, `dolphin`, `kde-plasma`, `dock`, and `ghostty` domains
+deliberately use their canonical ownership manifests and reject those Top
+Bar-specific overrides.
 
 ## Domain selection and status
 
@@ -343,6 +347,46 @@ Example:
 ./desksetup restore --domain dock --backup <backup-dir> --dry-run
 ```
 
+
+## Ghostty integration
+
+The `ghostty` domain is implemented in `tools/desksetup/domains/ghostty.py`
+and registered beside the existing five domains. It uses
+`tools/desksetup/managed_resources.py` for one static config-root resource:
+
+- `<config-root>/ghostty/config` (mode `0644`), built from
+  `configurations/ghostty/resources/config` with the accepted fallback font
+  order (`JetBrains Mono`, `Iosevka NF`), `font-style = Medium`,
+  `font-size = 10`, inline Forest Retro palette, block cursor/selection,
+  `124×30` initial-window target, opacity/blur, padding and GTK tab/toolbar
+  settings;
+- canonical manifest `configurations/ghostty/resources/manifest.json` with
+  checksum, provenance, external prerequisites and Ghostty validation metadata.
+
+Ghostty is checked for availability/version without automatic installation.
+When available, build/validate/install/update use `ghostty +validate-config` and
+`ghostty +show-config` in isolated temporary `HOME`/`XDG_CONFIG_HOME` trees.
+Before deployment, active non-comment settings in the alternate
+`<config-root>/ghostty/config.ghostty` file are reported as a hard conflict;
+comments-only templates are allowed, and the alternate file is never modified,
+adopted or deleted. `config.backup` and shell/font/theme configuration are
+excluded. See [`ghostty.md`](ghostty.md) for accepted settings, font fallback
+and external dependencies, licensing caveats, exclusions, lifecycle and manual
+acceptance checklist.
+
+Example:
+
+```sh
+./desksetup status --domain ghostty --json
+./desksetup build --domain ghostty
+./desksetup validate --domain ghostty
+./desksetup install --domain ghostty --dry-run
+./desksetup install --domain ghostty --dry-run --adopt-existing
+./desksetup verify --domain ghostty
+./desksetup backup --domain ghostty --label pre-change
+./desksetup restore --domain ghostty --backup <backup-dir> --dry-run
+```
+
 ## Dry-run and execution semantics
 
 - `install`, `update`, `restore`, and `recover` require an explicit command
@@ -373,7 +417,7 @@ Success JSON for operations has this shape:
 {
   "schemaVersion": 1,
   "command": "verify",
-  "version": "0.9.0-milestone9",
+  "version": "0.10.0-milestone10",
   "ok": true,
   "exitCode": 0,
   "dryRun": false,
@@ -456,6 +500,11 @@ Genuinely supported today:
   compatibility checks and transaction safety; panel/applet layout, pinned
   launchers, system plugin directories and unrelated systemd resources are
   excluded.
+- **Ghostty (`ghostty`)**: build/validate a single reviewed config-root file
+  with Ghostty's own validation and effective-configuration inspection, block
+  active alternate `config.ghostty` overrides, and run status, install, update,
+  backup, verify, restore, and recovery for the accepted terminal config;
+  fonts, themes, shell configuration and runtime state are excluded.
 
 Not yet implemented as management domains:
 
@@ -463,9 +512,10 @@ Not yet implemented as management domains:
 - Broader KDE Plasma/KWin configuration outside the reviewed appearance/settings
   subsets (panels, widgets, activities, fonts, wallpaper, display/output state,
   look-and-feel aggregation).
-- Other applications and application-specific preferences beyond the narrow
-  Dolphin subset (for example Dolphin `KFileDialog Settings`/`dolphinui.rc`,
-  Ghostty, terminal, shell, and Fastfetch).
+- Other applications and application-specific preferences beyond the reviewed
+  Dolphin and Ghostty subsets (for example Dolphin
+  `KFileDialog Settings`/`dolphinui.rc`, and broader terminal, shell and
+  Fastfetch configuration).
 - Shell environment (Bash, ble.sh, Starship, Fastfetch) and user tools.
 - Theme/palette adapters beyond the reviewed KDE appearance/Dolphin subset,
   icon/cursor asset package management, palette-token QSS generation, and
@@ -477,6 +527,7 @@ Not yet implemented as management domains:
 python3 tests/cli/test_desksetup_cli.py
 python3 tests/desksetup/test_managed_resources.py
 python3 tests/dock/test_dock.py
+python3 tests/ghostty/test_ghostty.py
 python3 tests/dolphin/test_dolphin.py
 python3 tests/dolphin/test_dolphin_activation.py
 python3 tests/kde_plasma/test_kde_plasma.py
@@ -502,5 +553,9 @@ checks, accepted QML regression tokens, portable CMake/ECM plugin builds,
 compatibility rejection, toolchain failure cleanup, generated artifact and
 drop-in validation, spaces/HOME/XDG path handling, scoped systemd conflict
 detection, adoption/backup/restore including absence, rollback, interrupted
-recovery, and five-domain coexistence. No automated suite touches the live
-desktop.
+recovery, and multi-domain coexistence. The Ghostty suite adds reviewed-config
+and manifest checks, Ghostty `+validate-config`/`+show-config` validation in
+isolated XDG/HOME roots, missing-prerequisite failures, active alternate-config
+conflict detection, comments/escaped-value parser coverage, spaces and
+arbitrary XDG paths, lifecycle/adoption/backup/restore/rollback/recovery and
+six-domain coexistence. No automated suite touches the live desktop.
