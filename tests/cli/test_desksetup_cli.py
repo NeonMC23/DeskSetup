@@ -383,11 +383,11 @@ class DesksetupCliTests(unittest.TestCase):
             ])
             self.assertEqual(
                 [item["id"] for item in all_domains["domains"]],
-                ["topbar", "kde-appearance", "dolphin"],
+                ["topbar", "kde-appearance", "dolphin", "kde-plasma"],
             )
             self.assertEqual(
                 [item["status"] for item in all_domains["domains"]],
-                ["supported", "supported", "supported"],
+                ["supported", "supported", "supported", "supported"],
             )
             self.assertFalse(target.exists())
             self.assertFalse(state.exists())
@@ -909,7 +909,7 @@ class DesksetupCliTests(unittest.TestCase):
                     layout.domain_dir(invalid)
 
         registry = builtin_registry()
-        self.assertEqual(registry.ids(), ("topbar", "kde-appearance", "dolphin"))
+        self.assertEqual(registry.ids(), ("topbar", "kde-appearance", "dolphin", "kde-plasma"))
         for domain_id in registry.ids():
             domain = registry.require(domain_id)
             self.assertEqual(

@@ -242,7 +242,7 @@ class DolphinDomainTests(unittest.TestCase):
 
     def test_02_global_cli_three_domain_status_and_registration(self):
         registry = builtin_registry()
-        self.assertEqual(registry.ids(), ("topbar", "kde-appearance", "dolphin"))
+        self.assertEqual(registry.ids(), ("topbar", "kde-appearance", "dolphin", "kde-plasma"))
         dolphin = registry.require("dolphin")
         self.assertEqual(
             list(dolphin.descriptor.capabilities),
@@ -270,11 +270,11 @@ class DolphinDomainTests(unittest.TestCase):
             payload = json.loads(out.getvalue())
             self.assertEqual(
                 [item["id"] for item in payload["domains"]],
-                ["topbar", "kde-appearance", "dolphin"],
+                ["topbar", "kde-appearance", "dolphin", "kde-plasma"],
             )
             self.assertEqual(
                 [item["status"] for item in payload["domains"]],
-                ["supported", "supported", "supported"],
+                ["supported", "supported", "supported", "supported"],
             )
             dolphin_payload = payload["domains"][2]
             self.assertEqual(dolphin_payload["id"], "dolphin")
