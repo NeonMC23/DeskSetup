@@ -161,7 +161,9 @@ notes, and remaining caveats.
     integrated; see [`docs/topbar.md`](docs/topbar.md) and
     [`docs/topbar-lifecycle.md`](docs/topbar-lifecycle.md).
   - KDE Appearance manages the audited Forest color scheme, DarkForest Aurorae
-    decoration, and five explicit selection keys; see
+    decoration, and five explicit selection keys; it was deployed through the
+    global CLI on 2026-12-26 and visually accepted by the user (manual
+    acceptance evidence, current state only). See
     [`docs/kde-appearance.md`](docs/kde-appearance.md).
 - **Future domains:** CachyOS/system profiles, broader KDE Plasma/KWin
   configuration outside the reviewed appearance subset, panels/widgets,

@@ -1,12 +1,89 @@
 # KDE Appearance Domain (Milestone 4)
 
-Status: **KDE Appearance domain implemented and tested in isolation as the
-second global CLI management domain.** No live KDE appearance configuration
-was changed during this milestone.
+Status: **KDE Appearance domain implemented as the second global CLI
+management domain, deployed through the global CLI on 2026-12-26, and
+manually visually accepted.** Deployment adopted the 15 reviewed existing
+resources (10 files and 5 configuration keys) after previewing the exact plan
+and creating the required pre-install backup.
 
 The domain intentionally manages a narrow, reviewed subset of Dark Forest KDE
 appearance resources. It does not manage the whole Plasma desktop, panels,
 widgets, activities, fonts, wallpaper, or private user configuration.
+
+## Deployment and manual acceptance (2026-12-26)
+
+Deployment was performed through the global CLI, not by manually copying files
+or editing KDE configuration:
+
+```sh
+./desksetup install --domain kde-appearance --adopt-existing --use-existing-stage --json
+```
+
+Preparation and preview evidence:
+
+- Both external Colloid prerequisites were already installed
+  (`colloid-everforest-theme` and `colloid-cursors`, observed version
+  `2026.08.10-1`); no package installation or removal was performed.
+- The preview without adoption reported exactly 15 conflicts: the 10 reviewed
+  target files and 5 managed keys already existed as unmanaged resources.
+- The preview with `--adopt-existing --dry-run` reported exactly 15
+  replacement actions, 0 creates, 0 removals, 0 conflicts, and a required
+  pre-install backup. Its scope matched the declared 10 files and 5 keys.
+- The dry-run made no changes to the 99 audited baseline files and created no
+  live `kde-appearance` state or backup directory.
+
+Execution result:
+
+- Command exit: `0`; lifecycle result state `managed-ok`; package digest
+  `2803c0e6816b8c48224aeb8f226cd3a981230d66264a6e27904ce9b0834d533c`.
+- Applied actions: 10 file replacements and 5 key replacements; 0 creates,
+  0 removals, 0 conflicts.
+- Pre-install backup created under
+  `<state-root>/kde-appearance/backups/<backup-id>-pre-install/` with 15
+  entries (10 files plus 5 key states), all recorded as
+  `adopted-existing`, and content digest
+  `7ca5e1089c67a3cc236d923a0d027587236f7466a8317d0937b6ea730eb164da`.
+- Transaction journal cleared after verification; no pending or interrupted
+  operation remained.
+
+Post-deployment automated verification:
+
+- Global CLI status: `installed` / lifecycle state `managed-ok`; 10 managed
+  files, 5 managed settings, 1 backup, no pending recovery, no unmanaged
+  resources, no update available.
+- Global CLI verify: `10/10` files and `5/5` configuration keys verified;
+  no missing or modified resources.
+- Backup verify: 15/15 entries verified; backup file hashes and original key
+  values matched pre-deployment baseline records.
+- All 99 audited baseline files retained identical content; the three managed
+  KDE config files retained identical content (unrelated sections/keys were
+  untouched), and only the 10 managed asset files showed expected atomic-write
+  timestamp changes.
+- No unexpected target files or removals appeared; the unrelated
+  `Ant-Dark.colors` and `LayanLight.colors` files were preserved.
+- Top Bar remained unchanged: 45/45 managed files verified, its preserved
+  pre-install backup verified, and all 86 audited Top Bar files/state/backup
+  entries were unchanged.
+
+Manual visual acceptance (user-confirmed):
+
+- Date: 2026-12-26.
+- The user visually confirmed that the **Forest color scheme**, **DarkForest
+  window decoration**, **Colloid-Green-Everforest-Dark icon theme**, and
+  **Colloid-dark-cursors cursor theme** are all visually correct.
+- The user noted that the appearance may be changed in future; this acceptance
+  applies to the current deployed state only.
+- This is **manual acceptance evidence only**, not an automated test or CI
+  artifact. Automated suites verify files, checksums, config keys, backups,
+  restore/recovery, and preservation, not subjective visual appearance.
+- Because the deployed assets were byte-for-byte identical to the existing
+  live assets and all five effective KDE keys already had the same values,
+  Plasma already had these settings active; no logout/login or panel refresh
+  was required for this acceptance. A normal Plasma logout/login remains the
+  safest full-read fallback if settings are changed later.
+- No cursor size, fonts, wallpaper, panels, widgets, activities, Dolphin,
+  terminal, shell, package, driver, kernel, NVIDIA, or storage configuration
+  was modified.
 
 ## Managed resource inventory
 
