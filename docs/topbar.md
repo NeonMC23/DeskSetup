@@ -1,10 +1,12 @@
 # Dark Forest Top Bar — Repository Source and Validation
 
 Status: **Milestone 2 build/staging pipeline complete; Milestone 2.2 MIT
-licensing formalized.** The repository contains the canonical source for the
-approved Dark Forest Top Bar files, an isolated build/staging pipeline, and
-the repository MIT license. Installation, deployment, backup/restore commands,
-layout application, and live Plasma changes are not implemented.
+licensing formalized; Phase 12 Active Window Indicator source implemented.**
+The repository contains the canonical source for the Dark Forest Top Bar files
+including the dedicated left-section active-window applet, an isolated
+build/staging pipeline, and the repository MIT license. Installation,
+deployment, backup/restore commands, layout application, and live Plasma
+changes are not implemented.
 
 The Milestone 0 inventory and governance snapshot remain in
 [`topbar-baseline.md`](topbar-baseline.md) and
@@ -37,8 +39,20 @@ themes/dark-forest/plasma/
     │               │   dfaudio_plugin.cpp, qmldir
     ├── org.darkforest.topbar.tray/
     ├── org.darkforest.topbar.workspaces/
-    └── org.darkforest.topbar.showdesktop/
+    ├── org.darkforest.topbar.showdesktop/
+    └── org.darkforest.topbar.activewindow/
+        ├── metadata.json
+        └── contents/
+            ├── config/main.xml
+            └── ui/
+                ├── main.qml, ActiveWindowModel.qml,
+                │   ActiveWindowIndicator.qml, ActiveWindowFormat.js
 ```
+
+The Active Window Indicator is a dedicated left-section applet designed to
+follow Workspaces: **Launcher → Workspaces → Active Window Indicator**. Its
+source is staged for future deployment, but it is not installed or enabled in
+the live panel by this repository milestone.
 
 The future deployment mapping remains:
 
@@ -55,14 +69,14 @@ or JavaScript.
 
 ## Imported, conditional, and excluded files
 
-- **37 source/config/documentation files imported** under
-  `themes/dark-forest/plasma/`:
-  - 36 original `candidate` files from the Milestone 0 inventory, now carrying
+- **43 source/config/documentation files** under `themes/dark-forest/plasma/`:
+  - 37 files imported from the verified Milestone 0 baseline (36 original
+    `candidate` files plus the sanitized `WeatherREADME.md`), now carrying
     Milestone 2.2 MIT SPDX/copyright notices and metadata updates where
-    applicable; current checksums are recorded in the refreshed
-    `docs/topbar-source-inventory.json`.
-  - 1 sanitized `WeatherREADME.md` copy, covered by repository MIT licensing
-    while preserving Open-Meteo attribution.
+    applicable.
+  - 6 Phase 12 Active Window Indicator files added as original repository
+    source (`org.darkforest.topbar.activewindow`), with current checksums
+    recorded in `docs/topbar-source-inventory.json`.
 - **Imported documentation cleanup:** `WeatherREADME.md` no longer contains
   live-style containment/applet identifiers. The weather configuration example
   now lists generic key/value defaults without machine-specific section IDs.
@@ -114,6 +128,42 @@ NeonMC23`). Current state:
   terms are separate from repository code licensing.
 - Historical GPL licensing references in baseline/audit history are explicitly
   superseded and are not current license declarations.
+
+## Phase 12 — Active Window Indicator
+
+The left-section Active Window Indicator is implemented as the dedicated
+`org.darkforest.topbar.activewindow` applet. It:
+
+- reads `TaskManager.TasksModel.activeTask` and refreshes from model
+  `activeTaskChanged`/`dataChanged` and related model signals, with no polling;
+- works through Plasma's Wayland-compatible TaskManager model instead of
+  X11-only window inspection;
+- resolves application name (`AppName`, then `GenericName`, then readable
+  `AppId`), window title when distinct and space permits, and application
+  decoration with a fallback icon/name for missing metadata;
+- hides safely when no valid active window exists, including disappearance,
+  desktop transitions, invalid indices, launchers, and startup entries;
+- keeps minimized windows identifiable and provides a tooltip state;
+- supports click/Enter/Space activation through `TasksModel.requestActivate`
+  with keyboard focus, accessible name/description, and focus/hover/pressed
+  visual states;
+- uses only shared `TopBarStyle` tokens (Kirigami/Plasma theme-aware colors,
+  typography, radii, and animation durations), with no hardcoded palette;
+- offers `maxWidth` (default 260, clamped 120–480) to constrain long titles
+  while preserving an elided application name in narrow layouts;
+- is isolated from the accepted center composition, which remains
+  **MONOL → MPRIS → Clock → Weather → rightVisualizer**.
+
+Tests are isolated from the live Plasma session:
+
+```sh
+python3 tests/topbar/activewindow/test_topbar_activewindow.py
+```
+
+The QML suite covers active-window changes, identity/icon resolution, missing
+metadata fallback, long titles and constrained geometry, rapid switching,
+window disappearance/desktop transitions, minimized windows, theme-token
+bindings, and hover/pressed/focus/keyboard interaction states.
 
 ## Build and staging pipeline
 
@@ -186,6 +236,7 @@ repository root:
 ```sh
 python3 tests/topbar/static/test_topbar_sources.py
 python3 tests/topbar/static/test_topbar_licensing.py
+python3 tests/topbar/activewindow/test_topbar_activewindow.py
 python3 tests/topbar/build/test_topbar_staging.py
 ```
 

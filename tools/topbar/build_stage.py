@@ -36,6 +36,7 @@ APPLET_IDS = (
     "org.darkforest.topbar.tray",
     "org.darkforest.topbar.workspaces",
     "org.darkforest.topbar.showdesktop",
+    "org.darkforest.topbar.activewindow",
 )
 CENTER_AUDIO_REL = "plasmoids/org.darkforest.topbar.center/contents/ui/audio"
 BUILD_INPUT_NAMES = ("build.sh", "dfaudio_dsp.h", "dfaudio_plugin.cpp", "qmldir")
@@ -79,8 +80,10 @@ def validate_source(source_dir: Path, inventory_path: Path) -> dict:
         raise PipelineError(f"canonical source directory not found: {source_dir}")
     inv = load_inventory(inventory_path)
     candidates = [entry for entry in inv["files"] if entry.get("publicInclusion") == "candidate"]
-    if len(candidates) != 36:
-        raise PipelineError(f"expected 36 candidate inventory entries, found {len(candidates)}")
+    if not candidates:
+        raise PipelineError("source inventory has no candidate entries")
+    if inv.get("summary", {}).get("candidateFiles") != len(candidates):
+        raise PipelineError("source inventory candidate count does not match summary")
 
     expected_hashes: dict[str, str] = {}
     for entry in candidates:
@@ -458,7 +461,7 @@ def write_manifest(stage_root: Path, manifest: dict) -> None:
 
 
 def validate_stage(stage_dir: Path, source_dir: Path, inventory_path: Path) -> dict:
-    validate_source(source_dir, inventory_path)
+    source_info = validate_source(source_dir, inventory_path)
     stage_root = validate_stage_path(stage_dir, source_dir, REPO)
     if not stage_root.is_dir():
         raise PipelineError(f"staging directory does not exist: {stage_root}")
@@ -479,8 +482,8 @@ def validate_stage(stage_dir: Path, source_dir: Path, inventory_path: Path) -> d
     inv_sha = sha256_file(inventory_path)
     if manifest.get("sourceInventory", {}).get("sha256") != inv_sha:
         raise PipelineError("staging manifest source inventory checksum drift")
-    if manifest.get("sourceInventory", {}).get("candidateFiles") != 36:
-        raise PipelineError("unexpected candidate count in staging manifest")
+    if manifest.get("sourceInventory", {}).get("candidateFiles") != source_info["candidateFiles"]:
+        raise PipelineError("staging manifest candidate count drift")
 
     seen = set()
     manifest_paths = set()

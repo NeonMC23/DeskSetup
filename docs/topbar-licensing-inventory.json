@@ -325,6 +325,37 @@
       "evidenceConfidence": "high for exclusion/no MIT claim; low for authorship and redistribution rights"
     },
     {
+      "id": "activewindow-applet",
+      "component": "activewindow-applet",
+      "title": "Active Window Indicator applet metadata, schema, model, formatting, and QML presentation",
+      "paths": [
+        "themes/dark-forest/plasma/plasmoids/org.darkforest.topbar.activewindow/metadata.json",
+        "themes/dark-forest/plasma/plasmoids/org.darkforest.topbar.activewindow/contents/config/main.xml",
+        "themes/dark-forest/plasma/plasmoids/org.darkforest.topbar.activewindow/contents/ui/ActiveWindowFormat.js",
+        "themes/dark-forest/plasma/plasmoids/org.darkforest.topbar.activewindow/contents/ui/ActiveWindowIndicator.qml",
+        "themes/dark-forest/plasma/plasmoids/org.darkforest.topbar.activewindow/contents/ui/ActiveWindowModel.qml",
+        "themes/dark-forest/plasma/plasmoids/org.darkforest.topbar.activewindow/contents/ui/main.qml"
+      ],
+      "kind": "source-metadata-configuration",
+      "declaredLicense": "MIT (metadata.json KPlugin.License = MIT; config XML, QML, and JavaScript carry SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23)",
+      "declaredLicenseEvidence": [
+        "metadata.json KPlugin.License is MIT and KPlugin.Authors is [{\"Name\": \"NeonMC23\"}].",
+        "contents/config/main.xml carries SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23 comments.",
+        "All QML/JavaScript files begin with SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23."
+      ],
+      "authorshipEvidence": "Owner-confirmed original DeskSetup/Top Bar source under NeonMC23; metadata author and source headers name NeonMC23.",
+      "upstreamProvenance": "Original Phase 12 implementation; uses documented Plasma TaskManager/KDE/Qt APIs and no vendored third-party source headers found.",
+      "thirdPartyDependencies": [
+        "plasma-runtime",
+        "kde-frameworks",
+        "qt6"
+      ],
+      "redistributionStatus": "mit-owner-confirmed",
+      "resolutionStatus": "resolved",
+      "licenseScopeNotes": "Original Active Window Indicator source/build metadata is MIT-licensed; TaskManager/Plasma/Qt dependencies retain their own licenses and remain unbundled.",
+      "evidenceConfidence": "owner-confirmed and high direct repository evidence"
+    },
+    {
       "id": "repository-theme-palette-metadata",
       "component": "repository-metadata",
       "title": "Repository theme and palette metadata",
@@ -428,7 +459,9 @@
         "tools/topbar/build_stage.py",
         "tests/topbar/static/test_topbar_sources.py",
         "tests/topbar/build/test_topbar_staging.py",
-        "tests/topbar/static/test_topbar_licensing.py"
+        "tests/topbar/static/test_topbar_licensing.py",
+        "tests/topbar/activewindow/ActiveWindowTests.qml",
+        "tests/topbar/activewindow/test_topbar_activewindow.py"
       ],
       "kind": "repository-tooling",
       "declaredLicense": "MIT (SPDX-License-Identifier: MIT and Copyright (c) 2026 NeonMC23 in desksetup, tools, and tests; repository LICENSE)",

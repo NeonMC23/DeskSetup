@@ -27,6 +27,7 @@ APPLET_IDS = (
     "org.darkforest.topbar.tray",
     "org.darkforest.topbar.workspaces",
     "org.darkforest.topbar.showdesktop",
+    "org.darkforest.topbar.activewindow",
 )
 XML_NS = "{http://www.kde.org/standards/kcfg/1.0}"
 
@@ -78,23 +79,26 @@ class TopbarStagingTests(unittest.TestCase):
 
     def test_clean_source_to_staging_completeness(self):
         self.assertEqual(self.stage_proc.returncode, 0)
-        self.assertIn("STAGED files=39 generated=2", self.stage_proc.stdout)
+        self.assertIn("STAGED files=45 generated=2", self.stage_proc.stdout)
         self.assertTrue(self.manifest_path.is_file())
         self.assertEqual(self.manifest["schemaVersion"], 1)
         self.assertEqual(self.manifest["id"], "dark-forest-topbar-stage-manifest")
         self.assertEqual(self.manifest["milestone"], "milestone-2")
         self.assertEqual(self.manifest["sourceRoot"], "themes/dark-forest/plasma")
         self.assertEqual(self.manifest["stageLayout"], "plasma/")
-        self.assertEqual(self.manifest["sourceInventory"]["candidateFiles"], 36)
+        self.assertEqual(self.manifest["sourceInventory"]["candidateFiles"], 42)
         self.assertEqual(self.manifest["sourceInventory"]["path"], "docs/topbar-source-inventory.json")
         self.assertEqual(self.manifest["sourceInventory"]["sha256"], sha256(INVENTORY))
-        self.assertEqual(len(self.manifest["files"]), 39)
+        self.assertEqual(len(self.manifest["files"]), 45)
         self.assertEqual(len(self.manifest["generatedFiles"]), 2)
         self.assertEqual(len(self.manifest["buildInputs"]), 4)
         paths = [entry["path"] for entry in self.manifest["files"]]
         self.assertEqual(paths, sorted(paths))
         for applet_id in APPLET_IDS:
             self.assertTrue((self.stage_dir / "plasma/plasmoids" / applet_id / "metadata.json").is_file())
+        active_ui = self.stage_dir / "plasma/plasmoids/org.darkforest.topbar.activewindow/contents/ui"
+        for name in ("ActiveWindowIndicator.qml", "ActiveWindowModel.qml", "ActiveWindowFormat.js", "main.qml"):
+            self.assertTrue((active_ui / name).is_file())
         self.assertEqual(
             sorted(p.name for p in (self.stage_dir / "plasma/topbar").iterdir()),
             ["TopBarStyle.qml", "TrayStyle.qml"],
@@ -212,7 +216,7 @@ class TopbarStagingTests(unittest.TestCase):
             shutil.copytree(self.stage_dir, stage_copy)
             proc = run_tool(["validate", "--stage-dir", str(stage_copy)])
             self.assertEqual(proc.returncode, 0, proc.stderr)
-            self.assertIn("VALIDATED files=39 generated=2", proc.stdout)
+            self.assertIn("VALIDATED files=45 generated=2", proc.stdout)
 
             # Tamper with a staged file (same size) while leaving the manifest unchanged.
             target = stage_copy / "plasma/topbar/TopBarStyle.qml"

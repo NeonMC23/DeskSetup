@@ -70,7 +70,7 @@ class TopbarLicensingTests(unittest.TestCase):
         self.assertTrue(history["supersededBy"])
 
         entries = inv["entries"]
-        self.assertEqual(len(entries), 16)
+        self.assertEqual(len(entries), 17)
         self.assertEqual(len({e["id"] for e in entries}), len(entries))
         required = {
             "id", "component", "title", "paths", "kind", "declaredLicense",
@@ -104,7 +104,7 @@ class TopbarLicensingTests(unittest.TestCase):
             all_paths.extend(entry["paths"])
         self.assertEqual(len(all_paths), len(set(all_paths)), "duplicate inventory paths")
         canonical = canonical_sources()
-        self.assertEqual(len(canonical), 37)
+        self.assertEqual(len(canonical), 43)
         listed_repo_paths = {p for p in all_paths if not p.startswith("~/")}
         self.assertTrue(canonical.issubset(listed_repo_paths))
         for rel in listed_repo_paths:
@@ -117,7 +117,7 @@ class TopbarLicensingTests(unittest.TestCase):
         self.assertFalse(list((REPO / "themes").rglob("*.moc")), "MOC output must not be committed")
 
     def test_applet_metadata_and_sources_are_mit(self):
-        for applet in ("center", "tray", "workspaces", "showdesktop"):
+        for applet in ("center", "tray", "workspaces", "showdesktop", "activewindow"):
             metadata = json.loads(
                 (THEME_PLASMA / "plasmoids" / f"org.darkforest.topbar.{applet}" / "metadata.json")
                 .read_text(encoding="utf-8")
@@ -129,7 +129,7 @@ class TopbarLicensingTests(unittest.TestCase):
         qml_js = sorted(
             p for p in THEME_PLASMA.rglob("*") if p.suffix in {".qml", ".js"} and p.is_file()
         )
-        self.assertEqual(len(qml_js), 23)
+        self.assertEqual(len(qml_js), 27)
         requirement_files = list(qml_js)
         requirement_files += [
             THEME_PLASMA / "plasmoids/org.darkforest.topbar.center/contents/ui/audio/dfaudio_plugin.cpp",
@@ -144,8 +144,10 @@ class TopbarLicensingTests(unittest.TestCase):
             REPO / "tests/topbar/static/test_topbar_sources.py",
             REPO / "tests/topbar/static/test_topbar_licensing.py",
             REPO / "tests/topbar/build/test_topbar_staging.py",
+            REPO / "tests/topbar/activewindow/ActiveWindowTests.qml",
+            REPO / "tests/topbar/activewindow/test_topbar_activewindow.py",
         ]
-        self.assertEqual(len(requirement_files), 36)
+        self.assertEqual(len(requirement_files), 43)
         for path in requirement_files:
             text = path.read_text(encoding="utf-8")
             head = "\n".join(text.splitlines()[:6])

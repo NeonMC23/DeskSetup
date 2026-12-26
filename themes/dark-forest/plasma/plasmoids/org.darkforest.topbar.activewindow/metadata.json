@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{"Name": "NeonMC23"}],
+        "Category": "Windows and Tasks",
+        "Description": "Compact active window indicator for the top bar",
+        "EnabledByDefault": true,
+        "Icon": "preferences-system-windows",
+        "Id": "org.darkforest.topbar.activewindow",
+        "License": "MIT",
+        "Name": "Top Bar Active Window",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

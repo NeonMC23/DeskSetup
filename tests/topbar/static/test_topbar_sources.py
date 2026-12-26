@@ -22,7 +22,7 @@ INVENTORY_PATH = DOCS / "topbar-source-inventory.json"
 BASELINE_DOC = DOCS / "topbar-baseline.md"
 TOPBAR_DOC = DOCS / "topbar.md"
 
-APPLET_NAMES = ("center", "tray", "workspaces", "showdesktop")
+APPLET_NAMES = ("center", "tray", "workspaces", "showdesktop", "activewindow")
 PACKAGE_DIRS = tuple(PLASMOIDS / f"org.darkforest.topbar.{name}" for name in APPLET_NAMES)
 WEATHER_README = PLASMOIDS / "org.darkforest.topbar.center/contents/ui/WeatherREADME.md"
 
@@ -42,6 +42,7 @@ EXPECTED_CONFIG_KEYS = {
     },
     "workspaces": {"surfaceIntensity", "showDesktopName"},
     "showdesktop": {"icon", "surfaceIntensity"},
+    "activewindow": {"surfaceIntensity", "maxWidth"},
 }
 
 XML_NS = "{http://www.kde.org/standards/kcfg/1.0}"
@@ -86,12 +87,12 @@ class TopbarSourceTests(unittest.TestCase):
         self.assertEqual(inv["hashAlgorithm"], "sha256")
         files = inv["files"]
         self.assertEqual(len(files), inv["summary"]["inventoriedFiles"])
-        self.assertEqual(len(files), 38)
+        self.assertEqual(len(files), 44)
         self.assertEqual(
             sum(1 for f in files if f["publicInclusion"] == "candidate"),
             inv["summary"]["candidateFiles"],
         )
-        self.assertEqual(inv["summary"]["candidateFiles"], 36)
+        self.assertEqual(inv["summary"]["candidateFiles"], 42)
         self.assertEqual(
             sum(1 for f in files if f["publicInclusion"] == "conditional"),
             inv["summary"]["conditionalFiles"],
@@ -113,7 +114,7 @@ class TopbarSourceTests(unittest.TestCase):
     def test_candidate_sources_match_inventory_checksums(self):
         inv = load_inventory()
         candidates = [f for f in inv["files"] if f["publicInclusion"] == "candidate"]
-        self.assertEqual(len(candidates), 36)
+        self.assertEqual(len(candidates), 42)
         for entry in candidates:
             path = inventory_repo_path(entry)
             self.assertTrue(path.is_file(), f"missing imported source: {path}")
@@ -125,9 +126,10 @@ class TopbarSourceTests(unittest.TestCase):
         expected = candidates | {WEATHER_README}
         actual = {p for p in PLASMA.rglob("*") if p.is_file()}
         self.assertEqual(actual, expected)
-        self.assertEqual(len(actual), 37)
+        self.assertEqual(len(actual), 43)
         for name in APPLET_NAMES:
             self.assertTrue((PLASMOIDS / f"org.darkforest.topbar.{name}").is_dir())
+        self.assertTrue((PLASMOIDS / "org.darkforest.topbar.activewindow/contents/ui/ActiveWindowIndicator.qml").is_file())
         self.assertEqual(
             {p.name for p in SHARED.iterdir() if p.is_file()},
             {"TopBarStyle.qml", "TrayStyle.qml"},

@@ -6,10 +6,11 @@
   "sourceBase": "~/.local/share",
   "inventoryDate": "2026-12-26",
   "summary": {
-    "inventoriedFiles": 38,
-    "candidateFiles": 36,
+    "inventoriedFiles": 44,
+    "candidateFiles": 42,
     "conditionalFiles": 2,
-    "generatedArtifactsExcluded": 2
+    "generatedArtifactsExcluded": 2,
+    "phase12AddedFiles": 6
   },
   "exclusions": [
     {
@@ -49,6 +50,72 @@
       "publicInclusionNote": "Blocked until owner confirms authorship and redistribution rights/license.",
       "licenseProvenance": "Excluded from repository; no author, provenance, or license metadata; not MIT-licensed; redistribution rights remain unestablished.",
       "sha256": "f604f5c2f6c428fe508288759c7e046e64f1cad46a015e588d3fef7fd3d5d843"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.activewindow/contents/config/main.xml",
+      "component": "activewindow",
+      "type": "xml",
+      "role": "KConfig schema and defaults for Active Window Indicator preferences",
+      "kind": "configuration",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Original Phase 12 repository source; MIT-licensed under owner confirmation.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies.",
+      "sha256": "70e4955008713ec86c78c4567cf1ddbc6dd0977a6424c4be5e0e5a4e01a177bf"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.activewindow/contents/ui/ActiveWindowFormat.js",
+      "component": "activewindow",
+      "type": "javascript",
+      "role": "Active window application identity and title fallback formatting helpers",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Original Phase 12 repository source; MIT-licensed under owner confirmation.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies.",
+      "sha256": "1164e0d0b5a3353bd1e6828940566fd78d3855d3a9f8461ae0853495647f8427"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.activewindow/contents/ui/ActiveWindowIndicator.qml",
+      "component": "activewindow",
+      "type": "qml",
+      "role": "Compact theme-aware active window indicator presentation and interaction",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Original Phase 12 repository source; MIT-licensed under owner confirmation.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies.",
+      "sha256": "85e6309d097f906d445c10055f96410322e52910301f732c3517a5ad47ec5313"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.activewindow/contents/ui/ActiveWindowModel.qml",
+      "component": "activewindow",
+      "type": "qml",
+      "role": "Event-driven TaskManager active-window state adapter",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Original Phase 12 repository source; MIT-licensed under owner confirmation.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies.",
+      "sha256": "48fab3b6a1e0a0aa6f71414a942a0bea6dd15dff3adbe9efbfd7b12024269abf"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.activewindow/contents/ui/main.qml",
+      "component": "activewindow",
+      "type": "qml",
+      "role": "Active Window Indicator Plasma applet entry point",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Original Phase 12 repository source; MIT-licensed under owner confirmation.",
+      "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies.",
+      "sha256": "ef0b6258b3d03d4a09e00183bd21d2f38248d23628e381df23218e410a768379"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.activewindow/metadata.json",
+      "component": "activewindow",
+      "type": "json",
+      "role": "KPlugin package metadata for the Active Window Indicator applet",
+      "kind": "metadata",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Original Phase 12 repository source; MIT-licensed under owner confirmation.",
+      "licenseProvenance": "KPlugin metadata declares MIT and author NeonMC23; repository LICENSE applies; Copyright (c) 2026 NeonMC23.",
+      "sha256": "d1b09db5f4b3e3828dbf14833c39cdc172fa2a016d74d39a5027a1e94463842c"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/config/main.xml",
@@ -458,8 +525,8 @@
       "sha256": "b89e13772f4e965485ca6d781cdbf1b1e585cdc7a8994b552ff177c2e9727cc7"
     }
   ],
-  "revision": "milestone-2.2",
+  "revision": "phase-12-activewindow",
   "revisionDate": "2026-12-26",
   "historicalBaselineCommit": "f19c1fb5c826afd9ce84d11a479d6fb68de66df9",
-  "revisionNote": "Checksums and licenseProvenance refreshed in Milestone 2.2 after MIT formalization added SPDX/copyright notices and updated canonical applet metadata/license declarations. The pre-MIT Milestone 0 baseline remains preserved in Git history; live installed Plasma files were not modified."
+  "revisionNote": "Checksums and licenseProvenance track canonical repository sources after MIT licensing formalization and Phase 12 Active Window Indicator addition. The pre-MIT Milestone 0 baseline remains in Git history; live installed Plasma files were not modified."
 }

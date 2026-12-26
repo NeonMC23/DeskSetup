@@ -127,6 +127,7 @@ original entries below are `mit-owner-confirmed` unless noted.
 | `tray-qml-js` | MIT SPDX/copyright headers in all files | Original QML/JS; external APIs separate |
 | `workspaces-applet` | MIT metadata, config, and QML notices | Original source under owner confirmation |
 | `showdesktop-applet` | MIT metadata, config, and QML notices | Original source under owner confirmation |
+| `activewindow-applet` | MIT metadata/config/QML/JS SPDX/copyright notices | Original Phase 12 source; TaskManager/Plasma/Qt dependencies separate |
 | `shared-topbar-styles` | MIT SPDX/copyright headers | Explicitly covered after owner confirmation |
 | `excluded-launcher-svg` | **Not MIT; withheld from repository** | Provenance/redistribution rights unresolved |
 | `repository-theme-palette-metadata` | MIT via repository LICENSE | JSON metadata cannot carry comments |
