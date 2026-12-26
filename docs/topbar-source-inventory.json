@@ -1,0 +1,461 @@
+{
+  "schemaVersion": 1,
+  "id": "dark-forest-topbar-source-inventory",
+  "milestone": "milestone-0",
+  "hashAlgorithm": "sha256",
+  "sourceBase": "~/.local/share",
+  "inventoryDate": "2026-12-26",
+  "summary": {
+    "inventoriedFiles": 38,
+    "candidateFiles": 36,
+    "conditionalFiles": 2,
+    "generatedArtifactsExcluded": 2
+  },
+  "exclusions": [
+    {
+      "path": "~/.local/share/plasma/plasmoids/org.darkforest.topbar.center/contents/ui/audio/libdfaudio.so",
+      "category": "generated-output",
+      "reason": "Compiled shared library; ABI/toolchain-specific artifact; must be rebuilt from source."
+    },
+    {
+      "path": "~/.local/share/plasma/plasmoids/org.darkforest.topbar.center/contents/ui/audio/dfaudio_plugin.moc",
+      "category": "generated-output",
+      "reason": "Generated MOC output from dfaudio_plugin.cpp; must be regenerated during build."
+    },
+    {
+      "path": "~/.config/plasma-org.kde.plasma.desktop-appletsrc",
+      "category": "runtime-state-private-configuration",
+      "reason": "Contains panel/applet IDs, activity/screen mappings, user preferences, personal paths, and private weather location data; never portable."
+    },
+    {
+      "path": "~/.config/plasmashellrc",
+      "category": "runtime-state",
+      "reason": "Contains panel view/runtime shell configuration; never portable."
+    },
+    {
+      "path": "~/.local/share/plasma/plasmoids/org.kde.plasma.icontasks and other unrelated local components",
+      "category": "out-of-scope",
+      "reason": "Not part of the Top Bar source inventory; dock and unrelated assets remain separate migration units."
+    }
+  ],
+  "files": [
+    {
+      "path": "icons/hicolor/scalable/apps/dark-forest-launcher-symbolic.svg",
+      "component": "icon-asset",
+      "type": "svg",
+      "role": "Custom symbolic launcher icon referenced by Kickoff panel configuration",
+      "kind": "asset",
+      "publicInclusion": "conditional",
+      "publicInclusionNote": "Blocked until owner confirms authorship and redistribution rights/license.",
+      "licenseProvenance": "No author, provenance, or license metadata; redistribution rights not established; owner confirmation required.",
+      "sha256": "f604f5c2f6c428fe508288759c7e046e64f1cad46a015e588d3fef7fd3d5d843"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/config/main.xml",
+      "component": "center",
+      "type": "xml",
+      "role": "KConfig schema and defaults for center applet preferences",
+      "kind": "configuration",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "014af8c166e502b71b245d8f290309a68203d44106ca5e8d3ad8794716d05ea7"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/CalendarMath.js",
+      "component": "center",
+      "type": "javascript",
+      "role": "Calendar date and grid computation helpers",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "42e08091da47122ce0dc863f7bf5ad6469a8b6d5b2cc0f2483aef6c2b2c4785f"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/CalendarPopup.qml",
+      "component": "center",
+      "type": "qml",
+      "role": "Interactive calendar popup and pointer/keyboard handling",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "df151ee387b09df0ed20c323e4b46a2e2920ef8682f742ca3ef2be56b1b8b425"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/ClockModule.qml",
+      "component": "center",
+      "type": "qml",
+      "role": "Clock/date module and calendar interaction anchor",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "7a3e979b7fdbad61ed1e3a5f4b3728c6d0dbcd2b665b35488b7c36bf83f5bfdc"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/MediaButton.qml",
+      "component": "center",
+      "type": "qml",
+      "role": "Reusable media control button",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "5a67498031fec01fd98a725fefe12e7e878f4b93d9a1d6ec40384def41969834"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/MediaModule.qml",
+      "component": "center",
+      "type": "qml",
+      "role": "MPRIS media controls and metadata binding",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "2ce02dc926960a34274abba42622d2f23ec054e67d79da5a0e965ceafa0ce476"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/MediaVisualizer.qml",
+      "component": "center",
+      "type": "qml",
+      "role": "Eight-band stereo audio visualizer component",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "c2b1605532374b7f3398ca8a5c019d16b8ee2d881626667832ace2e3c255fd00"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/PopupState.qml",
+      "component": "center",
+      "type": "qml",
+      "role": "Calendar/weather popup lifecycle state machine",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "e9327d3ef13a037ccb02877aea5fd338813521e2210679aebcc74d98169cb812"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/WeatherApi.js",
+      "component": "center",
+      "type": "javascript",
+      "role": "Open-Meteo endpoints, weather mapping, and configuration/migration helpers",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "d3349d0e1a7be2b85c4a1ebeb74eea3c592beb9b6bc96218e9c1402f6c272249"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/WeatherGeocoder.qml",
+      "component": "center",
+      "type": "qml",
+      "role": "Asynchronous Open-Meteo place search",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "80b7a4630c6c538beab3a77d7e7e82e7fde942713ab72fbcf03c99ef0fe8e7c1"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/WeatherModule.qml",
+      "component": "center",
+      "type": "qml",
+      "role": "Compact center weather indicator and persistent frame",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "257c768dbb892b44f7d6a4e4593065de8b857f493cf1b7a2285984f285964d60"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/WeatherPopup.qml",
+      "component": "center",
+      "type": "qml",
+      "role": "Weather details, forecast, and location editor popup",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "36c989d58fb14508e7f43e01aafa23be8e0e846e39c28748fbd29a07dd0befdf"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/WeatherREADME.md",
+      "component": "center",
+      "type": "markdown",
+      "role": "Weather provider, privacy, configuration, and attribution documentation",
+      "kind": "documentation",
+      "publicInclusion": "conditional",
+      "publicInclusionNote": "Sanitize example Plasma containment/applet identifiers before public import; no live values are copied into this inventory.",
+      "licenseProvenance": "Documents Open-Meteo CC BY 4.0 data attribution; no file-level code license header; contains example containment/applet identifiers requiring sanitization; owner confirmation required.",
+      "sha256": "d6a4df48114373b90983cd3d26bca88d04660cef92380d49f295709f6b133340"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/WeatherSource.qml",
+      "component": "center",
+      "type": "qml",
+      "role": "Asynchronous weather fetch, cache, refresh, and error state",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "517013cd39a5f03f610fffc0a134a938a9c3553b9acfa45cd3c733140e05d688"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/audio/README.md",
+      "component": "center",
+      "type": "markdown",
+      "role": "DFAudio plugin behavior, privacy, and build documentation",
+      "kind": "documentation",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "dc012c79006f163dafa817fb8be20fa4bda1bf173a07e80916917599ef26191e"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/audio/build.sh",
+      "component": "center",
+      "type": "shell",
+      "role": "DFAudio plugin build script",
+      "kind": "build-source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "88eef86c4eb5d504702060d35fffac116c43d8b396916563eda441a0919ab394"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/audio/dfaudio_dsp.h",
+      "component": "center",
+      "type": "header",
+      "role": "Stereo eight-band DSP analyzer header",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "243460ad8f77b7ba7c1d637743bdc702bbad2a880aea00e3359110ff1d51252c"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/audio/dfaudio_plugin.cpp",
+      "component": "center",
+      "type": "cpp",
+      "role": "PipeWire sink-monitor QML plugin implementation",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "6231bbe306e134533d2d255dc6f8622098bce14fab3dbbaa3b47127793180078"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/audio/qmldir",
+      "component": "center",
+      "type": "qmldir",
+      "role": "DFAudio QML module descriptor",
+      "kind": "metadata",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "f72ac2f00b65a29099f91acc5451a5fd8828555cea24f9ea8e22083f342eca17"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/main.qml",
+      "component": "center",
+      "type": "qml",
+      "role": "Center applet entry point and centerRow composition",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "37227e755656d538c7796d3c4e91702be9a20301f7bea41c2d7b71aa07c6cabe"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.center/metadata.json",
+      "component": "center",
+      "type": "json",
+      "role": "KPlugin package metadata for the center applet",
+      "kind": "metadata",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "KPlugin metadata declares GPL-2.0+ and author label \"Dark Forest local\"; no external provenance record or file-level copyright header.",
+      "sha256": "655253d5a05775c0c06a471cddd81aa22fbaf0626421d494270b3078d5cf9e73"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.showdesktop/contents/config/main.xml",
+      "component": "showdesktop",
+      "type": "xml",
+      "role": "KConfig schema and defaults for Show Desktop preferences",
+      "kind": "configuration",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "38344badd91630c6a97a6570386e341b8b8b0ef81ea805b91647e46b5ea1c2d5"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.showdesktop/contents/ui/main.qml",
+      "component": "showdesktop",
+      "type": "qml",
+      "role": "Show Desktop and restore-windows control",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "bb70b1be3667fd0a5753c4462f9176eb865d5768ecaebbb6e6e8c7cf4b32f4b4"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.showdesktop/metadata.json",
+      "component": "showdesktop",
+      "type": "json",
+      "role": "KPlugin package metadata for the Show Desktop applet",
+      "kind": "metadata",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "KPlugin metadata declares GPL-2.0+ and author label \"Dark Forest local\"; no external provenance record or file-level copyright header.",
+      "sha256": "8a97216da5dd27efb966b8cd9793c4aad8c30096acbc672a1ca4684346ef2818"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/config/main.xml",
+      "component": "tray",
+      "type": "xml",
+      "role": "KConfig schema and defaults for tray applet preferences",
+      "kind": "configuration",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "10dc37a06aeff8b5cd5dc6f93a06a80a8b06fd4cb7c0dcb28ed94216712ce7bb"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/ui/MonitorFormat.js",
+      "component": "tray",
+      "type": "javascript",
+      "role": "System monitor formatting helpers",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "5188cf003182cfa955369862908e003d4637621d64c0a4a55fa50b248eb185eb"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/ui/MonitorModule.qml",
+      "component": "tray",
+      "type": "qml",
+      "role": "Compact animated system monitor presentation",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "ec7195b9883b23dab3d46dd65ce9d0f692c068ddbea49415c6c53d936a9afa1b"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/ui/MonitorSource.qml",
+      "component": "tray",
+      "type": "qml",
+      "role": "KSysGuard sensor-backed CPU/RAM/GPU data source",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "5ce36a64a59f373184bd5b5c9881187ae319e0e3f5747ae3ee1a3cbde64a95da"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/ui/SniTile.qml",
+      "component": "tray",
+      "type": "qml",
+      "role": "StatusNotifierItem tile presentation and activation",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "03136ef29dc5ff7303653d6b365dcba30e1a6a02d1061d2819499ac06558acb4"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/ui/SystemAppletTile.qml",
+      "component": "tray",
+      "type": "qml",
+      "role": "Embedded native Plasma applet tile host",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "488b8855406d838f2590a1996c1b1585b54cc0fb2895fbdaa7078e1fd242d59a"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/ui/main.qml",
+      "component": "tray",
+      "type": "qml",
+      "role": "Tray applet entry point, native tray model integration, and overflow popup",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "3c927271825caae6cb990897157d832c2bc217af16176d1da26e7943a71e4d60"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.tray/metadata.json",
+      "component": "tray",
+      "type": "json",
+      "role": "KPlugin package metadata for the custom embedded tray applet",
+      "kind": "metadata",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "KPlugin metadata declares GPL-2.0+ and author label \"Dark Forest local\"; no external provenance record or file-level copyright header.",
+      "sha256": "97f8e50acbb73bd4bc1b9fb6cf0cb609788d1810c7b05c4aaddd1116cf853ba1"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.workspaces/contents/config/main.xml",
+      "component": "workspaces",
+      "type": "xml",
+      "role": "KConfig schema and defaults for workspaces applet preferences",
+      "kind": "configuration",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "ea3e3bdcdcff06ac5b59827bc9cb9ca424649b8a0630d2f3a736a77597145f34"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.workspaces/contents/ui/main.qml",
+      "component": "workspaces",
+      "type": "qml",
+      "role": "Compact workspace indicator and desktop switching",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; only the applet package metadata declares GPL-2.0+ and author label \"Dark Forest local\"; owner confirmation required.",
+      "sha256": "70d81d27fa0711dd3eb149cafaf914c0927d974d78af01d4595af1e27cb35003"
+    },
+    {
+      "path": "plasma/plasmoids/org.darkforest.topbar.workspaces/metadata.json",
+      "component": "workspaces",
+      "type": "json",
+      "role": "KPlugin package metadata for the workspaces applet",
+      "kind": "metadata",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "KPlugin metadata declares GPL-2.0+ and author label \"Dark Forest local\"; no external provenance record or file-level copyright header.",
+      "sha256": "c60a098621692a6aea916e74b334a7303a74b21532f29e903e9c3adbc40ebfaf"
+    },
+    {
+      "path": "plasma/topbar/TopBarStyle.qml",
+      "component": "shared-topbar",
+      "type": "qml",
+      "role": "Shared Kirigami-derived Top Bar layout and color tokens",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; outside applet package metadata; owner confirmation required.",
+      "sha256": "a1eed749f9bb7fe9dbd4f7471775070bbaa80fdacfd0b57ba77655e17e5c4d5c"
+    },
+    {
+      "path": "plasma/topbar/TrayStyle.qml",
+      "component": "shared-topbar",
+      "type": "qml",
+      "role": "Tray tokens inheriting TopBarStyle",
+      "kind": "source",
+      "publicInclusion": "candidate",
+      "publicInclusionNote": "Technically portable; publication depends on owner license/provenance approval.",
+      "licenseProvenance": "No file-level copyright or license header; outside applet package metadata; owner confirmation required.",
+      "sha256": "54213c89ba7a255c1712250fd5034b036b0d87c2031a8adae979c18be1a983f1"
+    }
+  ]
+}
