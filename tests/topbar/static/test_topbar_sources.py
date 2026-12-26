@@ -147,8 +147,14 @@ class TopbarSourceTests(unittest.TestCase):
             self.assertNotIn(path.suffix, {".so", ".moc", ".o", ".a", ".dll", ".dylib"}, f"binary artifact: {path}")
             if ".git" not in rel_parts and "tests" not in rel_parts:
                 self.assertFalse(path.read_bytes().startswith(b"\x7fELF"), f"ELF artifact: {path}")
-        svg_files = [p for p in THEME.rglob("*.svg") if p.is_file()]
-        self.assertEqual(svg_files, [], "launcher/conditional SVG must not be imported yet")
+        self.assertFalse(
+            list((THEME / "plasma").rglob("*.svg")),
+            "launcher/conditional SVG must not be imported in the Top Bar tree",
+        )
+        self.assertFalse(
+            list(THEME.rglob("dark-forest-launcher-symbolic.svg")),
+            "excluded launcher SVG must not be imported",
+        )
         inv = load_inventory()
         launcher = next(f for f in inv["files"] if f["component"] == "icon-asset")
         self.assertEqual(launcher["publicInclusion"], "conditional")

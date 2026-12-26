@@ -9,12 +9,11 @@ general-purpose configuration management framework.
 - Repository: <https://github.com/NeonMC23/DeskSetup>
 - Clone: `git clone https://github.com/NeonMC23/DeskSetup.git`
 
-The **global DeskSetup CLI** is implemented at **Milestone 3**
-(`./desksetup`, version `0.3.0-milestone3`). It provides a unified,
-domain-aware interface with the Dark Forest Top Bar as the first integrated
-management domain, reusing the existing Top Bar lifecycle. Other Dark Forest
-files remain migration candidates, and the repository never modifies the live
-desktop automatically.
+The **global DeskSetup CLI** (`./desksetup`, version `0.4.0-milestone4`)
+provides a unified, domain-aware interface with two integrated management
+domains: **Top Bar** (`topbar`, Milestone 3) and **KDE Appearance**
+(`kde-appearance`, Milestone 4). Other Dark Forest files remain migration
+candidates, and the repository never modifies the live desktop automatically.
 
 ## Core concepts
 
@@ -37,8 +36,10 @@ native syntax.
 
 ```text
 DeskSetup/
-├── themes/                 # Theme metadata and, later, palette-agnostic components
+├── themes/                 # Theme metadata and managed theme resources
 │   └── dark-forest/
+│       ├── plasma/         # Accepted Top Bar applets and shared styles
+│       └── kde-appearance/ # Reviewed Forest/DarkForest KDE appearance subset
 ├── palettes/               # Semantic token sets, independent of themes
 │   └── forest-sage/
 ├── configurations/         # Portable native application/desktop configurations
@@ -50,7 +51,7 @@ DeskSetup/
 ├── tools/                  # Global CLI architecture and domain implementations
 │   ├── desksetup/
 │   └── topbar/
-├── tests/                  # Isolated CLI and Top Bar test suites
+├── tests/                  # Isolated CLI, KDE appearance, and Top Bar suites
 ├── docs/                   # CLI, metadata conventions, and migration boundaries
 ├── desksetup               # Unified global CLI entry point
 ├── README.md
@@ -65,12 +66,16 @@ Top-level directories:
   application. Hardware-dependent fragments live separately under
   `configurations/hardware/` and are never applied automatically.
 - `tools/desksetup/` — global CLI parsing, orchestration, state/platform
-  helpers, and management domain adapters.
+  helpers, reusable managed-resource lifecycle, and management domain adapters.
 - `tools/topbar/` — existing Top Bar build/staging and lifecycle tooling.
-- `tests/` — isolated Top Bar and global CLI test suites.
-- `docs/` — CLI, metadata conventions, and migration notes.
+- `themes/dark-forest/kde-appearance/` — narrow reviewed KDE appearance
+  resources and explicit ownership manifest.
+- `tests/` — isolated Top Bar, KDE appearance, and global CLI test suites.
+- `docs/` — CLI, KDE appearance, metadata conventions, and migration notes.
 - `desksetup` — unified global CLI entry point.
 - `docs/cli.md` — CLI architecture, commands, statuses, safety, and examples.
+- `docs/kde-appearance.md` — KDE appearance inventory, provenance/licensing,
+  lifecycle, and examples.
 - `docs/metadata.md` — minimal theme and palette metadata formats.
 - `docs/migration.md` — portability/private-data boundaries and migration
   candidates.
@@ -90,16 +95,29 @@ management and domain-aware operations:
 ./desksetup verify --domain topbar
 ./desksetup backup --domain topbar --label pre-deploy
 ./desksetup restore --domain topbar --backup <backup-dir> --dry-run
+
+./desksetup status --domain kde-appearance
+./desksetup install --domain kde-appearance --dry-run
+./desksetup verify --domain kde-appearance
 ```
 
-The Top Bar is the first genuinely supported management domain. Its adapter
-preserves the existing ownership, checksum, conflict, backup, rollback,
-recovery, and manual-panel-integration safeguards. Other desktop components
-(Plasma/KWin configuration, apps, shell, themes/palettes, machine profiles)
-are future domains rather than placeholder implementations.
+Two domains are genuinely supported today:
+
+- **Top Bar (`topbar`)** — preserves the existing ownership, checksum, conflict,
+  backup, rollback, recovery, and manual-panel-integration safeguards.
+- **KDE Appearance (`kde-appearance`)** — manages a narrow reviewed subset:
+  Forest color scheme, DarkForest Aurorae decoration, and five explicit KDE
+  selection keys, with external Colloid icon/cursor packages kept as
+  non-bundled GPL prerequisites.
+
+Other desktop components (broader KDE/Plasma configuration, apps, shell,
+theme/palette adapters, machine profiles) are future domains rather than
+placeholder implementations.
 
 Top Bar-specific lifecycle tooling remains under `tools/topbar/` and is
-documented in [`docs/topbar-lifecycle.md`](docs/topbar-lifecycle.md). See
+documented in [`docs/topbar-lifecycle.md`](docs/topbar-lifecycle.md). KDE
+appearance ownership, licensing boundaries, and lifecycle details are in
+[`docs/kde-appearance.md`](docs/kde-appearance.md). See
 [`docs/cli.md`](docs/cli.md) for the complete command/option reference, domain
 registration contract, status model, JSON output, exit codes, and safety
 boundaries.
@@ -119,28 +137,35 @@ boundaries.
 ## License
 
 Original DeskSetup project code and the imported original Dark Forest Top Bar
-sources are licensed under the **MIT License**, with copyright held by
-**NeonMC23** (`Copyright (c) 2026 NeonMC23`). See [`LICENSE`](LICENSE).
+and KDE appearance sources are licensed under the **MIT License**, with
+copyright held by **NeonMC23** (`Copyright (c) 2026 NeonMC23`). See
+[`LICENSE`](LICENSE).
 
 Third-party dependencies, installed system assets, and external services are
 not bundled and retain their own licenses; DeskSetup's MIT grant does not
 relicense them. The excluded launcher SVG is not included and is not licensed
-under MIT. See [`docs/topbar-licensing.md`](docs/topbar-licensing.md) for scope,
-dependency notes, and remaining caveats.
+under MIT. Colloid icon/cursor themes are external `GPL-3.0-or-later` packages,
+not repository assets. See [`docs/topbar-licensing.md`](docs/topbar-licensing.md)
+and [`docs/kde-appearance.md`](docs/kde-appearance.md) for scope, dependency
+notes, and remaining caveats.
 
 ## Status
 
-- Global CLI architecture and command interface implemented (Milestone 3,
-  `0.3.0-milestone3`): status, build, validate, install, update, backup,
+- Global CLI architecture and command interface implemented (Milestones 3–4,
+  `0.4.0-milestone4`): status, build, validate, install, update, backup,
   verify, restore, and recover with domain-aware selection, dry-run support,
   human/JSON output, and explicit exit codes.
-- **Supported domain:** `topbar` only. The Dark Forest Top Bar source
-  (five applets including Active Window Indicator, plus shared styles) and its
-  build/staging/lifecycle tooling are integrated; see
-  [`docs/topbar.md`](docs/topbar.md) and
-  [`docs/topbar-lifecycle.md`](docs/topbar-lifecycle.md).
-- **Future domains:** CachyOS/system profiles, KDE Plasma/KWin, panel/desktop
-  components, applications, shell environment, and theme/icon/palette adapters
+- **Supported domains:** `topbar` and `kde-appearance`.
+  - The Dark Forest Top Bar source (five applets including Active Window
+    Indicator, plus shared styles) and its build/staging/lifecycle tooling are
+    integrated; see [`docs/topbar.md`](docs/topbar.md) and
+    [`docs/topbar-lifecycle.md`](docs/topbar-lifecycle.md).
+  - KDE Appearance manages the audited Forest color scheme, DarkForest Aurorae
+    decoration, and five explicit selection keys; see
+    [`docs/kde-appearance.md`](docs/kde-appearance.md).
+- **Future domains:** CachyOS/system profiles, broader KDE Plasma/KWin
+  configuration outside the reviewed appearance subset, panels/widgets,
+  applications, shell environment, and additional theme/palette/asset adapters
   are not yet implemented.
 - Repository original project code is MIT-licensed; third-party material and
   the excluded launcher SVG remain separately governed as documented.

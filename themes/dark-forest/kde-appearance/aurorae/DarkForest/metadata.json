@@ -1,0 +1,13 @@
+{
+  "KPackageStructure": "aurorae",
+  "KPlugin": {
+    "Authors": [{"Name": "Neon"}],
+    "Category": "Plasma 6 Window Decorations",
+    "Description": "A restrained Forest-inspired window decoration for KDE Plasma",
+    "EnabledByDefault": true,
+    "Id": "DarkForest",
+    "License": "MIT",
+    "Name": "Dark Forest",
+    "Version": "1.0"
+  }
+}

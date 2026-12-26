@@ -277,12 +277,12 @@ class DesksetupCliTests(unittest.TestCase):
             self.assertIn(command, help_proc.stdout)
         for option in (
             "--domain", "--json", "--target-root", "--state-root",
-            "--version", "Exit codes:",
+            "--config-root", "--version", "Exit codes:",
         ):
             self.assertIn(option, help_proc.stdout)
 
         status_help = self.run_cli(["status", "--help"])
-        for option in ("--domain", "--json", "--stage-dir"):
+        for option in ("--domain", "--json", "--stage-dir", "--config-root"):
             self.assertIn(option, status_help.stdout)
 
         no_command = self.run_cli([])
@@ -374,16 +374,39 @@ class DesksetupCliTests(unittest.TestCase):
             self.assertFalse(state.exists())
             self.assertFalse(stage.exists())
 
+            config = root / "config"
             all_domains, _ = self.run_json([
                 "status",
                 "--target-root", str(target),
                 "--state-root", str(state),
+                "--config-root", str(config),
             ])
             self.assertEqual(
-                [item["id"] for item in all_domains["domains"]], ["topbar"]
+                [item["id"] for item in all_domains["domains"]],
+                ["topbar", "kde-appearance"],
+            )
+            self.assertEqual(
+                [item["status"] for item in all_domains["domains"]],
+                ["supported", "supported"],
             )
             self.assertFalse(target.exists())
             self.assertFalse(state.exists())
+            self.assertFalse(config.exists())
+
+            ambiguous, _ = self.run_json(
+                [
+                    "status",
+                    "--target-root", str(target),
+                    "--state-root", str(state),
+                    "--config-root", str(config),
+                    "--stage-dir", str(stage),
+                ],
+                expect=2,
+            )
+            self.assertIn("--stage-dir", ambiguous["error"])
+            self.assertFalse(target.exists())
+            self.assertFalse(state.exists())
+            self.assertFalse(config.exists())
 
     def test_03_status_classification_and_stub_domains(self):
         with tempfile.TemporaryDirectory(prefix="desksetup-cli-status-states-") as tmp:
@@ -886,12 +909,15 @@ class DesksetupCliTests(unittest.TestCase):
                     layout.domain_dir(invalid)
 
         registry = builtin_registry()
-        self.assertEqual(registry.ids(), ("topbar",))
-        topbar = registry.require("topbar")
-        self.assertEqual(list(topbar.descriptor.capabilities), ALL_CAPABILITIES)
-        self.assertEqual(
-            topbar.descriptor.expected_environment, "Linux + KDE Plasma 6"
-        )
+        self.assertEqual(registry.ids(), ("topbar", "kde-appearance"))
+        for domain_id in registry.ids():
+            domain = registry.require(domain_id)
+            self.assertEqual(
+                list(domain.descriptor.capabilities), ALL_CAPABILITIES
+            )
+            self.assertEqual(
+                domain.descriptor.expected_environment, "Linux + KDE Plasma 6"
+            )
         self.assertTrue(os.access(CLI, os.X_OK))
 
         files = [CLI, REPO / "tools/__init__.py", REPO / "tools/topbar/__init__.py"]

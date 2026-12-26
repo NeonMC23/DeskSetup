@@ -1,0 +1,922 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 NeonMC23
+"""Repository-only tests for the KDE Appearance domain."""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+REPO = Path(__file__).resolve().parents[2]
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+
+from tools.desksetup import cli as cli_module  # noqa: E402
+from tools.desksetup import managed_resources as resources  # noqa: E402
+from tools.desksetup.builtin_domains import builtin_registry  # noqa: E402
+from tools.desksetup.domains.base import (  # noqa: E402
+    DomainOperationError,
+    OperationRequest,
+)
+from tools.desksetup.domains.kde_appearance import (  # noqa: E402
+    DOMAIN_ID,
+    EXPECTED_OWNED_DIRECTORIES,
+    EXPECTED_SETTINGS,
+    EXPECTED_TARGETS,
+    KdeAppearanceDomain,
+    MANIFEST_PATH,
+    SOURCE_DIR,
+    validate_manifest,
+)
+
+CLI = REPO / "desksetup"
+THEME_ROOT = SOURCE_DIR
+FILES_DIR = THEME_ROOT / "color-schemes" / "Forest.colors"
+AURORAE_DIR = THEME_ROOT / "aurorae" / "DarkForest"
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def snapshot_tree(root: Path) -> dict[str, str]:
+    if not root.exists():
+        return {}
+    return {
+        path.relative_to(root).as_posix(): sha256_file(path)
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+    }
+
+
+class KdeAppearanceTests(unittest.TestCase):
+    maxDiff = None
+
+    @classmethod
+    def setUpClass(cls):
+        cls._tmp = tempfile.TemporaryDirectory(prefix="desksetup-kde-tests-")
+        cls.base = Path(cls._tmp.name)
+        cls.class_stage = cls.base / "class-stage"
+        proc = cls._run_cli_static([
+            "build",
+            "--domain", DOMAIN_ID,
+            "--stage-dir", str(cls.class_stage),
+            "--target-root", str(cls.base / "unused-target"),
+            "--state-root", str(cls.base / "unused-state"),
+            "--config-root", str(cls.base / "unused-config"),
+            "--json",
+        ])
+        cls.build_payload = json.loads(proc.stdout)
+        cls.stage_manifest = json.loads(
+            (cls.class_stage / "STAGE_MANIFEST.json").read_text(encoding="utf-8")
+        )
+        cls.stage_digest = cls.build_payload["domains"][0]["result"]["stage"][
+            "packageDigest"
+        ]
+        cls.manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
+
+    @staticmethod
+    def _env() -> dict[str, str]:
+        env = os.environ.copy()
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        return env
+
+    @classmethod
+    def _run_cli_static(
+        cls, args: list[str], expect: int = 0, timeout: int = 120
+    ) -> subprocess.CompletedProcess:
+        proc = subprocess.run(
+            [str(CLI), *args],
+            cwd=str(REPO),
+            env=cls._env(),
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+        if proc.returncode != expect:
+            raise AssertionError(
+                f"unexpected CLI exit for {args}: got {proc.returncode}, "
+                f"expected {expect}\nstdout={proc.stdout}\nstderr={proc.stderr}"
+            )
+        return proc
+
+    def run_cli(self, args: list[str], expect: int = 0) -> subprocess.CompletedProcess:
+        return self._run_cli_static(args, expect=expect)
+
+    def run_json(self, args: list[str], expect: int = 0) -> tuple[dict, subprocess.CompletedProcess]:
+        command = list(args)
+        if "--json" not in command:
+            command.append("--json")
+        proc = self.run_cli(command, expect=expect)
+        try:
+            payload = json.loads(proc.stdout)
+        except json.JSONDecodeError as exc:
+            self.fail(
+                f"invalid JSON output for {command}: {exc}\n"
+                f"stdout={proc.stdout}\nstderr={proc.stderr}"
+            )
+        return payload, proc
+
+    @staticmethod
+    def isolated_args(root: Path, *, stage: Path | None = None) -> list[str]:
+        args = [
+            "--domain", DOMAIN_ID,
+            "--target-root", str(root / "share"),
+            "--state-root", str(root / "state"),
+            "--config-root", str(root / "config"),
+        ]
+        if stage is not None:
+            args += ["--stage-dir", str(stage)]
+        return args
+
+    def test_01_manifest_inventory_ownership_and_licensing(self):
+        manifest = self.manifest
+        validate_manifest(manifest)
+        self.assertEqual(manifest["license"], "MIT")
+        self.assertEqual(manifest["domain"], DOMAIN_ID)
+        self.assertEqual(
+            {entry["target"] for entry in manifest["files"]}, EXPECTED_TARGETS
+        )
+        self.assertEqual(len(manifest["files"]), 10)
+        self.assertEqual(
+            manifest["ownedDirectories"], EXPECTED_OWNED_DIRECTORIES
+        )
+        self.assertEqual(
+            {
+                (entry["configFile"], entry["group"], entry["key"]): entry["value"]
+                for entry in manifest["settings"]
+            },
+            EXPECTED_SETTINGS,
+        )
+        self.assertEqual(len(manifest["settings"]), 5)
+
+        actual_sources = {
+            path.relative_to(SOURCE_DIR).as_posix()
+            for path in SOURCE_DIR.rglob("*")
+            if path.is_file() or path.is_symlink()
+        }
+        expected_sources = {
+            "manifest.json",
+            *(entry["source"] for entry in manifest["files"]),
+        }
+        self.assertEqual(actual_sources, expected_sources)
+        for entry in manifest["files"]:
+            path = SOURCE_DIR / entry["source"]
+            self.assertTrue(path.is_file())
+            self.assertFalse(path.is_symlink())
+            self.assertEqual(path.stat().st_size, entry["size"])
+            self.assertEqual(sha256_file(path), entry["sha256"])
+            self.assertEqual(entry["origin"], "original-dark-forest-project-asset")
+            self.assertEqual(entry["license"], "MIT")
+            self.assertTrue(entry["licenseEvidence"])
+
+        aurorae_meta = json.loads(
+            (AURORAE_DIR / "metadata.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(aurorae_meta["KPlugin"]["License"], "MIT")
+        self.assertEqual(aurorae_meta["KPlugin"]["Authors"], [{"Name": "Neon"}])
+        desktop_meta = (AURORAE_DIR / "metadata.desktop").read_text(encoding="utf-8")
+        self.assertIn("X-KDE-PluginInfo-License=MIT", desktop_meta)
+        readme = (AURORAE_DIR / "README.md").read_text(encoding="utf-8")
+        self.assertIn("Original, user-level KDE Plasma 6 Aurorae", readme)
+        self.assertIn("no third-party theme files", readme)
+
+        prerequisites = {item["id"]: item for item in manifest["prerequisites"]}
+        self.assertEqual(
+            set(prerequisites),
+            {
+                "colloid-green-everforest-dark-icons",
+                "colloid-dark-cursors",
+            },
+        )
+        for item in prerequisites.values():
+            self.assertFalse(item["bundled"])
+            self.assertFalse(item["managedAssets"])
+            self.assertEqual(item["license"], "GPL-3.0-or-later")
+            self.assertIn("Colloid-icon-theme", item["upstream"])
+            self.assertNotEqual(item["license"], "MIT")
+
+        # No external Colloid assets, full live KDE config files, wallpapers,
+        # or unrelated themes may be imported into this narrow domain tree.
+        forbidden_names = {
+            "kdeglobals", "kwinrc", "kcminputrc",
+            "plasma-org.kde.plasma.desktop-appletsrc",
+            "plasmashellrc", "plasmarc", "kwinoutputconfig.json",
+            "index.theme", "wallpaper.png",
+        }
+        for path in SOURCE_DIR.rglob("*"):
+            if path.is_file():
+                self.assertNotIn(path.name, forbidden_names)
+                self.assertNotIn("Colloid", path.name)
+                self.assertNotIn(path.suffix.lower(), {".png", ".jpg", ".jpeg", ".webp"})
+
+        license_files = [
+            REPO / "tools/desksetup/managed_resources.py",
+            REPO / "tools/desksetup/domains/kde_appearance.py",
+            REPO / "tests/kde_appearance/test_kde_appearance.py",
+        ]
+        for path in license_files:
+            head = "\n".join(path.read_text(encoding="utf-8").splitlines()[:6])
+            self.assertIn("SPDX-License-Identifier: MIT", head)
+            self.assertIn("Copyright (c) 2026 NeonMC23", head)
+
+    def test_02_global_cli_multi_domain_status_and_registration(self):
+        registry = builtin_registry()
+        self.assertEqual(registry.ids(), ("topbar", "kde-appearance"))
+        with tempfile.TemporaryDirectory(prefix="desksetup-kde-multi-") as tmp:
+            root = Path(tmp)
+            out, err = io.StringIO(), io.StringIO()
+            exit_code = cli_module.main(
+                [
+                    "status",
+                    "--target-root", str(root / "share"),
+                    "--state-root", str(root / "state"),
+                    "--config-root", str(root / "config"),
+                    "--json",
+                ],
+                registry=registry,
+                stdout=out,
+                stderr=err,
+            )
+            self.assertEqual(exit_code, 0)
+            payload = json.loads(out.getvalue())
+            self.assertEqual(
+                [item["id"] for item in payload["domains"]],
+                ["topbar", "kde-appearance"],
+            )
+            self.assertEqual(
+                [item["status"] for item in payload["domains"]],
+                ["supported", "supported"],
+            )
+            kde = payload["domains"][1]
+            self.assertEqual(kde["expectedEnvironment"], "Linux + KDE Plasma 6")
+            self.assertEqual(
+                len(kde["details"]["externalPrerequisites"]), 2
+            )
+            for leaf in ("share", "state", "config"):
+                self.assertFalse((root / leaf).exists())
+
+            human, _ = self.run_json(
+                ["--domain", DOMAIN_ID, "status", *self.isolated_args(root)]
+            )
+            self.assertEqual(human["domains"][0]["status"], "supported")
+
+            human_proc = self.run_cli([
+                "status",
+                "--target-root", str(root / "share"),
+                "--state-root", str(root / "state"),
+                "--config-root", str(root / "config"),
+            ])
+            self.assertIn("DOMAIN topbar status=supported", human_proc.stdout)
+            self.assertIn(
+                "DOMAIN kde-appearance status=supported", human_proc.stdout
+            )
+            self.assertIn("external_prerequisites: 2", human_proc.stdout)
+
+    def test_03_build_validate_and_manifest_tamper_detection(self):
+        build = self.build_payload
+        self.assertTrue(build["ok"])
+        self.assertEqual(build["command"], "build")
+        stage = build["domains"][0]["result"]["stage"]
+        self.assertEqual(stage["fileCount"], 10)
+        self.assertEqual(stage["settingCount"], 5)
+        self.assertEqual(stage["packageDigest"], self.stage_digest)
+        self.assertEqual(
+            stage["sourceManifest"]["sha256"], sha256_file(MANIFEST_PATH)
+        )
+        self.assertEqual(
+            self.stage_manifest["sourceManifest"]["sha256"], sha256_file(MANIFEST_PATH)
+        )
+
+        validate, _ = self.run_json([
+            "validate",
+            "--domain", DOMAIN_ID,
+            "--stage-dir", str(self.class_stage),
+        ])
+        self.assertTrue(validate["ok"])
+        self.assertEqual(
+            validate["domains"][0]["result"]["stage"]["packageDigest"],
+            self.stage_digest,
+        )
+
+        with tempfile.TemporaryDirectory(prefix="desksetup-kde-tamper-") as tmp:
+            root = Path(tmp)
+            tampered_stage = root / "stage"
+            shutil.copytree(self.class_stage, tampered_stage)
+            damaged = tampered_stage / "payload" / "color-schemes" / "Forest.colors"
+            data = bytearray(damaged.read_bytes())
+            data[0] ^= 0xFF
+            damaged.write_bytes(data)
+            invalid, _ = self.run_json(
+                [
+                    "validate",
+                    "--domain", DOMAIN_ID,
+                    "--stage-dir", str(tampered_stage),
+                ],
+                expect=1,
+            )
+            self.assertFalse(invalid["ok"])
+            self.assertIn("checksum", invalid["domains"][0]["error"].lower())
+
+            manifest_copy = root / "manifest.json"
+            manifest_copy.write_text(
+                json.dumps(self.manifest, indent=2) + "\n", encoding="utf-8"
+            )
+            modified_manifest = copy.deepcopy(self.manifest)
+            modified_manifest["files"][0]["sha256"] = "0" * 64
+            manifest_copy.write_text(
+                json.dumps(modified_manifest, indent=2) + "\n", encoding="utf-8"
+            )
+            copy_source = root / "source"
+            shutil.copytree(SOURCE_DIR, copy_source)
+            with self.assertRaises(resources.ResourceLifecycleError):
+                resources.prepare_stage(
+                    copy_source,
+                    manifest_copy,
+                    root / "bad-stage",
+                    DOMAIN_ID,
+                    repo_root=REPO,
+                    use_existing=False,
+                    validator=validate_manifest,
+                )
+
+    def test_04_status_unmanaged_detection_and_no_side_effects(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-kde-status-") as tmp:
+            root = Path(tmp)
+            args = self.isolated_args(root, stage=root / "missing-stage")
+            payload, _ = self.run_json(["status", *args])
+            domain = payload["domains"][0]
+            self.assertEqual(domain["status"], "supported")
+            for leaf in ("share", "state", "config", "missing-stage"):
+                self.assertFalse((root / leaf).exists())
+
+            # Unrelated KDE keys and unrelated color schemes are not owned.
+            config = root / "config"
+            config.mkdir(parents=True)
+            (config / "kdeglobals").write_text(
+                "[KDE]\nSingleClick=false\n", encoding="utf-8"
+            )
+            other_scheme = root / "share/color-schemes/Ant-Dark.colors"
+            other_scheme.parent.mkdir(parents=True)
+            other_scheme.write_text("[General]\nName=Other\n", encoding="utf-8")
+            before = snapshot_tree(root)
+            payload, _ = self.run_json(["status", *args])
+            domain = payload["domains"][0]
+            self.assertEqual(domain["status"], "supported")
+            self.assertEqual(domain["details"]["unmanagedFiles"], [])
+            self.assertEqual(domain["details"]["unmanagedSettings"], [])
+            self.assertEqual(snapshot_tree(root), before)
+
+            # Existing managed resources without ownership metadata are unmanaged.
+            forest_target = root / "share/color-schemes/Forest.colors"
+            forest_target.write_bytes(FILES_DIR.read_bytes())
+            (config / "kdeglobals").write_text(
+                "[General]\nColorScheme=Other\n[KDE]\nSingleClick=false\n",
+                encoding="utf-8",
+            )
+            before = snapshot_tree(root)
+            payload, _ = self.run_json(["status", *args])
+            domain = payload["domains"][0]
+            self.assertEqual(domain["status"], "unmanaged")
+            self.assertEqual(
+                domain["details"]["lifecycleState"], "unmanaged-existing"
+            )
+            self.assertIn("color-schemes/Forest.colors", domain["details"]["unmanagedFiles"])
+            self.assertIn(
+                "kdeglobals [General] ColorScheme",
+                domain["details"]["unmanagedSettings"],
+            )
+            self.assertEqual(snapshot_tree(root), before)
+
+    def test_05_dry_run_conflicts_and_explicit_adoption(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-kde-adopt-") as tmp:
+            root = Path(tmp)
+            args = self.isolated_args(root, stage=self.class_stage)
+            original_file = b"# user managed before adoption\n"
+            forest_target = root / "share/color-schemes/Forest.colors"
+            forest_target.parent.mkdir(parents=True)
+            forest_target.write_bytes(original_file)
+            original_file_hash = sha256_file(forest_target)
+            unmanaged_extra = root / "share/aurorae/themes/DarkForest/user-note.txt"
+            unmanaged_extra.parent.mkdir(parents=True)
+            unmanaged_extra.write_text("preserve me\n", encoding="utf-8")
+            extra_hash = sha256_file(unmanaged_extra)
+            config = root / "config"
+            config.mkdir(parents=True)
+            (config / "kdeglobals").write_text(
+                "[General]\nColorScheme=Other\n[KDE]\nSingleClick=false\n",
+                encoding="utf-8",
+            )
+            before = snapshot_tree(root)
+
+            dry, _ = self.run_json([
+                "install", *args, "--dry-run", "--use-existing-stage"
+            ])
+            self.assertTrue(dry["ok"])
+            self.assertTrue(dry["dryRun"])
+            result = dry["domains"][0]["result"]
+            self.assertIn("color-schemes/Forest.colors", result["changes"]["conflict"])
+            self.assertIn(
+                "kdeglobals [General] ColorScheme",
+                result["changes"]["conflict"],
+            )
+            self.assertFalse(result["backup"]["required"])
+            self.assertEqual(snapshot_tree(root), before)
+
+            refused, _ = self.run_json(
+                ["install", *args, "--use-existing-stage"], expect=1
+            )
+            self.assertFalse(refused["ok"])
+            self.assertIn("conflict", refused["domains"][0]["error"].lower())
+            self.assertEqual(snapshot_tree(root), before)
+            self.assertFalse((root / "state").exists())
+
+            adopted, _ = self.run_json([
+                "install", *args, "--use-existing-stage", "--adopt-existing"
+            ])
+            self.assertTrue(adopted["ok"])
+            self.assertEqual(
+                sha256_file(forest_target),
+                sha256_file(self.class_stage / "payload/color-schemes/Forest.colors"),
+            )
+            self.assertEqual(sha256_file(unmanaged_extra), extra_hash)
+            new_globals = (config / "kdeglobals").read_text(encoding="utf-8")
+            self.assertIn("ColorScheme=Forest", new_globals)
+            self.assertIn("[KDE]\nSingleClick=false", new_globals)
+            state_dir = root / "state/kde-appearance"
+            self.assertTrue((state_dir / "installation.json").is_file())
+            backups = [
+                path for path in (state_dir / "backups").iterdir()
+                if path.is_dir() and not path.name.startswith(".")
+            ]
+            self.assertEqual(len(backups), 1)
+            manifest = json.loads(
+                (backups[0] / "BACKUP_MANIFEST.json").read_text(encoding="utf-8")
+            )
+            entries = {entry["id"]: entry for entry in manifest["entries"]}
+            file_entry = entries["color-schemes/Forest.colors"]
+            self.assertEqual(file_entry["origin"], "adopted-existing")
+            self.assertEqual(file_entry["sha256"], original_file_hash)
+            setting_entry = entries["kdeglobals [General] ColorScheme"]
+            self.assertEqual(setting_entry["origin"], "adopted-existing")
+            self.assertEqual(setting_entry["value"], "Other")
+
+            status, _ = self.run_json(["status", *args])
+            self.assertEqual(status["domains"][0]["status"], "installed")
+            self.assertIn(
+                "aurorae/themes/DarkForest/user-note.txt",
+                status["domains"][0]["details"]["unmanagedFiles"],
+            )
+
+            # Restoring the pre-install adoption backup returns the original
+            # unmanaged resource states and removes other first-install files.
+            base_args = self.isolated_args(root)
+            preinstall_backup = backups[0]
+            restored, _ = self.run_json([
+                "restore", *base_args, "--backup", str(preinstall_backup)
+            ])
+            self.assertTrue(restored["ok"])
+            self.assertEqual(forest_target.read_bytes(), original_file)
+            self.assertEqual(sha256_file(unmanaged_extra), extra_hash)
+            restored_globals = (config / "kdeglobals").read_text(encoding="utf-8")
+            self.assertIn("ColorScheme=Other", restored_globals)
+            self.assertNotIn("ColorScheme=Forest", restored_globals)
+            self.assertIn("SingleClick=false", restored_globals)
+            self.assertFalse(
+                (root / "share/aurorae/themes/DarkForest/DarkForestrc").exists()
+            )
+            self.assertFalse(
+                (root / "state/kde-appearance/installation.json").exists()
+            )
+            post_restore_status, _ = self.run_json(["status", *args])
+            self.assertEqual(post_restore_status["domains"][0]["status"], "unmanaged")
+
+    def test_06_install_backup_verify_restore_and_settings_preservation(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-kde-lifecycle-") as tmp:
+            root = Path(tmp)
+            base_args = self.isolated_args(root)
+            stage_args = self.isolated_args(root, stage=self.class_stage)
+            args = stage_args
+            config = root / "config"
+            config.mkdir(parents=True)
+            (config / "kdeglobals").write_text(
+                "[General]\nBrowserApplication=test-browser\n"
+                "[KDE]\nSingleClick=false\n",
+                encoding="utf-8",
+            )
+            (config / "kwinrc").write_text(
+                "[Windows]\nFocusPolicy=ClickToFocus\n", encoding="utf-8"
+            )
+            (config / "kcminputrc").write_text(
+                "[Mouse]\ncursorSize=24\n", encoding="utf-8"
+            )
+
+            installed, _ = self.run_json([
+                "install", *args, "--use-existing-stage"
+            ])
+            self.assertTrue(installed["ok"])
+            install_result = installed["domains"][0]["result"]
+            self.assertFalse(install_result["alreadyUpToDate"])
+            self.assertTrue(install_result["verification"]["ok"])
+            self.assertEqual(install_result["verification"]["checkedFiles"], 10)
+            self.assertEqual(install_result["verification"]["checkedSettings"], 5)
+            self.assertEqual(len(install_result["changes"]["create"]), 15)
+
+            globals_text = (config / "kdeglobals").read_text(encoding="utf-8")
+            self.assertIn("ColorScheme=Forest", globals_text)
+            self.assertIn("BrowserApplication=test-browser", globals_text)
+            self.assertIn("SingleClick=false", globals_text)
+            self.assertIn("Theme=Colloid-Green-Everforest-Dark", globals_text)
+            kwin_text = (config / "kwinrc").read_text(encoding="utf-8")
+            self.assertIn("FocusPolicy=ClickToFocus", kwin_text)
+            self.assertIn("library=org.kde.kwin.aurorae.v2", kwin_text)
+            self.assertIn("theme=__aurorae__svg__DarkForest", kwin_text)
+            self.assertIn(
+                "cursorTheme=Colloid-dark-cursors",
+                (config / "kcminputrc").read_text(encoding="utf-8"),
+            )
+            self.assertIn(
+                "cursorSize=24",
+                (config / "kcminputrc").read_text(encoding="utf-8"),
+            )
+            for entry in self.manifest["files"]:
+                target = root / "share" / entry["target"]
+                self.assertTrue(target.is_file(), entry["target"])
+                self.assertEqual(sha256_file(target), entry["sha256"])
+
+            status, _ = self.run_json(["status", *args])
+            domain = status["domains"][0]
+            self.assertEqual(domain["status"], "installed")
+            details = domain["details"]
+            self.assertEqual(details["lifecycleState"], "managed-ok")
+            self.assertEqual(details["managedFiles"], 10)
+            self.assertEqual(details["managedSettings"], 5)
+            self.assertTrue(details["verification"]["ok"])
+            self.assertEqual(details["externalPrerequisites"][0]["license"], "GPL-3.0-or-later")
+
+            human_status = self.run_cli(["status", *args])
+            self.assertIn("config_root:", human_status.stdout)
+            self.assertIn("managed_settings: 5", human_status.stdout)
+            self.assertIn("external_prerequisites: 2", human_status.stdout)
+
+            unmanaged = root / "share/aurorae/themes/DarkForest/unrelated.txt"
+            unmanaged.write_text("keep\n", encoding="utf-8")
+            unmanaged_hash = sha256_file(unmanaged)
+
+            backup, _ = self.run_json(["backup", *base_args, "--label", "cli-kde-test"])
+            self.assertTrue(backup["ok"])
+            backup_result = backup["domains"][0]["result"]
+            self.assertTrue(backup_result["verified"])
+            self.assertEqual(backup_result["backup"]["entryCount"], 15)
+            self.assertEqual(backup_result["backup"]["fileCount"], 10)
+            self.assertEqual(backup_result["backup"]["settingCount"], 5)
+            backup_dir = Path(backup_result["backup"]["destination"])
+            self.assertEqual(
+                backup_dir.parent,
+                (root / "state/kde-appearance/backups").resolve(),
+            )
+            self.assertTrue(backup_dir.name.endswith("-cli-kde-test"))
+
+            verified_backup, _ = self.run_json([
+                "verify", *base_args, "--backup", str(backup_dir)
+            ])
+            verify_b = verified_backup["domains"][0]["result"]
+            self.assertEqual(verify_b["kind"], "backup")
+            self.assertTrue(verify_b["ok"])
+            self.assertEqual(verify_b["fileCount"], 10)
+            self.assertEqual(verify_b["settingCount"], 5)
+
+            forest_target = root / "share/color-schemes/Forest.colors"
+            forest_original = sha256_file(forest_target)
+            forest_target.write_bytes(forest_target.read_bytes() + b"\n# drift\n")
+            (config / "kdeglobals").write_text(
+                globals_text.replace("ColorScheme=Forest", "ColorScheme=Broken"),
+                encoding="utf-8",
+            )
+            drift, _ = self.run_json(["verify", *base_args], expect=1)
+            self.assertFalse(drift["ok"])
+            drift_result = drift["domains"][0]["result"]
+            self.assertFalse(drift_result["ok"])
+            self.assertIn(
+                "color-schemes/Forest.colors",
+                [item["path"] for item in drift_result["modified"]],
+            )
+            self.assertIn(
+                "kdeglobals [General] ColorScheme",
+                [item["setting"] for item in drift_result["modifiedSettings"]],
+            )
+            degraded, _ = self.run_json(["status", *stage_args])
+            self.assertEqual(degraded["domains"][0]["status"], "incomplete")
+            self.assertEqual(
+                degraded["domains"][0]["details"]["lifecycleState"],
+                "managed-degraded",
+            )
+
+            before_dry = snapshot_tree(root)
+            restore_dry, _ = self.run_json([
+                "restore", *base_args, "--backup", str(backup_dir), "--dry-run"
+            ])
+            self.assertTrue(restore_dry["ok"])
+            restore_result = restore_dry["domains"][0]["result"]
+            self.assertEqual(
+                set(restore_result["changes"]["replace"]),
+                {
+                    "color-schemes/Forest.colors",
+                    "kdeglobals [General] ColorScheme",
+                },
+            )
+            self.assertEqual(snapshot_tree(root), before_dry)
+            self.assertNotEqual(sha256_file(forest_target), forest_original)
+
+            restore_apply, _ = self.run_json([
+                "restore", *base_args, "--backup", str(backup_dir)
+            ])
+            self.assertTrue(restore_apply["ok"])
+            self.assertTrue(
+                restore_apply["domains"][0]["result"]["verification"]["ok"]
+            )
+            self.assertEqual(sha256_file(forest_target), forest_original)
+            restored_globals = (config / "kdeglobals").read_text(encoding="utf-8")
+            self.assertIn("ColorScheme=Forest", restored_globals)
+            self.assertNotIn("ColorScheme=Broken", restored_globals)
+            self.assertIn("BrowserApplication=test-browser", restored_globals)
+            self.assertIn("SingleClick=false", restored_globals)
+            self.assertEqual(sha256_file(unmanaged), unmanaged_hash)
+            verified, _ = self.run_json(["verify", *base_args])
+            self.assertTrue(verified["ok"])
+            self.assertEqual(verified["domains"][0]["result"]["checkedSettings"], 5)
+
+            before_recover = snapshot_tree(root)
+            recover_dry, _ = self.run_json(["recover", *base_args, "--dry-run"])
+            self.assertTrue(recover_dry["ok"])
+            recover_result = recover_dry["domains"][0]["result"]
+            self.assertTrue(recover_result["dryRun"])
+            self.assertFalse(recover_result["recovered"])
+            self.assertEqual(recover_result["status"], "nothing-to-recover")
+            self.assertEqual(snapshot_tree(root), before_recover)
+
+    def test_07_update_drift_repair_noop_and_unmanaged_preservation(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-kde-update-") as tmp:
+            root = Path(tmp)
+            args = self.isolated_args(root, stage=self.class_stage)
+            self.run_json(["install", *args, "--use-existing-stage"])
+            unmanaged = root / "share/aurorae/themes/DarkForest/keep.txt"
+            unmanaged.write_text("keep\n", encoding="utf-8")
+            unmanaged_hash = sha256_file(unmanaged)
+            forest = root / "share/color-schemes/Forest.colors"
+            config = root / "config"
+            expected_forest = sha256_file(forest)
+            forest.write_bytes(forest.read_bytes() + b"\n# drift\n")
+            globals_path = config / "kdeglobals"
+            globals_path.write_text(
+                globals_path.read_text(encoding="utf-8").replace(
+                    "ColorScheme=Forest", "ColorScheme=Drifted"
+                ),
+                encoding="utf-8",
+            )
+            backups_before = len(
+                [
+                    path for path in (root / "state/kde-appearance/backups").iterdir()
+                    if path.is_dir() and not path.name.startswith(".")
+                ]
+            )
+            updated, _ = self.run_json([
+                "update", *args, "--use-existing-stage"
+            ])
+            self.assertTrue(updated["ok"])
+            result = updated["domains"][0]["result"]
+            self.assertFalse(result["alreadyUpToDate"])
+            self.assertTrue(result["verification"]["ok"])
+            self.assertIn("color-schemes/Forest.colors", result["changes"]["replace"])
+            self.assertIn(
+                "kdeglobals [General] ColorScheme", result["changes"]["replace"]
+            )
+            self.assertEqual(sha256_file(forest), expected_forest)
+            self.assertIn("ColorScheme=Forest", globals_path.read_text(encoding="utf-8"))
+            self.assertEqual(sha256_file(unmanaged), unmanaged_hash)
+            backups_after = len(
+                [
+                    path for path in (root / "state/kde-appearance/backups").iterdir()
+                    if path.is_dir() and not path.name.startswith(".")
+                ]
+            )
+            self.assertEqual(backups_after, backups_before + 1)
+
+            repeated, _ = self.run_json([
+                "update", *args, "--use-existing-stage"
+            ])
+            self.assertTrue(repeated["ok"])
+            repeated_result = repeated["domains"][0]["result"]
+            self.assertTrue(repeated_result["alreadyUpToDate"])
+            self.assertFalse(repeated_result["backup"]["required"])
+            self.assertEqual(
+                len(
+                    [
+                        path for path in (root / "state/kde-appearance/backups").iterdir()
+                        if path.is_dir() and not path.name.startswith(".")
+                    ]
+                ),
+                backups_after,
+            )
+
+    def test_08_automatic_rollback_and_interrupted_recovery(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-kde-rollback-") as tmp:
+            root = Path(tmp)
+            request = OperationRequest(
+                command="install",
+                target_root=root / "share",
+                state_root=root / "state",
+                config_root=root / "config",
+                stage_dir=self.class_stage,
+                use_existing_stage=True,
+            )
+            adapter = KdeAppearanceDomain()
+            with mock.patch.object(
+                resources,
+                "make_installation_metadata",
+                side_effect=resources.ResourceLifecycleError("simulated deploy failure"),
+            ):
+                with self.assertRaises(DomainOperationError) as caught:
+                    adapter.execute("install", request)
+            self.assertIn("rollback=success", str(caught.exception))
+            self.assertFalse((root / "share/color-schemes/Forest.colors").exists())
+            self.assertFalse((root / "config/kdeglobals").exists())
+            self.assertFalse(
+                (root / "state/kde-appearance/installation.json").exists()
+            )
+            self.assertEqual(
+                resources.pending_transactions(root / "state/kde-appearance"), []
+            )
+
+            # Clean install, then simulate an interrupted journal and recover.
+            request_clean = OperationRequest(
+                command="install",
+                target_root=root / "share",
+                state_root=root / "state",
+                config_root=root / "config",
+                stage_dir=self.class_stage,
+                use_existing_stage=True,
+            )
+            adapter.execute("install", request_clean)
+            state_dir = root / "state/kde-appearance"
+            installation = resources.load_installation(state_dir, DOMAIN_ID)
+            backup_manifest, backup_dir = resources.create_backup(
+                root / "share",
+                root / "config",
+                state_dir,
+                domain_id=DOMAIN_ID,
+                previous_installation=installation,
+                file_paths={entry["path"] for entry in installation["files"]},
+                settings=installation["settings"],
+                owned_directories=installation["ownedDirectories"],
+                label="simulated-interrupted",
+            )
+            # Make post-backup edits, then add an in-progress journal.
+            forest = root / "share/color-schemes/Forest.colors"
+            forest.write_bytes(forest.read_bytes() + b"\n# interrupted\n")
+            globals_path = root / "config/kdeglobals"
+            globals_path.write_text(
+                globals_path.read_text(encoding="utf-8").replace(
+                    "ColorScheme=Forest", "ColorScheme=Interrupted"
+                ),
+                encoding="utf-8",
+            )
+            tx_dir = state_dir / "transactions"
+            tx_dir.mkdir(parents=True, exist_ok=True)
+            journal = {
+                "schemaVersion": 1,
+                "id": "desksetup-managed-resources-transaction",
+                "domain": DOMAIN_ID,
+                "transactionId": "simulated-interrupted-txn",
+                "status": "in-progress",
+                "startedAt": "2026-12-26T00:00:00Z",
+                "mode": "update",
+                "targetRoot": str((root / "share").resolve()),
+                "configRoot": str((root / "config").resolve()),
+                "stateDir": str(state_dir.resolve()),
+                "backupDir": str(backup_dir),
+                "backupContentDigest": backup_manifest["contentDigest"],
+                "packageDigest": installation["packageDigest"],
+                "operations": [],
+            }
+            (tx_dir / "simulated-interrupted-txn.json").write_text(
+                json.dumps(journal, indent=2) + "\n", encoding="utf-8"
+            )
+            args = self.isolated_args(root)
+            interrupted, _ = self.run_json(["status", *args])
+            self.assertEqual(interrupted["domains"][0]["status"], "incomplete")
+            details = interrupted["domains"][0]["details"]
+            self.assertTrue(details["pendingRecovery"])
+            self.assertEqual(details["pendingTransactions"], 1)
+
+            before = snapshot_tree(root)
+            dry, _ = self.run_json(["recover", *args, "--dry-run"])
+            self.assertTrue(dry["ok"])
+            result = dry["domains"][0]["result"]
+            self.assertTrue(result["dryRun"])
+            self.assertFalse(result["recovered"])
+            self.assertIn("color-schemes/Forest.colors", result["changes"]["replace"])
+            self.assertIn(
+                "kdeglobals [General] ColorScheme", result["changes"]["replace"]
+            )
+            self.assertEqual(snapshot_tree(root), before)
+
+            recovered, _ = self.run_json(["recover", *args])
+            self.assertTrue(recovered["ok"])
+            self.assertTrue(recovered["domains"][0]["result"]["recovered"])
+            self.assertEqual(
+                recovered["domains"][0]["result"]["transactionId"],
+                "simulated-interrupted-txn",
+            )
+            self.assertFalse((tx_dir / "simulated-interrupted-txn.json").exists())
+            verified, _ = self.run_json(["verify", *args])
+            self.assertTrue(verified["ok"])
+            self.assertIn("ColorScheme=Forest", globals_path.read_text(encoding="utf-8"))
+            after_status, _ = self.run_json(["status", *args])
+            self.assertEqual(after_status["domains"][0]["status"], "installed")
+            self.assertFalse(after_status["domains"][0]["details"]["pendingRecovery"])
+
+    def test_09_manifest_boundaries_reject_external_or_overbroad_resources(self):
+        def expect_invalid(mutator):
+            manifest = copy.deepcopy(self.manifest)
+            mutator(manifest)
+            with self.assertRaises(resources.ResourceLifecycleError):
+                validate_manifest(manifest)
+
+        expect_invalid(lambda m: m.__setitem__("license", "Apache-2.0"))
+        expect_invalid(
+            lambda m: m.__setitem__(
+                "ownedDirectories", ["color-schemes", "aurorae/themes/DarkForest"]
+            )
+        )
+        expect_invalid(lambda m: m["settings"].append({
+            "configFile": "plasma-org.kde.plasma.desktop-appletsrc",
+            "group": "Containments",
+            "key": "foo",
+            "value": "bar",
+        }))
+        expect_invalid(lambda m: m["prerequisites"][0].__setitem__("bundled", True))
+        expect_invalid(lambda m: m["prerequisites"][0].__setitem__("license", "MIT"))
+        expect_invalid(lambda m: m["files"].append({
+            "source": "color-schemes/Forest.colors",
+            "target": "color-schemes/Extra.colors",
+            "role": "overbroad",
+            "origin": "original-dark-forest-project-asset",
+            "license": "MIT",
+            "licenseEvidence": "test",
+            "sha256": "0" * 64,
+            "size": 1,
+        }))
+
+        with tempfile.TemporaryDirectory(prefix="desksetup-kde-source-") as tmp:
+            root = Path(tmp)
+            source_copy = root / "source"
+            shutil.copytree(SOURCE_DIR, source_copy)
+            manifest_copy = source_copy / "manifest.json"
+            manifest_copy.write_text(
+                json.dumps(self.manifest, indent=2) + "\n", encoding="utf-8"
+            )
+            extra = source_copy / "color-schemes/Unreviewed.colors"
+            extra.write_text("[General]\nName=Unreviewed\n", encoding="utf-8")
+            with self.assertRaises(resources.ResourceLifecycleError):
+                resources.prepare_stage(
+                    source_copy,
+                    manifest_copy,
+                    root / "stage-extra",
+                    DOMAIN_ID,
+                    repo_root=REPO,
+                    use_existing=False,
+                    validator=validate_manifest,
+                )
+            extra.unlink()
+            forest = source_copy / "color-schemes/Forest.colors"
+            forest.write_bytes(forest.read_bytes() + b"\n# drift\n")
+            with self.assertRaises(resources.ResourceLifecycleError):
+                resources.prepare_stage(
+                    source_copy,
+                    manifest_copy,
+                    root / "stage-drift",
+                    DOMAIN_ID,
+                    repo_root=REPO,
+                    use_existing=False,
+                    validator=validate_manifest,
+                )
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

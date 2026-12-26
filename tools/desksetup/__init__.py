@@ -2,4 +2,4 @@
 # Copyright (c) 2026 NeonMC23
 """Global DeskSetup CLI architecture."""
 
-__version__ = "0.3.0-milestone3"
+__version__ = "0.4.0-milestone4"

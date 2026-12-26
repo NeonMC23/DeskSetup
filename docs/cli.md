@@ -1,12 +1,15 @@
 # DeskSetup Global CLI (Milestone 3)
 
-Status: **Global CLI architecture implemented with the Dark Forest Top Bar as
-the first fully integrated management domain.** Version:
-`0.3.0-milestone3` (development milestone; no release artifact is created).
+Status: **Global CLI architecture implemented with two fully integrated
+management domains: `topbar` (Milestone 3) and `kde-appearance` (Milestone 4).**
+Version: `0.4.0-milestone4` (development milestone; no release artifact is
+created).
 
 The repository-root `desksetup` executable is the unified entry point. It
-reuses the existing Top Bar lifecycle under `tools/topbar/` instead of copying
-its build, ownership, backup, restore, or recovery logic.
+reuses the existing Top Bar lifecycle under `tools/topbar/` and adds the narrow
+KDE appearance domain backed by the reusable managed-resource lifecycle. Each
+domain keeps its own source manifest, state, backups, verification, and
+recovery contract.
 
 ## Architecture
 
@@ -18,11 +21,14 @@ tools/desksetup/
 ├── builtin_domains.py            explicit built-in domain registration
 ├── platform_profile.py           read-only OS/desktop/session profile
 ├── state.py                      <state-root>/<domain-id> layout
+├── managed_resources.py          reusable file + config-key lifecycle engine
 └── domains/
     ├── base.py                   domain contract, statuses, request/result types
-    └── topbar.py                 adapter over tools/topbar/lifecycle.py
+    ├── topbar.py                 adapter over tools/topbar/lifecycle.py
+    └── kde_appearance.py         KDE appearance asset/settings adapter
 tools/topbar/lifecycle.py         existing canonical Top Bar lifecycle
 tools/topbar/build_stage.py       existing canonical Top Bar build pipeline
+themes/dark-forest/kde-appearance/  reviewed KDE appearance resources + manifest
 ```
 
 Responsibilities stay separated:
@@ -72,8 +78,12 @@ All commands support:
   `~/.local/share`).
 - `--state-root PATH` — override the DeskSetup state root (default
   `~/.local/state/desksetup`). Each domain uses `<state-root>/<domain-id>/`.
+- `--config-root PATH` — override the user configuration root (default
+  `~/.config`) for domains that manage reviewed config keys.
 
-Global options may be placed before or after the subcommand.
+Global options may be placed before or after the subcommand. When more than one
+domain is selected, an explicit `--stage-dir` requires `--domain` because each
+domain owns its own staging layout.
 
 The following options are domain-neutral command flags:
 
@@ -90,7 +100,7 @@ The following options are domain-neutral command flags:
 - `--backup PATH` (`verify`, required for `restore`) — verify or restore a
   specific backup directory.
 
-The Top Bar domain additionally accepts these canonical staging overrides on
+The `topbar` domain additionally accepts these canonical staging overrides on
 `build`, `validate`, `install`, and `update`:
 
 - `--source-dir PATH` — override the Top Bar canonical source tree (default
@@ -99,7 +109,9 @@ The Top Bar domain additionally accepts these canonical staging overrides on
   `docs/topbar-source-inventory.json`).
 
 These correspond directly to the existing `tools/topbar/lifecycle.py` options;
-the direct lifecycle tool remains available for domain-specific use.
+the direct lifecycle tool remains available for domain-specific use. The
+`kde-appearance` domain deliberately uses its canonical ownership manifest and
+rejects those Top Bar-specific overrides.
 
 ## Domain selection and status
 
@@ -169,6 +181,37 @@ The existing Top Bar installation and state paths are therefore unchanged. No
 Top Bar files, panels, applets, visuals, or live state are modified by this CLI
 implementation or its tests.
 
+## KDE Appearance integration
+
+The `kde-appearance` domain is implemented in
+`tools/desksetup/domains/kde_appearance.py` and registered beside `topbar`. It
+uses `tools/desksetup/managed_resources.py` for a narrow managed set:
+
+- 10 managed files: the Forest KDE color scheme and the DarkForest Aurorae
+  window decoration files under the user data root;
+- 5 reviewed KDE selection keys in `kdeglobals`, `kcminputrc`, and `kwinrc`;
+- 2 external, non-bundled Colloid prerequisites
+  (`colloid-everforest-theme` and `colloid-cursors`, `GPL-3.0-or-later`) that
+  are selected by identifier but never copied or modified.
+
+Only exact managed files and exact single-line config keys are owned. Unrelated
+files, config sections/keys, panels, widgets, activities, fonts, wallpaper,
+application settings, and full live KDE config files are outside the domain.
+Config edits preserve unrelated content and use atomic replacement; backups
+store managed files and explicit original key values/absence markers rather than
+full config files. See [`kde-appearance.md`](kde-appearance.md) for the exact
+inventory, provenance/licensing findings, exclusions, and lifecycle details.
+
+Example:
+
+```sh
+./desksetup status --domain kde-appearance --json
+./desksetup build --domain kde-appearance
+./desksetup install --domain kde-appearance --dry-run
+./desksetup verify --domain kde-appearance
+./desksetup restore --domain kde-appearance --backup <backup-dir> --dry-run
+```
+
 ## Dry-run and execution semantics
 
 - `install`, `update`, `restore`, and `recover` require an explicit command
@@ -182,10 +225,14 @@ implementation or its tests.
   failure; later domains are reported in `unexecutedDomains`.
 - There is no cross-domain transaction or automatic global rollback yet. Each
   domain retains its own verified backup/rollback/recovery contract.
-- `install`/`update` refuse unmanaged conflicts by default. Only explicit
-  `--adopt-existing` authorizes backing up and adopting those exact paths.
+- `install`/`update` refuse unmanaged conflicts by default, including existing
+  managed-key values in unmanaged config files. Only explicit
+  `--adopt-existing` authorizes backing up and adopting those exact paths/keys.
 - No command recursively deletes target directories or edits panel/runtime
   configuration.
+- External prerequisites (for example the GPL-licensed Colloid icon/cursor
+  packages) are never bundled or relicensed by DeskSetup; only reviewed
+  selection values are written.
 
 ## JSON and exit codes
 
@@ -195,7 +242,7 @@ Success JSON for operations has this shape:
 {
   "schemaVersion": 1,
   "command": "verify",
-  "version": "0.3.0-milestone3",
+  "version": "0.4.0-milestone4",
   "ok": true,
   "exitCode": 0,
   "dryRun": false,
@@ -238,13 +285,17 @@ automatic plugin loading or configuration language in this milestone:
    - `execute(command, request)` delegating to the domain's own implementation;
    - optional `preflight(request)` and `format_result(command, result)`.
 2. Register it in `tools/desksetup/builtin_domains.py` with
-   `registry.register(MyDomain())`.
+   `registry.register(MyDomain())`; `topbar` and `kde-appearance` are currently
+   registered.
 3. Store local state under `request.state_dir_for(domain_id)` so the shared
    state layout remains `<state-root>/<domain-id>/`.
-4. Add isolated tests covering status classification, capability checks,
-   dry-run behavior, conflict handling, backup/restore/verification, and
-   failure paths.
-5. Update documentation and state explicitly which operations are genuinely
+4. Reuse `managed_resources.py` when the domain is a narrow file/config-key set,
+   or keep a domain-specific implementation for stronger semantics (as Top Bar
+   does).
+5. Add isolated tests covering status classification, capability checks,
+   dry-run behavior, conflict handling, backup/restore/verification, failure
+   paths, and multi-domain orchestration.
+6. Update documentation and state explicitly which operations are genuinely
    implemented; do not register placeholder domains as supported.
 
 ## Current coverage and future work
@@ -253,21 +304,26 @@ Genuinely supported today:
 
 - **Top Bar (`topbar`)**: build/staging validation, status, install, update,
   backup, verify, restore, and recovery, using the existing audited lifecycle.
+- **KDE Appearance (`kde-appearance`)**: build/validate ownership manifest,
+  status, install, update, backup, verify, restore, and recovery for the narrow
+  Forest color scheme, DarkForest Aurorae theme, and five reviewed KDE selection
+  keys; external Colloid packages remain prerequisites, not bundled assets.
 
 Not yet implemented as management domains:
 
 - CachyOS system configuration and machine-specific profiles.
-- KDE Plasma and KWin configuration.
-- Panels, desktop components, and layout templates (manual only).
+- Broader KDE Plasma/KWin configuration outside the reviewed appearance subset
+  (panels, widgets, activities, fonts, wallpaper, display/output state).
 - Applications such as Dolphin.
 - Shell environment (Bash, ble.sh, Starship, Fastfetch) and user tools.
-- Themes, icons, palettes, wallpaper, and visual configuration adapters.
-- Additional managed component packages and cross-domain combined backups.
+- Theme/palette adapters beyond the reviewed KDE appearance subset, icon/cursor
+  asset package management, and cross-domain combined backups.
 
 ## Tests
 
 ```sh
 python3 tests/cli/test_desksetup_cli.py
+python3 tests/kde_appearance/test_kde_appearance.py
 python3 tests/topbar/static/test_topbar_sources.py
 python3 tests/topbar/static/test_topbar_licensing.py
 python3 tests/topbar/activewindow/test_topbar_activewindow.py
@@ -275,8 +331,10 @@ python3 tests/topbar/build/test_topbar_staging.py
 python3 tests/topbar/lifecycle/test_topbar_lifecycle.py
 ```
 
-CLI tests use isolated temporary target/state/stage roots and verify command
-parsing, orchestration, status classification, Top Bar delegation, dry-run
-safety, conflicts/adoption, backup/verify/restore/update/recovery behavior,
-platform/state helpers, and license headers. They never touch the live
-desktop.
+CLI tests use isolated temporary target/state/config/stage roots and verify
+command parsing, orchestration, status classification, Top Bar delegation,
+dry-run safety, conflicts/adoption, backup/verify/restore/update/recovery
+behavior, platform/state helpers, license headers, and multi-domain
+registration. The KDE appearance suite adds manifest/licensing boundaries,
+source/stage integrity, KDE lifecycle safety, settings preservation, rollback,
+and interrupted recovery. Neither suite touches the live desktop.

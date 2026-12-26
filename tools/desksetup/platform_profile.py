@@ -22,6 +22,10 @@ def default_state_root() -> Path:
     return Path.home() / ".local/state/desksetup"
 
 
+def default_config_root() -> Path:
+    return Path.home() / ".config"
+
+
 @dataclass(frozen=True)
 class PlatformProfile:
     system: str

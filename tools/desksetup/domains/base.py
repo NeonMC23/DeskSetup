@@ -72,6 +72,7 @@ class OperationRequest:
     command: str
     target_root: Path
     state_root: Path
+    config_root: Path | None = None
     stage_dir: Path | None = None
     dry_run: bool = False
     adopt_existing: bool = False

@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "id": "dark-forest-kde-appearance",
+  "domain": "kde-appearance",
+  "hashAlgorithm": "sha256",
+  "name": "Dark Forest KDE Appearance",
+  "description": "Narrow, reviewed KDE appearance subset: Forest color scheme, DarkForest Aurorae theme, and appearance selection keys.",
+  "license": "MIT",
+  "provenance": {
+    "summary": "Repository-bundled assets are original Dark Forest project resources; Colloid icon/cursor themes are external GPL-3.0-or-later system prerequisites and are never bundled.",
+    "excluded": [
+      "Colloid icon theme assets (external GPL-3.0-or-later package colloid-everforest-theme)",
+      "Colloid cursor theme assets (external GPL-3.0-or-later package colloid-cursors)",
+      "Third-party color schemes and Aurorae themes installed locally",
+      "Fonts, wallpaper, Plasma panels/widgets/activities, and full KDE configuration files"
+    ]
+  },
+  "ownedDirectories": [
+    "aurorae/themes/DarkForest"
+  ],
+  "prerequisites": [
+    {
+      "id": "colloid-green-everforest-dark-icons",
+      "kind": "external-system-package",
+      "identifier": "Colloid-Green-Everforest-Dark",
+      "themeType": "icon-theme",
+      "package": "colloid-everforest-theme",
+      "observedVersion": "2026.08.10-1",
+      "upstream": "https://github.com/vinceliuice/Colloid-icon-theme",
+      "license": "GPL-3.0-or-later",
+      "bundled": false,
+      "managedAssets": false,
+      "purpose": "Icon theme selected by kdeglobals [Icons] Theme; package must be installed separately."
+    },
+    {
+      "id": "colloid-dark-cursors",
+      "kind": "external-system-package",
+      "identifier": "Colloid-dark-cursors",
+      "themeType": "cursor-theme",
+      "package": "colloid-cursors",
+      "observedVersion": "2026.08.10-1",
+      "upstream": "https://github.com/vinceliuice/Colloid-icon-theme",
+      "license": "GPL-3.0-or-later",
+      "bundled": false,
+      "managedAssets": false,
+      "purpose": "Cursor theme selected by kcminputrc [Mouse] cursorTheme; package must be installed separately."
+    }
+  ],
+  "files": [
+    {
+      "source": "color-schemes/Forest.colors",
+      "target": "color-schemes/Forest.colors",
+      "role": "Forest KDE color scheme",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Owner-supplied local Dark Forest color scheme; no embedded third-party attribution or package ownership; covered by repository MIT policy for original project assets.",
+      "sha256": "26e1911a3b81381b0813d611281942ccdb369c00ca703e1db20497091d995d91",
+      "size": 2422
+    },
+    {
+      "source": "aurorae/DarkForest/DarkForestrc",
+      "target": "aurorae/themes/DarkForest/DarkForestrc",
+      "role": "Aurorae theme layout and color configuration",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
+      "sha256": "0ef3dc1c39fff5b160814f5e8c6ec59e7af01363ab34b8b2884d31a37d01b665",
+      "size": 664
+    },
+    {
+      "source": "aurorae/DarkForest/README.md",
+      "target": "aurorae/themes/DarkForest/README.md",
+      "role": "Aurorae theme provenance and visual specification",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
+      "sha256": "0b2ac8406fa1acdda2d59a49755e5e0d3cc7e68b99e4cc76d287015d4d7b861d",
+      "size": 1429
+    },
+    {
+      "source": "aurorae/DarkForest/close.svg",
+      "target": "aurorae/themes/DarkForest/close.svg",
+      "role": "Aurorae close button artwork",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
+      "sha256": "93ad6302bc908724e37eba2cfeee0f8deb4879dd62c72fc98c38c36b8bffabf3",
+      "size": 1860
+    },
+    {
+      "source": "aurorae/DarkForest/decoration.svg",
+      "target": "aurorae/themes/DarkForest/decoration.svg",
+      "role": "Aurorae nine-slice window frame artwork",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
+      "sha256": "6f41747123cf8d54f4cc820fa9e0342487178d2aec58ded6a1b91f7f24fb1e4d",
+      "size": 4632
+    },
+    {
+      "source": "aurorae/DarkForest/maximize.svg",
+      "target": "aurorae/themes/DarkForest/maximize.svg",
+      "role": "Aurorae maximize button artwork",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
+      "sha256": "38b8c1f8cf98bc462e055745bea56db3e44a09ce4ec2e9224187494e1d5d090a",
+      "size": 1760
+    },
+    {
+      "source": "aurorae/DarkForest/metadata.desktop",
+      "target": "aurorae/themes/DarkForest/metadata.desktop",
+      "role": "Aurorae desktop metadata (declares MIT)",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
+      "sha256": "fb329f699e251a99369e9d4b7c0ec6d2d5c9889190821aa49b5d3e13d5027f12",
+      "size": 313
+    },
+    {
+      "source": "aurorae/DarkForest/metadata.json",
+      "target": "aurorae/themes/DarkForest/metadata.json",
+      "role": "Aurorae KPlugin metadata (declares MIT)",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
+      "sha256": "72344fe2663b53fc2c4b15c7b5bf84195e888158801d2ae58907524d74bd6fae",
+      "size": 347
+    },
+    {
+      "source": "aurorae/DarkForest/minimize.svg",
+      "target": "aurorae/themes/DarkForest/minimize.svg",
+      "role": "Aurorae minimize button artwork",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
+      "sha256": "eabe8a67ab31880bcc6b2ec37e9738fd8ae25c52bbb82a81264009273bfac4f5",
+      "size": 1740
+    },
+    {
+      "source": "aurorae/DarkForest/restore.svg",
+      "target": "aurorae/themes/DarkForest/restore.svg",
+      "role": "Aurorae restore button artwork",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
+      "sha256": "a1a16625d620fc39eb878df96aafa2da6b811dd1d9b0ada89efb7ef1f14dd508",
+      "size": 2445
+    }
+  ],
+  "settings": [
+    {
+      "configFile": "kdeglobals",
+      "group": "General",
+      "key": "ColorScheme",
+      "value": "Forest",
+      "role": "Select the managed Forest KDE color scheme",
+      "origin": "reviewed-portable-kde-appearance-setting",
+      "license": "MIT"
+    },
+    {
+      "configFile": "kdeglobals",
+      "group": "Icons",
+      "key": "Theme",
+      "value": "Colloid-Green-Everforest-Dark",
+      "role": "Select the external Colloid Green Everforest Dark icon theme",
+      "origin": "reviewed-portable-kde-appearance-setting",
+      "license": "MIT",
+      "prerequisite": "colloid-green-everforest-dark-icons"
+    },
+    {
+      "configFile": "kcminputrc",
+      "group": "Mouse",
+      "key": "cursorTheme",
+      "value": "Colloid-dark-cursors",
+      "role": "Select the external Colloid dark cursor theme",
+      "origin": "reviewed-portable-kde-appearance-setting",
+      "license": "MIT",
+      "prerequisite": "colloid-dark-cursors"
+    },
+    {
+      "configFile": "kwinrc",
+      "group": "org.kde.kdecoration2",
+      "key": "library",
+      "value": "org.kde.kwin.aurorae.v2",
+      "role": "Select the Aurorae v2 window decoration engine",
+      "origin": "reviewed-portable-kde-appearance-setting",
+      "license": "MIT"
+    },
+    {
+      "configFile": "kwinrc",
+      "group": "org.kde.kdecoration2",
+      "key": "theme",
+      "value": "__aurorae__svg__DarkForest",
+      "role": "Select the managed DarkForest Aurorae window decoration",
+      "origin": "reviewed-portable-kde-appearance-setting",
+      "license": "MIT"
+    }
+  ]
+}

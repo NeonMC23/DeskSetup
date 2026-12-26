@@ -133,7 +133,13 @@ class Orchestrator:
         self, domain_id: str | None, request: OperationRequest
     ) -> list:
         reports = []
-        for adapter in self._select_adapters(domain_id):
+        adapters = self._select_adapters(domain_id)
+        if len(adapters) > 1 and request.stage_dir is not None:
+            raise UsageError(
+                "--stage-dir override requires --domain when multiple domains "
+                "are selected"
+            )
+        for adapter in adapters:
             try:
                 reports.append(adapter.status(request))
             except DomainUnavailableError as exc:
@@ -171,6 +177,11 @@ class Orchestrator:
         if command not in OPERATIONS:
             raise UsageError(f"unsupported operation: {command!r}")
         adapters = self._select_adapters(domain_id)
+        if len(adapters) > 1 and request.stage_dir is not None:
+            raise UsageError(
+                "--stage-dir override requires --domain when multiple domains "
+                "are selected"
+            )
         for adapter in adapters:
             if command not in adapter.descriptor.capabilities:
                 raise UsageError(

@@ -1,10 +1,11 @@
 # Migration boundaries and Dark Forest inventory
 
 This document records migration boundaries and remaining candidates for Dark
-Forest components outside the completed Top Bar integration. The Top Bar
-source and lifecycle are documented in `docs/topbar.md` and
-`docs/topbar-lifecycle.md`; nothing is applied automatically and existing live
-desktop state/backups are not modified implicitly.
+Forest components outside the completed Top Bar and narrow KDE Appearance
+integrations. The Top Bar source and lifecycle are documented in
+`docs/topbar.md` and `docs/topbar-lifecycle.md`; the KDE Appearance domain is
+documented in `docs/kde-appearance.md`. Nothing is applied automatically and
+existing live desktop state/backups are not modified implicitly.
 
 ## Data boundaries
 
@@ -49,9 +50,10 @@ A future domain/CLI integration must preserve native file formats and:
 
 The Milestone 3 global CLI exposes these expectations as consistent global
 commands (`status`, `build`, `validate`, `install`, `update`, `backup`,
-`verify`, `restore`, `recover`). The existing Top Bar lifecycle is the first
-implemented domain and maintains its own verified manifests, backups,
-rollback, and recovery; see `docs/cli.md`.
+`verify`, `restore`, `recover`). The Top Bar lifecycle and the narrow KDE
+Appearance domain are implemented managed domains and maintain verified
+manifests, backups, rollback, and recovery; see `docs/cli.md` and
+`docs/kde-appearance.md`.
 
 ## Dark Forest artifacts: integration status and remaining migration candidates
 
@@ -64,17 +66,18 @@ rollback, and recovery; see `docs/cli.md`.
   managed build/staging/lifecycle tooling; see `docs/topbar.md` and
   `docs/topbar-lifecycle.md`. They consume `Kirigami.Theme` tokens rather than
   a duplicated palette table.
+- KDE appearance subset — the Forest color scheme
+  (`~/.local/share/color-schemes/Forest.colors`), original DarkForest Aurorae
+  decoration (`~/.local/share/aurorae/themes/DarkForest/`), and five reviewed
+  KDE selection keys (`kdeglobals`, `kcminputrc`, `kwinrc`) are integrated into
+  `themes/dark-forest/kde-appearance/` under MIT licensing with the
+  `kde-appearance` domain. Colloid icon/cursor packages remain external
+  `GPL-3.0-or-later` prerequisites and are never bundled; only their identifiers
+  are selected. See `docs/kde-appearance.md` for the exact inventory,
+  provenance, licensing, exclusions, and lifecycle.
 - `~/.local/share/plasma/plasmoids/org.kde.plasma.icontasks/` — locally modified
   Plasma icon-tasks applet. Candidate after upstream provenance and license
   review, and after palette token integration.
-- `~/.local/share/aurorae/themes/DarkForest/` — original Dark Forest Aurorae
-  window decoration (SVG assets, config, metadata). Its local metadata declares
-  MIT; verify provenance/attribution before repository-wide licensing is
-  decided.
-- `~/.local/share/color-schemes/Forest.colors` — native KDE color scheme and
-  source for the initial `forest-sage` semantic palette tokens.
-  `palettes/forest-sage/palette.json` records the semantic seed without copying
-  the application-specific color scheme format.
 - `~/.config/dolphin/forest.qss` — Dolphin-specific stylesheet candidate for
   `configurations/dolphin/`. It currently hardcodes Forest colors; a future
   adapter should render it from palette tokens instead of duplicating palette
@@ -82,11 +85,17 @@ rollback, and recovery; see `docs/cli.md`.
 
 ### Portable configurations
 
-- `~/.config/kdeglobals` — portable KDE/Plasma subset (for example color scheme
-  selection, fonts, icon theme, widget style, contrast). Exclude generated
-  color-scheme hashes and environment-specific entries.
-- `~/.config/kwinrc` — only reviewed portable settings; exclude activity UUIDs,
-  tiling state, display/output and input/device-specific sections.
+- `~/.config/kdeglobals` — remaining portable KDE/Plasma subset (for example
+  fonts, widget style, contrast) is still a migration candidate. The reviewed
+  `ColorScheme` and `Icons/Theme` selection keys are managed narrowly by
+  `kde-appearance`; full-file export remains forbidden.
+- `~/.config/kwinrc` — remaining reviewed portable settings are still a
+  migration candidate. `kde-appearance` manages only the two Aurorae
+  decoration selection keys; exclude activity UUIDs, tiling state,
+  display/output and input/device-specific sections.
+- `~/.config/kcminputrc` — only the reviewed `Mouse/cursorTheme` selection key
+  is managed by `kde-appearance`; cursor size and other input settings remain
+  out of scope.
 - `~/.config/dolphinrc` — portable view/browser preferences; strip timestamps,
   personal paths, and state.
 - `~/.config/ghostty/config` — portable terminal appearance/behavior settings
@@ -110,10 +119,12 @@ rollback, and recovery; see `docs/cli.md`.
 - `~/.config/kde-backup-*`, `~/.config/kde-theme-backups/`, and
   `~/.dark-forest-backups/` — historical/evidence copies; not repository
   sources.
-- Third-party fonts, icon themes, look-and-feel themes, and wallpapers (for
-  example Iosevka Nerd Font, Colloid/Ant-Dark assets, and the forest wallpaper)
-  — do not migrate until redistribution terms, size, and provenance are
-  explicitly reviewed.
+- Third-party fonts, icon/cursor asset packages, look-and-feel themes, and
+  wallpapers (for example Iosevka Nerd Font, Colloid icon/cursor assets,
+  Ant-Dark assets, and the forest wallpaper) — do not migrate until
+  redistribution terms, size, and provenance are explicitly reviewed. Colloid
+  icon/cursor packages remain external system prerequisites for the
+  `kde-appearance` domain; no Colloid assets are bundled.
 
 ## Unresolved decisions
 
@@ -121,7 +132,9 @@ rollback, and recovery; see `docs/cli.md`.
   Copyright (c) 2026 NeonMC23; see `LICENSE` and `docs/topbar-licensing.md`.
 - Redistribution/provenance review for third-party assets and modified upstream
   applets remains separate from the repository MIT license; excluded assets such
-  as the launcher SVG remain withheld.
+  as the launcher SVG remain withheld. KDE appearance integration is limited to
+  the reviewed original Forest/DarkForest subset; Colloid packages remain
+  external `GPL-3.0-or-later` prerequisites.
 - Final CLI implementation language and architecture: **resolved in Milestone
   3** — Python 3 standard library under `tools/desksetup/`, an executable root
   `desksetup` entry point, and the Top Bar lifecycle as the first supported

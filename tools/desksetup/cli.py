@@ -26,6 +26,7 @@ from .domains.base import (
 )
 from .platform_profile import (
     PlatformProfile,
+    default_config_root,
     default_state_root,
     default_target_root,
     detect_platform,
@@ -81,6 +82,12 @@ def _add_common_options(parser: argparse.ArgumentParser, suppress: bool) -> None
         type=Path,
         default=default,
         help="override DeskSetup state root (default: ~/.local/state/desksetup)",
+    )
+    parser.add_argument(
+        "--config-root",
+        type=Path,
+        default=default,
+        help="override user configuration root (default: ~/.config)",
     )
 
 
@@ -268,10 +275,12 @@ def _render_status_details(details: dict, out: TextIO) -> None:
         return
     for key, label in (
         ("targetRoot", "target_root"),
+        ("configRoot", "config_root"),
         ("stateDir", "state_dir"),
         ("stageDir", "stage_dir"),
         ("lifecycleState", "lifecycle_state"),
         ("managedFiles", "managed_files"),
+        ("managedSettings", "managed_settings"),
         ("packageDigest", "package_digest"),
     ):
         if details.get(key) is not None:
@@ -285,6 +294,13 @@ def _render_status_details(details: dict, out: TextIO) -> None:
             f"missing={len(verification.get('missing') or [])} "
             f"modified={len(verification.get('modified') or [])}"
         )
+        if "checkedSettings" in verification:
+            summary += (
+                f" settings_checked={verification.get('checkedSettings')} "
+                f"settings_verified={verification.get('okSettings')} "
+                f"settings_missing={len(verification.get('missingSettings') or [])} "
+                f"settings_modified={len(verification.get('modifiedSettings') or [])}"
+            )
         line("verification", summary)
     unmanaged = details.get("unmanagedFiles") or []
     if unmanaged:
@@ -293,6 +309,13 @@ def _render_status_details(details: dict, out: TextIO) -> None:
             print(f"    {path}", file=out)
     elif "unmanagedFiles" in details:
         line("unmanaged_files", 0)
+    unmanaged_settings = details.get("unmanagedSettings") or []
+    if unmanaged_settings:
+        line("unmanaged_settings", len(unmanaged_settings))
+        for item in unmanaged_settings:
+            print(f"    {item}", file=out)
+    elif "unmanagedSettings" in details:
+        line("unmanaged_settings", 0)
     for key, label in (
         ("updateAvailable", "update_available"),
         ("pendingRecovery", "pending_recovery"),
@@ -325,6 +348,17 @@ def _render_status_details(details: dict, out: TextIO) -> None:
             "panel_authorization_required",
             _bool_text(panel.get("requiresExplicitUserAuthorization")),
         )
+    prerequisites = details.get("externalPrerequisites")
+    if isinstance(prerequisites, list) and prerequisites:
+        line("external_prerequisites", len(prerequisites))
+        for item in prerequisites:
+            if isinstance(item, dict):
+                print(
+                    f"    {item.get('id')} "
+                    f"(package={item.get('package')}, license={item.get('license')}, "
+                    f"bundled={'yes' if item.get('bundled') else 'no'})",
+                    file=out,
+                )
 
 
 def _render_status(
@@ -430,11 +464,13 @@ def main(
     domain_id = getattr(args, "domain", None)
     target_root = getattr(args, "target_root", None) or default_target_root()
     state_root = getattr(args, "state_root", None) or default_state_root()
+    config_root = getattr(args, "config_root", None) or default_config_root()
     stage_dir = getattr(args, "stage_dir", None)
     request = OperationRequest(
         command=command,
         target_root=Path(target_root),
         state_root=Path(state_root),
+        config_root=Path(config_root),
         stage_dir=Path(stage_dir) if stage_dir is not None else None,
         dry_run=bool(getattr(args, "dry_run", False)),
         adopt_existing=bool(getattr(args, "adopt_existing", False)),
