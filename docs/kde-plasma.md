@@ -1,9 +1,11 @@
 # Portable KDE / Plasma Settings Domain (Milestone 8)
 
-Status: **Implemented and tested in isolation as the fourth global CLI management
-domain. Deployment to the live KDE/Plasma configuration is pending explicit
-user approval.** No live KDE/Plasma settings were modified during audit,
-implementation, or automated testing.
+Status: **Implemented as the fourth global CLI management domain, deployed
+through the global CLI on 2026-12-26, and manually accepted for the current
+state only (future changes are expected).** The pre-deployment audit,
+implementation, and automated tests made no live changes; deployment used
+explicit adoption of the nine existing reviewed keys and a required pre-install
+backup.
 
 ## Purpose and ownership boundaries
 
@@ -250,15 +252,67 @@ update drift/no-op, automatic rollback, interrupted recovery, and four-domain
 registration/status with all existing domains. They never touch live KDE
 configuration.
 
-## Deployment and limitations
+## Deployment and manual acceptance (2026-12-26)
 
-Implementation and automated testing are complete. Live deployment preview,
-explicit user approval, controlled deployment through `./desksetup`, backup and
-post-deploy verification, and manual visual acceptance remain a separate
-approval-gated stage.
+Deployment preview:
 
-Limitations: keys-only domain; no files/assets; KWin effect/Plasma style
-behavior depends on compatible external KDE components; no automatic KWin/Plasma
-restart; broader KDE/Plasma configuration, fonts, wallpaper, panels, hardware
-profiles, and other applications remain outside scope. Future extension should
-add only individually reviewed keys with verified portability and ownership.
+- Without adoption: 9 conflicts (all nine existing managed keys), 0 creates,
+  0 replaces, 0 removes; no backup; no live writes.
+- With `--adopt-existing --dry-run`: 9 replacements, 0 creates, 0 removes,
+  0 conflicts, 0 unchanged, 0 managed files, exactly 9 managed keys; required
+  pre-install backup planned; 0 of 121 audited baseline files changed; no live
+  `kde-plasma` state created. All nine previewed values already matched the
+  live values.
+- All required external components were installed: `kwin 6.8.4-3.1`,
+  `plasma-workspace 6.8.4-1.1`, `libplasma 6.8.4-1.1`; no package changes.
+
+Explicit user approval was obtained before deployment. Executed through the
+global CLI only:
+
+```sh
+./desksetup install --domain kde-plasma --adopt-existing --use-existing-stage --json
+```
+
+Execution result:
+
+- Exit `0`; state `managed-ok`; changes: 0 create, 9 replace, 0 remove,
+  0 conflict; package digest
+  `4cdcfb7b703619bc9388037166b523d6ab6dda081123a794489cef9a9f8e960c`.
+- Pre-install backup: 9 entries (0 files + 9 settings), all
+  `adopted-existing`, content digest
+  `2ead6a07d42055c3056c5392f97f25fd66a689bcc9388f3218e4bce858a30626`;
+  config-file states recorded `kwinrc` and `plasmarc` existed with mode
+  `0600`; no payload files and no full config content stored.
+- Transaction journal cleared; no pending/interrupted operation.
+- Post-deploy verify: `0/0` files and `9/9` settings verified; independent
+  reads matched all nine expected values; status `installed` / `managed-ok`
+  with no unmanaged settings, one backup, and no update available.
+- Rollback dry-run from pre-install backup: 9 unchanged, 0 create/replace/remove,
+  state removal planned; no live side effects.
+- Preservation: all 121 audited baseline files retained identical content and
+  mtime (no live config file needed rewriting because values matched);
+  `kwinrc`/`plasmarc` content, unrelated keys, wallpaper paths, panels,
+  activities, fonts, and hardware state were untouched. Top Bar (45/45 +
+  backup), KDE Appearance (10/10 files + 5/5 keys), and Dolphin (4/4 files +
+  24/24 keys) remained unchanged and verified.
+
+Manual visual acceptance (user-confirmed):
+
+- The user explicitly accepted the current KDE/Plasma deployment for the
+  **current state only**, noting that future changes are expected.
+- All nine effective values already matched the active configuration, so no
+  visual change or logout/login was required for this deployment; a normal
+  Plasma/KWin refresh or logout/login remains the fallback if settings are
+  changed later.
+- This is **manual acceptance evidence only**, not an automated/CI test, and
+  does not claim the configuration will remain unchanged in future.
+
+## Limitations and future extensions
+
+Keys-only domain; no managed files or bundled assets. KWin effect and Plasma
+style behavior depends on compatible external KDE components; no automatic
+KWin/Plasma restart. Broader KDE/Plasma configuration, fonts/font rendering,
+wallpaper, panels/widgets/activities, look-and-feel aggregation, hardware/
+display profiles, locale, and other applications remain outside scope. Future
+extension should add only individually reviewed keys with verified portability
+and ownership.

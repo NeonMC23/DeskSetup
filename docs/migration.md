@@ -100,7 +100,8 @@ manifests, backups, rollback, and recovery; see `docs/cli.md` and
   portability and conflict review.
 - `~/.config/kwinrc` — `kde-appearance` owns only the two Aurorae decoration
   selection keys; `kde-plasma` narrowly manages the built-in effect flags and
-  decoration border/button keys documented in `docs/kde-plasma.md`. Activity
+  decoration border/button keys documented in `docs/kde-plasma.md` (deployed
+  and manually accepted for current state only). Activity
   UUIDs, tiling state, display/output, and device-specific sections remain
   excluded.
 - `~/.config/plasmarc` — `kde-plasma` manages only `[Theme] name=default`;

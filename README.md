@@ -205,9 +205,9 @@ for scope, dependency notes, and remaining caveats.
     only). See [`docs/dolphin.md`](docs/dolphin.md) and
     [`docs/dolphin-activation.md`](docs/dolphin-activation.md).
   - KDE / Plasma Settings manages nine reviewed portable `kwinrc`/`plasmarc`
-    keys as a keys-only domain; implementation and isolated tests are complete,
-    with live deployment pending explicit approval. See
-    [`docs/kde-plasma.md`](docs/kde-plasma.md).
+    keys as a keys-only domain; deployed through the global CLI on 2026-12-26
+    and manually accepted for the current state only (future changes expected).
+    See [`docs/kde-plasma.md`](docs/kde-plasma.md).
 - **Future domains:** CachyOS/system profiles, broader KDE Plasma/KWin
   configuration outside the reviewed appearance/settings subsets,
   panels/widgets, other applications beyond the narrow Dolphin subset, shell

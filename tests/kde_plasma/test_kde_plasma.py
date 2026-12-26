@@ -851,8 +851,10 @@ class KdePlasmaDomainTests(unittest.TestCase):
         migration = (REPO / "docs/migration.md").read_text(encoding="utf-8")
         normalized_doc = " ".join(doc.split())
         required = (
-            "Implemented and tested in isolation as the fourth global CLI management domain",
-            "pending explicit user approval",
+            "Implemented as the fourth global CLI management domain",
+            "deployed through the global CLI on 2026-12-26",
+            "manually accepted for the current state only",
+            "future changes are expected",
             "configurations/kde-plasma/resources/",
             "Managed configuration keys (9 keys, 0 managed files)",
             "glideEnabled", "magiclampEnabled", "scaleEnabled", "squashEnabled",
@@ -875,14 +877,12 @@ class KdePlasmaDomainTests(unittest.TestCase):
         )
         for term in required:
             self.assertIn(term, normalized_doc)
-        self.assertIn(
-            "Deployment to the live KDE/Plasma configuration is pending explicit user approval",
-            normalized_doc,
-        )
         for stale in (
             "Implementation and isolated tests follow in separate published units",
             "Planned implementation architecture",
             "Implementation and isolated testing are in progress",
+            "pending explicit user approval",
+            "Deployment and limitations",
         ):
             self.assertNotIn(stale, doc)
         self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")

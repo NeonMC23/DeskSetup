@@ -274,8 +274,11 @@ wallpaper paths, fonts/font rendering, locale, bookmarks/history, sessions,
 shortcuts, MIME associations, global look-and-feel packages, or full KDE
 configuration files are managed. Exact-key edits preserve unrelated content;
 backups store key states plus config-file existence/mode metadata, never full
-config files. See [`kde-plasma.md`](kde-plasma.md) for audit, rationale,
-exclusions, compatibility assumptions, and lifecycle details.
+config files. The domain was deployed through the global CLI on 2026-12-26
+and manually accepted for the current state only (future changes expected).
+See [`kde-plasma.md`](kde-plasma.md) for audit, rationale, exclusions,
+compatibility assumptions, lifecycle, deployment evidence, and acceptance
+record.
 
 Example:
 
