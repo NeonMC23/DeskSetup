@@ -1,0 +1,339 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 NeonMC23
+"""Repository-only tests for the reusable managed-resource lifecycle engine."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+
+from tools.desksetup import managed_resources as resources  # noqa: E402
+from tools.desksetup.domains.kde_appearance import (  # noqa: E402
+    DOMAIN_ID as KDE_DOMAIN_ID,
+    MANIFEST_PATH as KDE_MANIFEST_PATH,
+    SOURCE_DIR as KDE_SOURCE_DIR,
+    validate_manifest as validate_kde_manifest,
+)
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def snapshot_tree(root: Path) -> dict[str, str]:
+    if not root.exists():
+        return {}
+    return {
+        path.relative_to(root).as_posix(): sha256_file(path)
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+    }
+
+
+class ManagedResourcesTests(unittest.TestCase):
+    maxDiff = None
+
+    def _make_sample(self, root: Path) -> tuple[Path, Path]:
+        source = root / "source"
+        (source / "assets").mkdir(parents=True)
+        config_file = source / "assets/sample.conf"
+        config_file.write_text("# sample config-root file\n", encoding="utf-8")
+        data_file = source / "assets/sample.svg"
+        data_file.write_text("<svg xmlns='http://www.w3.org/2000/svg'/>\n", encoding="utf-8")
+        manifest = {
+            "schemaVersion": 1,
+            "id": "test-config-root-resources",
+            "domain": "sample",
+            "hashAlgorithm": "sha256",
+            "files": [
+                {
+                    "source": "assets/sample.conf",
+                    "target": "dolphin/sample.conf",
+                    "root": "config",
+                    "role": "config-root test file",
+                    "origin": "test",
+                    "license": "MIT",
+                    "licenseEvidence": "test fixture",
+                    "sha256": sha256_file(config_file),
+                    "size": config_file.stat().st_size,
+                },
+                {
+                    "source": "assets/sample.svg",
+                    "target": "icons/sample.svg",
+                    "role": "data-root test file",
+                    "origin": "test",
+                    "license": "MIT",
+                    "licenseEvidence": "test fixture",
+                    "sha256": sha256_file(data_file),
+                    "size": data_file.stat().st_size,
+                },
+            ],
+            "settings": [
+                {
+                    "configFile": "dolphinrc",
+                    "group": "General",
+                    "key": "Example",
+                    "value": "enabled",
+                }
+            ],
+            "ownedDirectories": [],
+            "prerequisites": [],
+        }
+        manifest_path = source / "manifest.json"
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        return source, manifest_path
+
+    def test_config_root_file_full_lifecycle_and_backup_restore(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-managed-resources-") as tmp:
+            root = Path(tmp)
+            source, manifest_path = self._make_sample(root)
+            src_manifest, src_manifest_path = resources.load_source_manifest(
+                manifest_path, "sample"
+            )
+            resources.validate_source_tree(source, src_manifest, src_manifest_path)
+            stage_dir = root / "stage"
+            stage_manifest, _ = resources.prepare_stage(
+                source,
+                manifest_path,
+                stage_dir,
+                "sample",
+                repo_root=REPO,
+                use_existing=False,
+            )
+            self.assertEqual(
+                stage_manifest["files"],
+                [
+                    {
+                        "path": "dolphin/sample.conf",
+                        "sha256": sha256_file(source / "assets/sample.conf"),
+                        "size": (source / "assets/sample.conf").stat().st_size,
+                        "root": "config",
+                    },
+                    {
+                        "path": "icons/sample.svg",
+                        "sha256": sha256_file(source / "assets/sample.svg"),
+                        "size": (source / "assets/sample.svg").stat().st_size,
+                    },
+                ],
+            )
+            validate_stage = resources.validate_stage(
+                stage_dir,
+                source,
+                manifest_path,
+                "sample",
+                repo_root=REPO,
+            )
+            self.assertEqual(validate_stage["files"], stage_manifest["files"])
+
+            target_root = root / "share"
+            config_root = root / "config"
+            state_dir = root / "state/sample"
+            config_root.mkdir(parents=True)
+            (config_root / "dolphinrc").write_text(
+                "[General]\nUnrelated=keep\n", encoding="utf-8"
+            )
+            (config_root / "dolphin").mkdir()
+            (config_root / "dolphin/keep.txt").write_text("keep\n", encoding="utf-8")
+            expected = {
+                "files": stage_manifest["files"],
+                "settings": stage_manifest["settings"],
+                "ownedDirectories": stage_manifest["ownedDirectories"],
+            }
+            before = snapshot_tree(root)
+            status = resources.status_report(
+                target_root,
+                config_root,
+                state_dir,
+                stage_dir,
+                domain_id="sample",
+                expected_manifest=expected,
+            )
+            self.assertEqual(status["state"], "not-installed")
+            self.assertEqual(snapshot_tree(root), before)
+
+            config_path = config_root / "dolphin/sample.conf"
+            data_path = target_root / "icons/sample.svg"
+            config_path.parent.mkdir(parents=True, exist_ok=True)
+            config_path.write_text("unmanaged config-root file\n", encoding="utf-8")
+            status = resources.status_report(
+                target_root,
+                config_root,
+                state_dir,
+                stage_dir,
+                domain_id="sample",
+                expected_manifest=expected,
+            )
+            self.assertEqual(status["state"], "unmanaged-existing")
+            self.assertIn("dolphin/sample.conf", status["unmanagedFiles"])
+            config_path.unlink()
+
+            plan = resources.plan_install(
+                target_root,
+                config_root,
+                state_dir,
+                stage_dir,
+                stage_manifest,
+                domain_id="sample",
+                mode="install",
+                adopt_existing=False,
+                dry_run=True,
+            )
+            self.assertEqual(plan["changes"]["create"], ["dolphin/sample.conf", "icons/sample.svg", "dolphinrc [General] Example"])
+            self.assertEqual(plan["changes"]["conflict"], [])
+            after_plan = snapshot_tree(root)
+            self.assertEqual(after_plan, before)
+
+            plan = resources.plan_install(
+                target_root,
+                config_root,
+                state_dir,
+                stage_dir,
+                stage_manifest,
+                domain_id="sample",
+                mode="install",
+                adopt_existing=False,
+                dry_run=False,
+            )
+            result = resources.apply_install_plan(plan, stage_manifest, domain_id="sample")
+            self.assertTrue(result["verification"]["ok"])
+            self.assertEqual(result["verification"]["checkedFiles"], 2)
+            self.assertEqual(result["verification"]["checkedSettings"], 1)
+            self.assertEqual(config_path.read_text(encoding="utf-8"), "# sample config-root file\n")
+            self.assertTrue(data_path.is_file())
+            self.assertEqual(
+                (config_root / "dolphin/keep.txt").read_text(encoding="utf-8"), "keep\n"
+            )
+            config_text = (config_root / "dolphinrc").read_text(encoding="utf-8")
+            self.assertIn("Unrelated=keep", config_text)
+            self.assertIn("Example=enabled", config_text)
+
+            verification = resources.verify_installation_report(
+                target_root, config_root, state_dir, "sample"
+            )
+            self.assertTrue(verification["ok"])
+
+            installation = resources.load_installation(state_dir, "sample")
+            self.assertEqual(
+                installation["files"][0].get("root"), "config"
+            )
+            backup_manifest, backup_dir = resources.create_backup(
+                target_root,
+                config_root,
+                state_dir,
+                domain_id="sample",
+                previous_installation=installation,
+                files=installation["files"],
+                settings=installation["settings"],
+                owned_directories=[],
+                label="test-backup",
+            )
+            self.assertEqual(len(backup_manifest["entries"]), 3)
+            cloned_manifest, _ = resources.verify_backup(
+                backup_dir, domain_id="sample"
+            )
+            file_entry = next(
+                item for item in cloned_manifest["entries"]
+                if item["kind"] == "file" and item["path"] == "dolphin/sample.conf"
+            )
+            self.assertEqual(file_entry["root"], "config")
+            data_entry = next(
+                item for item in cloned_manifest["entries"]
+                if item["kind"] == "file" and item["path"] == "icons/sample.svg"
+            )
+            self.assertNotIn("root", data_entry)
+
+            config_path.write_text("drifted\n", encoding="utf-8")
+            data_path.write_text("drifted\n", encoding="utf-8")
+            (config_root / "dolphinrc").write_text(
+                "[General]\nUnrelated=keep\nExample=broken\n", encoding="utf-8"
+            )
+            drift = resources.verify_installation_report(
+                target_root, config_root, state_dir, "sample"
+            )
+            self.assertFalse(drift["ok"])
+            self.assertEqual(
+                sorted(item["path"] for item in drift["modified"]),
+                ["dolphin/sample.conf", "icons/sample.svg"],
+            )
+            self.assertEqual(
+                [item["setting"] for item in drift["modifiedSettings"]],
+                ["dolphinrc [General] Example"],
+            )
+            before_restore = snapshot_tree(root)
+            dry = resources.restore_backup(
+                backup_dir,
+                target_root,
+                config_root,
+                state_dir,
+                dry_run=True,
+                domain_id="sample",
+            )
+            self.assertEqual(
+                set(dry["changes"]["replace"]),
+                {
+                    "dolphin/sample.conf",
+                    "icons/sample.svg",
+                    "dolphinrc [General] Example",
+                },
+            )
+            self.assertEqual(snapshot_tree(root), before_restore)
+            applied = resources.restore_backup(
+                backup_dir,
+                target_root,
+                config_root,
+                state_dir,
+                dry_run=False,
+                domain_id="sample",
+            )
+            self.assertTrue(applied["verification"]["ok"])
+            self.assertTrue(
+                resources.verify_installation_report(
+                    target_root, config_root, state_dir, "sample"
+                )["ok"]
+            )
+            config_text = (config_root / "dolphinrc").read_text(encoding="utf-8")
+            self.assertIn("Unrelated=keep", config_text)
+            self.assertIn("Example=enabled", config_text)
+            self.assertNotIn("Example=broken", config_text)
+
+    def test_manifest_rejects_invalid_file_root_and_duplicate_target(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-managed-manifest-") as tmp:
+            source, manifest_path = self._make_sample(Path(tmp))
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["files"][0]["root"] = "home"
+            with self.assertRaises(resources.ResourceLifecycleError):
+                resources.validate_source_manifest(manifest, "sample")
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["files"][1]["target"] = "dolphin/sample.conf"
+            with self.assertRaises(resources.ResourceLifecycleError):
+                resources.validate_source_manifest(manifest, "sample")
+
+    def test_existing_kde_appearance_package_digest_is_unchanged(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-managed-kde-digest-") as tmp:
+            stage_manifest, _ = resources.prepare_stage(
+                KDE_SOURCE_DIR,
+                KDE_MANIFEST_PATH,
+                Path(tmp) / "kde-stage",
+                KDE_DOMAIN_ID,
+                repo_root=REPO,
+                use_existing=False,
+                validator=validate_kde_manifest,
+            )
+            self.assertEqual(
+                stage_manifest["packageDigest"],
+                "2803c0e6816b8c48224aeb8f226cd3a981230d66264a6e27904ce9b0834d533c",
+            )
+            self.assertTrue(all("root" not in entry for entry in stage_manifest["files"]))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

@@ -70,6 +70,25 @@ def require_safe_relative(rel: object, label: str = "path") -> str:
     return str(rel)
 
 
+FILE_ROOTS = {"data", "config"}
+
+
+def file_root(entry: dict) -> str:
+    root = entry.get("root", "data")
+    if root not in FILE_ROOTS:
+        raise ResourceLifecycleError(f"unsupported managed file root: {root!r}")
+    return root
+
+
+def resolve_file_path(target_root: Path, config_root: Path, entry: dict) -> Path:
+    root = config_root if file_root(entry) == "config" else target_root
+    return root / entry["path"]
+
+
+def file_root_fields(entry: dict) -> dict:
+    return {"root": "config"} if file_root(entry) == "config" else {}
+
+
 def target_kind(path: Path) -> str:
     if path.is_symlink():
         return "symlink"
@@ -187,6 +206,7 @@ def validate_source_manifest(
             raise ResourceLifecycleError("source file entry must be an object")
         source = require_safe_relative(entry.get("source"), "source path")
         target = require_safe_relative(entry.get("target"), "target path")
+        file_root(entry)
         if source == "manifest.json":
             raise ResourceLifecycleError("manifest.json cannot be a managed source entry")
         if source in sources:
@@ -256,17 +276,16 @@ def validate_source_tree(
 
 
 def _stage_file_entries(manifest: dict) -> list[dict]:
-    return sorted(
-        (
-            {
-                "path": entry["target"],
-                "sha256": entry["sha256"],
-                "size": entry["size"],
-            }
-            for entry in manifest["files"]
-        ),
-        key=lambda item: item["path"],
-    )
+    entries = []
+    for entry in manifest["files"]:
+        item = {
+            "path": entry["target"],
+            "sha256": entry["sha256"],
+            "size": entry["size"],
+        }
+        item.update(file_root_fields(entry))
+        entries.append(item)
+    return sorted(entries, key=lambda item: item["path"])
 
 
 def package_digest(stage_manifest: dict) -> str:
@@ -457,6 +476,7 @@ def validate_stage_manifest_paths(stage_manifest: dict) -> None:
     paths = set()
     for entry in files:
         path = require_safe_relative(entry.get("path"), "managed file path")
+        file_root(entry)
         if path in paths:
             raise ResourceLifecycleError(f"duplicate managed file path: {path}")
         if not isinstance(entry.get("sha256"), str) or not SHA256_RE.fullmatch(entry["sha256"]):
@@ -512,9 +532,9 @@ def validate_installation_data(data: object, domain_id: str) -> dict:
         if not isinstance(entry.get("size"), int) or isinstance(entry["size"], bool) or entry["size"] < 0:
             raise ResourceLifecycleError(f"invalid installed file size: {rel}")
         seen_paths.add(rel)
-        normalized_files.append(
-            {"path": rel, "sha256": entry["sha256"], "size": entry["size"]}
-        )
+        normalized_entry = {"path": rel, "sha256": entry["sha256"], "size": entry["size"]}
+        normalized_entry.update(file_root_fields(entry))
+        normalized_files.append(normalized_entry)
     normalized = copy.deepcopy(data)
     normalized["files"] = sorted(normalized_files, key=lambda item: item["path"])
     normalized["settings"] = normalize_settings(data.get("settings"))
@@ -683,7 +703,7 @@ def verify_installation_report(
     ok_files = []
     for entry in installation["files"]:
         rel = entry["path"]
-        path = target_root / rel
+        path = resolve_file_path(target_root, config_root, entry)
         kind = target_kind(path)
         if kind != "file":
             if kind == "absent":
@@ -902,7 +922,7 @@ def plan_install(
 
     for rel in sorted(staged_by_path):
         entry = staged_by_path[rel]
-        path = target_root / rel
+        path = resolve_file_path(target_root, config_root, entry)
         kind = target_kind(path)
         previous = previous_by_path.get(rel)
         item = {
@@ -913,7 +933,12 @@ def plan_install(
             "stagedSha256": entry["sha256"],
             "stagedSize": entry["size"],
         }
-        if kind == "absent":
+        item.update(file_root_fields(entry))
+        if previous is not None and file_root(previous) != file_root(entry):
+            action = "conflict"
+            item["owner"] = "managed"
+            item["reason"] = "managed file target root changed; refusing ambiguous migration"
+        elif kind == "absent":
             action = "create"
             item["reason"] = "target file absent; will create"
         elif kind == "file":
@@ -952,8 +977,10 @@ def plan_install(
     for rel in sorted(previous_by_path):
         if rel in staged_by_path:
             continue
-        path = target_root / rel
+        previous_entry = previous_by_path[rel]
+        path = resolve_file_path(target_root, config_root, previous_entry)
         kind = target_kind(path)
+        root_fields = file_root_fields(previous_entry)
         if kind == "file":
             item = {
                 "kind": "file",
@@ -965,22 +992,23 @@ def plan_install(
                 "currentSha256": sha256_file(path),
                 "currentSize": path.stat().st_size,
             }
+            item.update(root_fields)
             actions.append(item)
             changes["remove"].append(rel)
         elif kind == "absent":
             continue
         else:
             reason = f"obsolete managed path is a {kind}; refusing to remove"
-            actions.append(
-                {
-                    "kind": "file",
-                    "id": rel,
-                    "path": rel,
-                    "action": "conflict",
-                    "owner": "managed",
-                    "reason": reason,
-                }
-            )
+            item = {
+                "kind": "file",
+                "id": rel,
+                "path": rel,
+                "action": "conflict",
+                "owner": "managed",
+                "reason": reason,
+            }
+            item.update(root_fields)
+            actions.append(item)
             changes["conflict"].append(rel)
             conflicts.append({"path": rel, "reason": reason})
 
@@ -1091,7 +1119,7 @@ def create_backup(
     *,
     domain_id: str,
     previous_installation: dict | None,
-    file_paths: set[str],
+    files: list[dict],
     settings: list[dict],
     owned_directories: list[str],
     label: str,
@@ -1121,38 +1149,40 @@ def create_backup(
     try:
         entries: list[dict] = []
         payload_root = temp_dir / "payload"
-        for rel in sorted(file_paths):
-            path = target_root / rel
+        for file_entry in sorted(files, key=lambda item: item["path"]):
+            rel = file_entry["path"]
+            path = resolve_file_path(target_root, config_root, file_entry)
             kind = target_kind(path)
             origin = "managed" if rel in previous_files else "adopted-existing"
+            root_fields = file_root_fields(file_entry)
             if kind == "file":
                 data = path.read_bytes()
                 payload = payload_root / rel
                 payload.parent.mkdir(parents=True, exist_ok=True)
                 payload.write_bytes(data)
-                entries.append(
-                    {
-                        "kind": "file",
-                        "id": rel,
-                        "path": rel,
-                        "existed": True,
-                        "origin": origin,
-                        "sha256": sha256_bytes(data),
-                        "size": len(data),
-                    }
-                )
+                entry = {
+                    "kind": "file",
+                    "id": rel,
+                    "path": rel,
+                    "existed": True,
+                    "origin": origin,
+                    "sha256": sha256_bytes(data),
+                    "size": len(data),
+                }
+                entry.update(root_fields)
+                entries.append(entry)
             elif kind == "absent":
-                entries.append(
-                    {
-                        "kind": "file",
-                        "id": rel,
-                        "path": rel,
-                        "existed": False,
-                        "origin": "absent",
-                        "sha256": None,
-                        "size": 0,
-                    }
-                )
+                entry = {
+                    "kind": "file",
+                    "id": rel,
+                    "path": rel,
+                    "existed": False,
+                    "origin": "absent",
+                    "sha256": None,
+                    "size": 0,
+                }
+                entry.update(root_fields)
+                entries.append(entry)
             else:
                 raise ResourceLifecycleError(
                     f"cannot back up {rel}: target is a {kind}"
@@ -1277,6 +1307,7 @@ def verify_backup(backup_path: Path, *, domain_id: str | None = None) -> tuple[d
         if kind == "file":
             file_count += 1
             rel = require_safe_relative(entry.get("path"), "backup file path")
+            file_root(entry)
             if entry.get("id") != rel:
                 raise ResourceLifecycleError(f"backup file entry id mismatch: {rel}")
             if rel in seen_ids:
@@ -1411,11 +1442,20 @@ def _existing_setting_specs(installation: dict | None) -> list[dict]:
 
 def _file_entries_for_backup(
     installation: dict | None, stage_manifest: dict
-) -> set[str]:
-    paths = {entry["path"] for entry in stage_manifest["files"]}
+) -> list[dict]:
+    combined: dict[str, dict] = {}
     if installation is not None:
-        paths |= {entry["path"] for entry in installation["files"]}
-    return paths
+        for entry in installation["files"]:
+            combined[entry["path"]] = {
+                "path": entry["path"],
+                **file_root_fields(entry),
+            }
+    for entry in stage_manifest["files"]:
+        combined[entry["path"]] = {
+            "path": entry["path"],
+            **file_root_fields(entry),
+        }
+    return [combined[path] for path in sorted(combined)]
 
 
 def _setting_specs_for_backup(
@@ -1459,7 +1499,7 @@ def apply_install_plan(
         )
         return result
 
-    file_paths = _file_entries_for_backup(installation, stage_manifest)
+    file_entries = _file_entries_for_backup(installation, stage_manifest)
     settings = _setting_specs_for_backup(installation, stage_manifest)
     owned_dirs = sorted(
         set(stage_manifest.get("ownedDirectories", []))
@@ -1472,7 +1512,7 @@ def apply_install_plan(
         state_dir,
         domain_id=domain_id,
         previous_installation=installation,
-        file_paths=file_paths,
+        files=file_entries,
         settings=settings,
         owned_directories=owned_dirs,
         label=label,
@@ -1504,7 +1544,8 @@ def apply_install_plan(
         new_metadata = make_installation_metadata(stage_manifest)
         for item in plan["actions"]:
             if item["kind"] == "file":
-                target = target_root / item["path"]
+                target = resolve_file_path(target_root, config_root, item)
+                root_path = config_root if file_root(item) == "config" else target_root
                 if item["action"] in {"create", "replace"}:
                     source = stage_dir / "payload" / item["path"]
                     _atomic_deploy_file(
@@ -1512,7 +1553,7 @@ def apply_install_plan(
                     )
                 elif item["action"] == "remove" and target_kind(target) == "file":
                     target.unlink()
-                    _prune_empty_parents(target.parent, target_root)
+                    _prune_empty_parents(target.parent, root_path)
             elif item["kind"] == "setting":
                 if item["action"] in {"create", "replace", "remove"}:
                     apply_setting_actions(config_root, [item])
@@ -1598,9 +1639,10 @@ def restore_backup(
     for entry in entries:
         if entry["kind"] == "file":
             rel = entry["path"]
-            target = target_root / rel
+            target = resolve_file_path(target_root, config_root, entry)
             kind = target_kind(target)
             item = {"kind": "file", "id": rel, "path": rel}
+            item.update(file_root_fields(entry))
             if entry["existed"]:
                 if kind == "absent":
                     action = "create"
@@ -1722,7 +1764,7 @@ def restore_backup(
     safety_files: dict[Path, tuple[bytes, int] | None] = {}
     for item in actions:
         if item["kind"] == "file" and item["action"] in {"create", "replace", "remove"}:
-            target = target_root / item["path"]
+            target = resolve_file_path(target_root, config_root, item)
             if target_kind(target) == "file":
                 safety_files[target] = (target.read_bytes(), target.stat().st_mode & 0o7777)
             else:
@@ -1748,7 +1790,8 @@ def restore_backup(
             if item["kind"] != "file":
                 continue
             rel = item["path"]
-            target = target_root / rel
+            target = resolve_file_path(target_root, config_root, item)
+            root_path = config_root if file_root(item) == "config" else target_root
             if item["action"] in {"create", "replace"}:
                 entry = next(
                     e for e in entries if e["kind"] == "file" and e["path"] == rel
@@ -1757,7 +1800,7 @@ def restore_backup(
                 _atomic_deploy_file(payload, target, entry["sha256"], entry["size"])
             elif item["action"] == "remove" and target_kind(target) == "file":
                 target.unlink()
-                _prune_empty_parents(target.parent, target_root)
+                _prune_empty_parents(target.parent, root_path)
         setting_actions = [item for item in actions if item["kind"] == "setting"]
         apply_setting_actions(config_root, setting_actions)
         if state_action == "write-state":
@@ -1767,7 +1810,7 @@ def restore_backup(
         for entry in entries:
             if entry["kind"] == "file":
                 rel = entry["path"]
-                target = target_root / rel
+                target = resolve_file_path(target_root, config_root, entry)
                 if entry["existed"]:
                     if (
                         target_kind(target) != "file"
@@ -1987,8 +2030,13 @@ def status_report(
         if not isinstance(entry, dict):
             continue
         rel = entry.get("path")
-        if is_safe_relative(rel) and target_kind(target_root / rel) != "absent":
-            existing_resource_files.append(rel)
+        if is_safe_relative(rel):
+            try:
+                existing_path = resolve_file_path(target_root, config_root, entry)
+            except ResourceLifecycleError:
+                continue
+            if target_kind(existing_path) != "absent":
+                existing_resource_files.append(rel)
     existing_resource_settings: list[str] = []
     for entry in expected_settings:
         try:

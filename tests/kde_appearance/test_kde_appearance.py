@@ -781,7 +781,7 @@ class KdeAppearanceTests(unittest.TestCase):
                 state_dir,
                 domain_id=DOMAIN_ID,
                 previous_installation=installation,
-                file_paths={entry["path"] for entry in installation["files"]},
+                files=installation["files"],
                 settings=installation["settings"],
                 owned_directories=installation["ownedDirectories"],
                 label="simulated-interrupted",

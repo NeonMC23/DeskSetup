@@ -401,7 +401,7 @@ class KdeAppearanceDomain(DomainAdapter):
                     state_dir,
                     domain_id=DOMAIN_ID,
                     previous_installation=installation,
-                    file_paths={entry["path"] for entry in installation["files"]},
+                    files=installation["files"],
                     settings=installation["settings"],
                     owned_directories=installation.get("ownedDirectories", []),
                     label=label,
