@@ -9,10 +9,10 @@ general-purpose configuration management framework.
 - Repository: <https://github.com/NeonMC23/DeskSetup>
 - Clone: `git clone https://github.com/NeonMC23/DeskSetup.git`
 
-The **global DeskSetup CLI** (`./desksetup`, version `0.6.0-milestone6`)
+The **global DeskSetup CLI** (`./desksetup`, version `0.7.0-milestone7`)
 provides a unified, domain-aware interface with three integrated management
 domains: **Top Bar** (`topbar`, Milestone 3), **KDE Appearance**
-(`kde-appearance`, Milestone 4), and **Dolphin** (`dolphin`, Milestone 6).
+(`kde-appearance`, Milestone 4), and **Dolphin** (`dolphin`, Milestones 6–7).
 Other Dark Forest files remain migration candidates, and the repository never
 modifies the live desktop automatically.
 
@@ -81,6 +81,8 @@ Top-level directories:
   lifecycle, and examples.
 - `docs/dolphin.md` — Dolphin audit, portable defaults, provenance/licensing,
   exclusions, lifecycle, and examples.
+- `docs/dolphin-activation.md` — portable QSS activation audit/design,
+  deployment evidence, and manual acceptance record.
 - `docs/metadata.md` — minimal theme and palette metadata formats.
 - `docs/migration.md` — portability/private-data boundaries and migration
   candidates.
@@ -119,9 +121,10 @@ Three domains are genuinely supported today:
   selection keys, with external Colloid icon/cursor packages kept as
   non-bundled GPL prerequisites.
 - **Dolphin (`dolphin`)** — manages the original Dark Forest Dolphin QSS/icon
-  assets and 24 explicit `dolphinrc` display/view keys; bookmarks, sessions,
-  per-directory metadata, launcher overrides with personal paths, and full live
-  config copies are excluded.
+  assets, a portable QSS wrapper plus user-level desktop activation, and 24
+  explicit `dolphinrc` display/view keys; bookmarks, sessions, per-directory
+  metadata, personal-path launcher content, and full live config copies are
+  excluded.
 
 Other desktop components (broader KDE/Plasma configuration, other applications,
 shell, theme/palette adapters, machine profiles) are future domains rather
@@ -131,7 +134,8 @@ Top Bar-specific lifecycle tooling remains under `tools/topbar/` and is
 documented in [`docs/topbar-lifecycle.md`](docs/topbar-lifecycle.md). KDE
 appearance ownership, licensing boundaries, and lifecycle details are in
 [`docs/kde-appearance.md`](docs/kde-appearance.md); Dolphin audit, defaults, and
-lifecycle details are in [`docs/dolphin.md`](docs/dolphin.md). See
+lifecycle details are in [`docs/dolphin.md`](docs/dolphin.md), with activation/deployment evidence in
+[`docs/dolphin-activation.md`](docs/dolphin-activation.md). See
 [`docs/cli.md`](docs/cli.md) for the complete command/option reference, domain
 registration contract, status model, JSON output, exit codes, and safety
 boundaries.
@@ -165,8 +169,8 @@ for scope, dependency notes, and remaining caveats.
 
 ## Status
 
-- Global CLI architecture and command interface implemented (Milestones 3–6,
-  `0.6.0-milestone6`): status, build, validate, install, update, backup,
+- Global CLI architecture and command interface implemented (Milestones 3–7,
+  `0.7.0-milestone7`): status, build, validate, install, update, backup,
   verify, restore, and recover with domain-aware selection, dry-run support,
   human/JSON output, and explicit exit codes.
 - **Supported domains:** `topbar`, `kde-appearance`, and `dolphin`.
@@ -179,9 +183,12 @@ for scope, dependency notes, and remaining caveats.
     global CLI on 2026-12-26 and visually accepted by the user (manual
     acceptance evidence, current state only). See
     [`docs/kde-appearance.md`](docs/kde-appearance.md).
-  - Dolphin manages two original Dark Forest assets and 24 explicit portable
-    `dolphinrc` display/view keys in isolated-tested implementation only; see
-    [`docs/dolphin.md`](docs/dolphin.md).
+  - Dolphin manages the original Dark Forest QSS/icon assets, portable QSS
+    wrapper/user desktop activation, and 24 explicit portable `dolphinrc`
+    display/view keys; deployed through the global CLI on 2026-12-26 and
+    visually accepted by the user (manual acceptance evidence, current state
+    only). See [`docs/dolphin.md`](docs/dolphin.md) and
+    [`docs/dolphin-activation.md`](docs/dolphin-activation.md).
 - **Future domains:** CachyOS/system profiles, broader KDE Plasma/KWin
   configuration outside the reviewed appearance subset, panels/widgets, other
   applications beyond the narrow Dolphin subset, shell environment, and

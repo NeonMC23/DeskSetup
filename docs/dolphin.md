@@ -1,12 +1,14 @@
 # Dolphin Configuration Domain (Milestone 6)
 
-Status: **Dolphin configuration domain implemented and tested in isolation as
-the third global CLI management domain.** No live Dolphin installation,
-configuration, restart, or visual modification is performed by this milestone.
+Status: **Dolphin configuration domain implemented as the third global CLI
+management domain, deployed through the global CLI on 2026-12-26, with portable
+QSS activation installed and manually visually accepted.** Deployment adopted
+27 existing reviewed resources, created the portable wrapper, and preserved the
+pre-existing launcher override in the required pre-install backup.
 
-The domain manages a narrow, reviewed portable subset of Dolphin preferences
-and original Dark Forest supporting assets. It does not export the live
-Dolphin configuration directory or manage personal state.
+The domain manages a narrow, reviewed portable subset of Dolphin preferences,
+original Dark Forest supporting assets, and portable QSS activation. It does
+not export the live Dolphin configuration directory or manage personal state.
 
 ## Managed resource inventory
 
@@ -22,16 +24,40 @@ The manifest records every source path, target root/path, SHA-256 checksum,
 byte size, origin, license/provenance note, reviewed config key, and external
 application prerequisite.
 
-### Managed files (2)
+### Managed files (4)
 
-| Repository source | Target root | Target path | Role |
-|---|---|---|---|
-| `forest.qss` | config root (`~/.config`) | `dolphin/forest.qss` | Dark Forest Dolphin stylesheet |
-| `assets/dark-forest-dolphin.svg` | data root (`~/.local/share`) | `icons/hicolor/scalable/apps/dark-forest-dolphin.svg` | Dark Forest Dolphin launcher icon |
+| Repository source | Target root | Target path | Mode | Role |
+|---|---|---|---|---|
+| `forest.qss` | config root (`~/.config`) | `dolphin/forest.qss` | `0644` | Dark Forest Dolphin stylesheet |
+| `assets/dark-forest-dolphin.svg` | data root (`~/.local/share`) | `icons/hicolor/scalable/apps/dark-forest-dolphin.svg` | `0644` | Dark Forest Dolphin launcher icon |
+| `bin/dark-forest-dolphin` | data root (`~/.local/share`) | `desksetup/dolphin/dark-forest-dolphin` | `0755` | Portable QSS launcher wrapper |
+| `applications/org.kde.dolphin.desktop` | data root (`~/.local/share`) | `applications/org.kde.dolphin.desktop` | `0644` | Portable user-level Dolphin desktop entry |
 
 The config-root file support in `managed_resources.py` is backward-compatible
 with data-root-only domains; the KDE Appearance package digest remains
-unchanged.
+unchanged. Optional managed file modes preserve backward compatibility while
+providing deterministic executable/readable activation files and mode-aware
+backup/restore.
+
+### Portable QSS activation
+
+Installing `forest.qss` alone is not activation. The domain manages a portable
+launcher chain with no personal absolute paths:
+
+- the user-level `org.kde.dolphin.desktop` override uses
+  `Exec=/bin/sh -c "exec \"\$HOME/.local/share/desksetup/dolphin/dark-forest-dolphin\" \"\$@\"" sh %U`
+  and `Icon=dark-forest-dolphin`;
+- the wrapper resolves `${XDG_CONFIG_HOME:-$HOME/.config}/dolphin/forest.qss`,
+  invokes `/usr/bin/dolphin -stylesheet "$qss" "$@"` when readable, or warns and
+  falls back to stock `/usr/bin/dolphin "$@"` if QSS is missing/unreadable;
+- the system package entry `/usr/share/applications/org.kde.dolphin.desktop`
+  and Dolphin binary/package are never modified;
+- only the Dolphin desktop entry is overridden; no global Qt/KDE stylesheet or
+  unrelated application launcher is touched.
+
+See [`dolphin-activation.md`](dolphin-activation.md) for the audit, design
+alternatives, isolated Gio/space-path evidence, and deployment/acceptance
+record.
 
 ### Managed Dolphin configuration keys (24)
 
@@ -86,6 +112,9 @@ their own licenses. They are not bundled, relicensed, or modified.
 - **Dolphin icon** — original Dark Forest project artwork matching the accepted
   Phase 5.3 chosen-icon evidence checksum. No embedded third-party attribution
   or external package ownership was identified.
+- **Portable activation files** — original DeskSetup wrapper and minimal
+  user-level desktop entry authored for this project, MIT-licensed, containing
+  no personal paths or copied third-party desktop translations/metadata.
 - Both original assets are covered by repository MIT policy as original Dark
   Forest project resources. Their files carry no embedded license header, so
   the ownership manifest and this document are the explicit provenance record.
@@ -107,7 +136,7 @@ their own licenses. They are not bundled, relicensed, or modified.
 | `GlobalViewProps`, `Version`, `ViewPropsTimestamp` | Runtime/generated view-state metadata | Excluded. |
 | `[PreviewSettings] Plugins` | Machine/package-dependent plugin availability | Excluded. |
 | `dolphinui.rc` | Version-specific KXmlGui UI layout with Ghostty service-menu action coupling | Excluded. |
-| `org.kde.dolphin.desktop` launcher override | Contains a personal absolute QSS path and local launcher state | Excluded; QSS activation remains a local/manual launcher concern. |
+| Pre-existing personal-path `org.kde.dolphin.desktop` override | Contained a personal absolute QSS path | Replaced by managed portable override on explicit adoption; original content/mode preserved only in local private pre-install backup, never public sources. |
 | `view_properties/global` | Per-directory metadata/xattrs | Excluded machine state. |
 | `dolphinstaterc`, session file, open tabs/splits, current locations | Runtime/session state | Excluded. |
 | `user-places.xbel`, bookmarks, recent files/history | Personal data/paths | Excluded. |
@@ -127,7 +156,7 @@ Supported capabilities (all genuinely implemented):
   resources, staging, backups, recovery state, and external prerequisite.
 - `build` — validates manifest/source checksums and creates a deterministic
   staging tree (`build/dolphin-stage/` by default) with `STAGE_MANIFEST.json`
-  and payload copies (2 files, 24 settings).
+  and payload copies (4 files, 24 settings).
 - `validate` — validates an existing staging tree against the canonical
   ownership manifest without writing.
 - `install` — previews/applies exact files and config keys; conflicts on
@@ -153,9 +182,10 @@ State layout:
 └── transactions/<id>.json
 ```
 
-Backups store managed file payloads and explicit original values/absence
-markers for the 24 managed keys, never full `dolphinrc` contents. Unrelated
-Dolphin preferences therefore remain outside domain backups.
+Backups store managed file payloads (including original file modes) and
+explicit original values/absence markers for the 24 managed keys, never full
+`dolphinrc` contents. Unrelated Dolphin preferences therefore remain outside
+domain backups.
 
 ## CLI examples
 
@@ -201,7 +231,8 @@ domains are selected, an explicit `--stage-dir` requires `--domain`.
 ## Safety behavior
 
 - No live Dolphin files/config are touched by build, validation, status, tests,
-  or dry-run plans.
+  or dry-run plans. Runtime activation uses only the managed wrapper and user
+  desktop entry; no system package/global Qt styling is changed.
 - `install`, `update`, `restore`, and `recover` modify target/config/state only
   on explicit non-dry-run execution.
 - Existing unmanaged QSS/icon files or managed keys conflict by default;
@@ -212,7 +243,7 @@ domains are selected, an explicit `--stage-dir` requires `--domain`.
 - No recursive or ambiguous deletion; no Dolphin restart or UI activation.
 - Failed deploy attempts rollback from the pre-operation backup; interrupted
   transactions are reported by status and recovered by `recover`.
-- Manifest validation enforces exactly 2 files, 24 keys, root placement,
+- Manifest validation enforces exactly 4 files, 24 keys, root/mode placement,
   provenance metadata, runtime activation unsupported, and non-bundled external
   Dolphin dependency.
 
@@ -220,6 +251,7 @@ domains are selected, an explicit `--stage-dir` requires `--domain`.
 
 ```sh
 python3 tests/dolphin/test_dolphin.py
+python3 tests/dolphin/test_dolphin_activation.py
 python3 tests/desksetup/test_managed_resources.py
 python3 tests/cli/test_desksetup_cli.py
 python3 tests/kde_appearance/test_kde_appearance.py
@@ -235,14 +267,57 @@ manifest/licensing/palette constraints, staging validation, status states,
 dry-run isolation, conflict/adoption, pre-install restore, backup/verify/restore,
 settings preservation, update drift/no-op, automatic rollback, interrupted
 recovery, and three-domain registration/status with Top Bar and KDE Appearance.
-They never touch the live Dolphin configuration.
+Activation tests additionally cover desktop-entry invariants, wrapper behavior
+with spaces/arbitrary username/XDG_CONFIG_HOME/missing-or-unreadable-QSS
+fallback, isolated Gio launch, activation adoption/mode preservation/restore,
+and documentation invariants. No automated test operates on the live Dolphin
+configuration.
+
+## Deployment and manual acceptance (2026-12-26)
+
+Deployment used the global CLI with explicit adoption of the 27 existing
+reviewed resources after previewing the plan:
+
+```sh
+./desksetup install --domain dolphin --adopt-existing --use-existing-stage --json
+```
+
+- Preview without adoption: 27 conflicts (3 existing files + 24 keys) and 1
+  wrapper creation.
+- Preview with adoption: 27 replacements, 1 wrapper creation, 0 conflicts,
+  0 removals; exactly 4 files + 24 keys; required pre-install backup; dry-run
+  made no live changes.
+- Deployment result: exit `0`; package digest
+  `bd79736000811f3e4e4fb9125766dd9a77d3f5869283891ba358b4e359cd3b46`;
+  verification 4/4 files and 24/24 keys; journal cleared.
+- Pre-install backup: 28 entries (4 files + 24 key states; 27
+  `adopted-existing` + 1 absent wrapper), content digest
+  `2d5eb5bb41650ac227469081f51884a6e2b34178d5e259662130909a122ac85e`;
+  original QSS/icon/override hashes and override mode preserved locally.
+- Rollback dry-run: 1 replace (old launcher override), 1 remove (wrapper),
+  26 unchanged, 0 conflicts, state removal planned; no live side effects.
+- Baseline preservation: of 115 baseline files, only the user Dolphin desktop
+  override content changed intentionally; `dolphinrc` content, QSS/icon
+  contents, Top Bar (45/45) and KDE Appearance (10/10 files + 5/5 keys) plus
+  Top Bar backup were unchanged; no pending transactions.
+
+Manual visual acceptance (user-confirmed, 2026-12-26):
+
+- Dolphin launches normally from the application launcher.
+- Forest QSS styling is visibly loaded.
+- Existing tabs, Places, Information panel, and navigation remain correct.
+- The custom Dolphin icon is correct.
+- No other KDE/Qt application inherited Dolphin styling.
+- This is **manual acceptance evidence only**, not an automated/CI test, and
+  applies to the current deployed state. If the launcher cache does not refresh
+  immediately, a normal Plasma logout/login is the fallback.
 
 ## Limitations and future extensions
 
-This milestone is implementation and isolated testing only: there is no live
-deployment, Dolphin restart, or visual acceptance claim. The desktop launcher
-override that injects the QSS is excluded because it contains a personal
-absolute path; activating the QSS on a fresh machine remains a documented
-manual launcher step. Palette-token QSS generation, `dolphinui.rc`, menu/toolbar
-layout, `KFileDialog Settings`, preview plugin lists, personal shortcut/state
-migration, and other application domains remain future work.
+The wrapper requires the standard `~/.local/share` target root and a standard
+`$HOME`/`XDG_CONFIG_HOME` desktop environment; custom target-root deployments
+need a matching desktop-entry path design. Overriding the user desktop entry
+uses minimal English metadata rather than copying the distribution's localized
+desktop file. Palette-token QSS generation, `dolphinui.rc`, menu/toolbar layout,
+`KFileDialog Settings`, preview plugin lists, personal shortcut/state migration,
+and other application domains remain future work.

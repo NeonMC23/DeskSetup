@@ -811,13 +811,15 @@ class DolphinDomainTests(unittest.TestCase):
         readme = (REPO / "README.md").read_text(encoding="utf-8")
         migration = (REPO / "docs/migration.md").read_text(encoding="utf-8")
         required = (
-            "Dolphin configuration domain implemented and tested in isolation",
-            "No live Dolphin installation",
+            "Dolphin configuration domain implemented as the third global CLI",
             "configurations/dolphin/resources/",
-            "Managed files (2)",
+            "Managed files (4)",
             "Managed Dolphin configuration keys (24)",
+            "Portable QSS activation",
             "Dolphin stylesheet",
             "Dolphin launcher icon",
+            "Portable QSS launcher wrapper",
+            "Portable user-level Dolphin desktop entry",
             "original Dark Forest project asset",
             "LGPL-2.0-or-later",
             "bookmarks",
@@ -827,8 +829,8 @@ class DolphinDomainTests(unittest.TestCase):
             "MIME associations",
             "view_properties/global",
             "user-places.xbel",
-            "implementation and isolated testing only",
-            "visual acceptance claim",
+            "Deployment and manual acceptance (2026-12-26)",
+            "manual acceptance evidence only",
             "./desksetup status --domain dolphin",
             "./desksetup install --domain dolphin --dry-run",
             "./desksetup restore --domain dolphin --backup <backup-dir> --dry-run",
@@ -836,13 +838,17 @@ class DolphinDomainTests(unittest.TestCase):
             "pre-operation backup",
             "interrupted",
             "Palette-token QSS generation",
+            "dolphin-activation.md",
         )
         for term in required:
             self.assertIn(term, doc)
         normalized_doc = " ".join(doc.split())
-        self.assertIn("no live deployment", normalized_doc)
         self.assertIn(
-            "no live dolphin installation, configuration, restart, or visual modification",
+            "deployed through the global CLI on 2026-12-26",
+            normalized_doc,
+        )
+        self.assertIn(
+            "manual acceptance evidence only",
             normalized_doc.lower(),
         )
         for key in (
@@ -857,17 +863,21 @@ class DolphinDomainTests(unittest.TestCase):
             "Configuration and asset audit complete",
             "Implementation and isolated testing are in progress",
             "No live Dolphin configuration was changed during this audit",
+            "implementation and isolated testing only",
+            "launcher overrides with personal paths",
         ):
             self.assertNotIn(stale, doc)
         self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")
         self.assertNotIn("/tmp/" + "opencode", doc)
-        self.assertIn("0.6.0-milestone6", cli_doc)
+        self.assertIn("0.7.0-milestone7", cli_doc)
         self.assertIn("three fully integrated", cli_doc)
         for text in (cli_doc, readme, migration):
             self.assertIn("dolphin", text.lower())
         self.assertIn("dolphin.md", cli_doc)
         self.assertIn("docs/dolphin.md", readme)
+        self.assertIn("docs/dolphin-activation.md", readme)
         self.assertIn("docs/dolphin.md", migration)
+        self.assertIn("docs/dolphin-activation.md", migration)
         self.assertIn("Dolphin (`dolphin`)", cli_doc)
         self.assertIn("**Supported domains:** `topbar`, `kde-appearance`, and `dolphin`", readme)
 

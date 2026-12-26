@@ -81,13 +81,15 @@ manifests, backups, rollback, and recovery; see `docs/cli.md` and
   review, and after palette token integration.
 - Dolphin configuration subset — the original Dark Forest Dolphin stylesheet
   (`~/.config/dolphin/forest.qss`), original `dark-forest-dolphin.svg` icon,
-  and 24 reviewed `dolphinrc` display/view keys are integrated under
-  `configurations/dolphin/resources/` with the `dolphin` domain; see
-  `docs/dolphin.md`. QSS colors are validated against Forest palette tokens; a
-  generated palette-token QSS template remains future work. Bookmarks, session
-  state, per-directory metadata, `dolphinui.rc`, launcher overrides with
-  personal paths, preview plugin lists, MIME associations, and full config
-  copies remain excluded.
+  portable QSS wrapper plus minimal user-level `org.kde.dolphin.desktop`
+  activation entry, and 24 reviewed `dolphinrc` display/view keys are integrated
+  under `configurations/dolphin/resources/` with the `dolphin` domain and
+  deployed through the global CLI; see `docs/dolphin.md` and
+  `docs/dolphin-activation.md`. QSS colors are validated against Forest palette
+  tokens; a generated palette-token QSS template remains future work. Bookmarks,
+  session state, per-directory metadata, `dolphinui.rc`, personal-path launcher
+  content, preview plugin lists, MIME associations, and full config copies
+  remain excluded.
 
 ### Portable configurations
 
@@ -105,7 +107,9 @@ manifests, backups, rollback, and recovery; see `docs/cli.md` and
 - `~/.config/dolphinrc` — reviewed display/view keys are managed key-by-key
   by the `dolphin` domain; timestamps, view-state metadata, plugin lists,
   `KFileDialog Settings`, menu/toolbar layout, and full-file copies remain
-  excluded.
+  excluded. Portable Dolphin QSS activation is managed through the wrapper and
+  user-level `org.kde.dolphin.desktop` override described in
+  `docs/dolphin-activation.md`; the system desktop entry/package is untouched.
 - `~/.config/ghostty/config` — portable terminal appearance/behavior settings
   for `configurations/ghostty/`; clean duplicate entries and route palette colors
   through a future adapter.

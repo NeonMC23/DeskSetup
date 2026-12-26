@@ -1,9 +1,10 @@
 # Dolphin Portable QSS Activation Audit and Design (Milestone 7)
 
-Status: **Read-only deployment audit complete; portable activation design
-selected. Implementation, isolated tests, and live deployment follow in
-separate published units.** No live Dolphin file or launcher was changed during
-the audit.
+Status: **Deployment audit, portable activation design, implementation,
+isolated testing, controlled deployment, and user-confirmed manual visual
+acceptance complete (2026-12-26).** The pre-deployment audit was read-only; all
+live changes were made only through the DeskSetup global CLI with explicit
+adoption and a pre-install backup.
 
 ## Phase 1 — Read-only deployment audit
 
@@ -104,9 +105,61 @@ entry.
 - On a fresh machine, the standard target root is `~/.local/share` and config
   root is `~/.config`; `$HOME`/`XDG_CONFIG_HOME` are resolved at launch time.
 
-## Planned deployment preview constraints
+## Implementation and deployment record (2026-12-26)
 
-The deployment preview must show exactly the 4 managed files, 24 managed keys,
-no unrelated launcher replacement, no bookmark/history/session changes, no
-recursive deletion, and a required pre-install backup. The existing live
-override's original content must be preserved in the local pre-install backup.
+The selected mechanism was implemented as four managed files total (QSS, icon,
+wrapper mode `0755`, portable user desktop entry mode `0644`) plus the 24
+managed `dolphinrc` keys. Explicit file modes are manifest-managed and
+backup/restore preserves original adopted modes.
+
+Deployment preview:
+
+- Without adoption: exactly 27 conflicts (QSS, icon, existing user override,
+  and 24 existing keys) plus one wrapper creation; no backup, no live writes.
+- With `--adopt-existing --dry-run`: exactly 27 replacements + 1 wrapper
+  creation, 0 conflicts, 0 removals, 0 unchanged; exact 4-file/24-key scope;
+  required pre-install backup planned; no unrelated launcher or config actions;
+  zero of 115 audited baseline files changed.
+
+Controlled deployment command:
+
+```sh
+./desksetup install --domain dolphin --adopt-existing --use-existing-stage --json
+```
+
+Execution evidence:
+
+- Exit `0`; state `managed-ok`; changes: 1 create, 27 replace, 0 remove,
+  0 conflict; package digest
+  `bd79736000811f3e4e4fb9125766dd9a77d3f5869283891ba358b4e359cd3b46`.
+- Pre-install backup: 28 entries (4 files + 24 settings; 27
+  `adopted-existing`, 1 absent wrapper), content digest
+  `2d5eb5bb41650ac227469081f51884a6e2b34178d5e259662130909a122ac85e`.
+  Backup file hashes match the pre-deployment baseline; the original override's
+  private content and mode remain local only.
+- Post-deploy verification: 4/4 files and 24/24 keys verified; wrapper mode
+  `0755`; desktop entry mode `0644`; `desktop-file-validate` passed;
+  `sh -n` passed; wrapper `--version` invocation returned Dolphin
+  `26.12.0`; deployed desktop entry contains no `/home/` or `/Users/` path;
+  system desktop entry/package was not modified.
+- Rollback dry-run from pre-install backup: 1 replace (old user override),
+  1 remove (wrapper), 26 unchanged, state removal; snapshot before/after
+  identical, so the rollback preview had no side effects.
+- No pending transactions; `dolphinrc` content remained byte-identical;
+  Top Bar (45/45 + backup) and KDE Appearance (10/10 files + 5/5 keys) remained
+  intact. Of 115 audited baseline files, only the intended user-level Dolphin
+  desktop override content changed.
+
+Manual visual acceptance (user-confirmed, 2026-12-26):
+
+- Dolphin launches normally from the application launcher.
+- Forest QSS styling is visibly loaded.
+- Existing tabs, Places, Information panel, and navigation remain correct.
+- Custom Dolphin icon is correct.
+- No other KDE/Qt application inherited Dolphin styling.
+- This is **manual acceptance evidence only**, not automated/CI evidence, and
+  applies to the current deployed state. If KDE's launcher cache does not
+  refresh immediately, a normal Plasma logout/login is the safe fallback.
+
+No remaining activation limitation blocks normal fresh-user use under the
+standard `$HOME/.local/share` and `$HOME/.config` layout.

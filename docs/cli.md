@@ -2,8 +2,8 @@
 
 Status: **Global CLI architecture implemented with three fully integrated
 management domains: `topbar` (Milestone 3), `kde-appearance` (Milestone 4), and
-`dolphin` (Milestone 6).** Version: `0.6.0-milestone6` (development milestone;
-no release artifact is created).
+`dolphin` (Milestones 6–7, including portable QSS activation).** Version:
+`0.7.0-milestone7` (development milestone; no release artifact is created).
 
 The repository-root `desksetup` executable is the unified entry point. It
 reuses the existing Top Bar lifecycle under `tools/topbar/` and adds the narrow
@@ -221,9 +221,12 @@ The `dolphin` domain is implemented in `tools/desksetup/domains/dolphin.py` and
 registered beside `topbar` and `kde-appearance`. It uses
 `tools/desksetup/managed_resources.py` for a narrow reviewed portable set:
 
-- 2 managed files: original Dark Forest Dolphin `forest.qss` under the user
-  config root (`dolphin/forest.qss`) and `dark-forest-dolphin.svg` under the
-  user data root (`icons/hicolor/scalable/apps/…`);
+- 4 managed files: original Dark Forest Dolphin `forest.qss` under the user
+  config root (`dolphin/forest.qss`), `dark-forest-dolphin.svg` under the user
+  data root (`icons/hicolor/scalable/apps/…`), an executable portable wrapper
+  (`desksetup/dolphin/dark-forest-dolphin`, mode `0755`), and a minimal
+  user-level `applications/org.kde.dolphin.desktop` override (mode `0644`) that
+  invokes the wrapper without personal absolute paths;
 - 24 explicit `dolphinrc` keys covering General display/navigation options,
   Columns/Compact/Details/Icons view appearance, and Places panel icon size;
 - 1 external application prerequisite (`dolphin`, `LGPL-2.0-or-later`) that is
@@ -231,7 +234,7 @@ registered beside `topbar` and `kde-appearance`. It uses
 
 Only exact managed files and exact single-line `dolphinrc` keys are owned.
 Bookmarks/places, recent files/history, open tabs/splits/sessions, window and
-per-directory view metadata, launcher overrides with personal paths,
+per-directory view metadata, personal-path content from pre-existing launcher overrides,
 `dolphinui.rc`, preview plugin lists, MIME associations, and full live config
 files are excluded. Backups store managed files and explicit original key
 values/absence markers, never full `dolphinrc` content. See
@@ -278,7 +281,7 @@ Success JSON for operations has this shape:
 {
   "schemaVersion": 1,
   "command": "verify",
-  "version": "0.6.0-milestone6",
+  "version": "0.7.0-milestone7",
   "ok": true,
   "exitCode": 0,
   "dryRun": false,
@@ -346,9 +349,10 @@ Genuinely supported today:
   keys; external Colloid packages remain prerequisites, not bundled assets.
 - **Dolphin (`dolphin`)**: build/validate ownership manifest, status, install,
   update, backup, verify, restore, and recovery for the original Dark Forest
-  Dolphin QSS/icon assets and 24 reviewed `dolphinrc` display/view keys;
-  bookmarks, sessions, per-directory metadata, launcher overrides with personal
-  paths, and full live config copies are excluded.
+  Dolphin QSS/icon assets, portable QSS wrapper/desktop-entry activation, and
+  24 reviewed `dolphinrc` display/view keys; bookmarks, sessions, per-directory
+  metadata, personal-path launcher content, and full live config copies are
+  excluded.
 
 Not yet implemented as management domains:
 
@@ -369,6 +373,7 @@ Not yet implemented as management domains:
 python3 tests/cli/test_desksetup_cli.py
 python3 tests/desksetup/test_managed_resources.py
 python3 tests/dolphin/test_dolphin.py
+python3 tests/dolphin/test_dolphin_activation.py
 python3 tests/kde_appearance/test_kde_appearance.py
 python3 tests/topbar/static/test_topbar_sources.py
 python3 tests/topbar/static/test_topbar_licensing.py
@@ -382,6 +387,8 @@ command parsing, orchestration, status classification, Top Bar delegation,
 dry-run safety, conflicts/adoption, backup/verify/restore/update/recovery
 behavior, platform/state helpers, license headers, and multi-domain
 registration. The KDE appearance and Dolphin suites add manifest/licensing
-boundaries, config-root/data-root staging, source integrity, lifecycle safety,
-settings preservation, adoption, rollback, interrupted recovery, and their
-documentation invariants. No automated suite touches the live desktop.
+boundaries, config-root/data-root staging, managed executable modes, source
+integrity, lifecycle safety, settings preservation, adoption, rollback,
+interrupted recovery, portable activation behavior (space/XDG/missing-QSS
+fallback/desktop launch), and their documentation invariants. No automated
+suite touches the live desktop.
