@@ -43,7 +43,8 @@
       "license": "MIT",
       "licenseEvidence": "Original minimal DeskSetup user-level desktop entry; contains no personal paths; invokes the managed wrapper through standard $HOME expansion and preserves core Dolphin desktop metadata.",
       "sha256": "551b8bc645ff4986f9cbf7428b49fa2defc8ab0f99f9c0d054d9372cd7c5988e",
-      "size": 368
+      "size": 368,
+      "mode": "0644"
     },
     {
       "source": "bin/dark-forest-dolphin",
@@ -65,7 +66,8 @@
       "licenseEvidence": "Original Dark Forest Dolphin-only stylesheet; embedded header states colors derive from the Forest palette and no global theme is changed; matches accepted Phase 5.7 evidence checksum; no third-party attribution embedded.",
       "sha256": "3a88beaf2abe1ad5f96f7f1b268f74233b3d0bfefe5d8e44357e58949afd9521",
       "size": 3428,
-      "root": "config"
+      "root": "config",
+      "mode": "0644"
     },
     {
       "source": "assets/dark-forest-dolphin.svg",
@@ -75,7 +77,8 @@
       "license": "MIT",
       "licenseEvidence": "Original Dark Forest Dolphin artwork; matches accepted Phase 5.3 chosen-icon evidence checksum; no embedded third-party attribution or external package ownership identified.",
       "sha256": "a9881073c5a0b06a69cdfca319be6bd96e0e897020fc82786fa2bdda8ccd4433",
-      "size": 1466
+      "size": 1466,
+      "mode": "0644"
     }
   ],
   "settings": [

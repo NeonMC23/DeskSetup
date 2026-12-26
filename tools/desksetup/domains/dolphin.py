@@ -56,10 +56,12 @@ EXPECTED_FILES = {
     "dolphin/forest.qss": {
         "source": "forest.qss",
         "root": "config",
+        "mode": "0644",
     },
     "icons/hicolor/scalable/apps/dark-forest-dolphin.svg": {
         "source": "assets/dark-forest-dolphin.svg",
         "root": "data",
+        "mode": "0644",
     },
     "desksetup/dolphin/dark-forest-dolphin": {
         "source": "bin/dark-forest-dolphin",
@@ -69,6 +71,7 @@ EXPECTED_FILES = {
     "applications/org.kde.dolphin.desktop": {
         "source": "applications/org.kde.dolphin.desktop",
         "root": "data",
+        "mode": "0644",
     },
 }
 EXPECTED_SETTINGS = {
