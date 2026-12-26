@@ -85,6 +85,11 @@ recorded baseline byte-for-byte.
 
 ## License and provenance status
 
+Detailed evidence, confidence levels, third-party dependency findings, use
+contexts, and the owner decision list are recorded in
+[`topbar-licensing.md`](topbar-licensing.md) with the machine-readable
+[`topbar-licensing-inventory.json`](topbar-licensing-inventory.json).
+
 The owner has not yet approved a repository-wide license or resolved the
 provenance questions recorded in `docs/topbar-baseline.md`. Accordingly:
 
