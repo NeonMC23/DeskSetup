@@ -71,7 +71,7 @@ def require_safe_relative(rel: object, label: str = "path") -> str:
     return str(rel)
 
 
-FILE_ROOTS = {"data", "config"}
+FILE_ROOTS = {"data", "config", "lib"}
 
 
 def file_root(entry: dict) -> str:
@@ -81,13 +81,29 @@ def file_root(entry: dict) -> str:
     return root
 
 
-def resolve_file_path(target_root: Path, config_root: Path, entry: dict) -> Path:
-    root = config_root if file_root(entry) == "config" else target_root
+def resolve_file_path(
+    target_root: Path,
+    config_root: Path,
+    entry: dict,
+    lib_root: Path | None = None,
+) -> Path:
+    root_name = file_root(entry)
+    if root_name == "config":
+        root = config_root
+    elif root_name == "lib":
+        if lib_root is None:
+            raise ResourceLifecycleError(
+                "managed file uses the lib root but no lib root was provided"
+            )
+        root = lib_root
+    else:
+        root = target_root
     return root / entry["path"]
 
 
 def file_root_fields(entry: dict) -> dict:
-    return {"root": "config"} if file_root(entry) == "config" else {}
+    root_name = file_root(entry)
+    return {"root": root_name} if root_name != "data" else {}
 
 
 def validate_file_mode(value: object) -> str | None:
@@ -240,6 +256,36 @@ def validate_source_manifest(
             raise ResourceLifecycleError(f"invalid size for source file: {source}")
         sources.add(source)
         targets.add(target)
+    build_sources = manifest.get("sources", [])
+    if not isinstance(build_sources, list):
+        raise ResourceLifecycleError("source manifest sources must be a list")
+    for entry in build_sources:
+        if not isinstance(entry, dict):
+            raise ResourceLifecycleError("source input entry must be an object")
+        source = require_safe_relative(entry.get("path"), "source input path")
+        if source == "manifest.json":
+            raise ResourceLifecycleError("manifest.json cannot be a source input entry")
+        if source in sources:
+            raise ResourceLifecycleError(f"duplicate source path: {source}")
+        validate_file_mode(entry.get("mode"))
+        if not isinstance(entry.get("sha256"), str) or not SHA256_RE.fullmatch(entry["sha256"]):
+            raise ResourceLifecycleError(f"invalid sha256 for source input: {source}")
+        size = entry.get("size")
+        if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+            raise ResourceLifecycleError(f"invalid size for source input: {source}")
+        sources.add(source)
+    generated_files = manifest.get("generatedFiles", [])
+    if not isinstance(generated_files, list):
+        raise ResourceLifecycleError("source manifest generatedFiles must be a list")
+    for entry in generated_files:
+        if not isinstance(entry, dict):
+            raise ResourceLifecycleError("generated file entry must be an object")
+        target = require_safe_relative(entry.get("target"), "generated target path")
+        file_root(entry)
+        validate_file_mode(entry.get("mode"))
+        if target in targets:
+            raise ResourceLifecycleError(f"duplicate managed target path: {target}")
+        targets.add(target)
     normalize_settings(manifest.get("settings"))
     normalize_owned_directories(manifest.get("ownedDirectories"))
     prerequisites = manifest.get("prerequisites", [])
@@ -288,6 +334,19 @@ def validate_source_tree(
                 f"expected {expected_mode}, got {path.stat().st_mode & 0o777:04o}"
             )
         expected_files.add(entry["source"])
+    for entry in manifest.get("sources", []):
+        path = source_root / entry["path"]
+        if target_kind(path) != "file":
+            raise ResourceLifecycleError(f"source input missing or not regular: {entry['path']}")
+        if path.stat().st_size != entry["size"] or sha256_file(path) != entry["sha256"]:
+            raise ResourceLifecycleError(f"source input checksum or size mismatch: {entry['path']}")
+        expected_mode = validate_file_mode(entry.get("mode"))
+        if expected_mode is not None and (path.stat().st_mode & 0o777) != int(expected_mode, 8):
+            raise ResourceLifecycleError(
+                f"source input mode mismatch for {entry['path']}: "
+                f"expected {expected_mode}, got {path.stat().st_mode & 0o777:04o}"
+            )
+        expected_files.add(entry["path"])
     actual_files = {
         path.relative_to(source_root).as_posix()
         for path in source_root.rglob("*")
@@ -301,7 +360,7 @@ def validate_source_tree(
         raise ResourceLifecycleError("source tree contains unexpected file(s): " + ", ".join(extra))
 
 
-def _stage_file_entries(manifest: dict) -> list[dict]:
+def _static_stage_entries(manifest: dict) -> list[dict]:
     entries = []
     for entry in manifest["files"]:
         item = {
@@ -315,6 +374,44 @@ def _stage_file_entries(manifest: dict) -> list[dict]:
     return sorted(entries, key=lambda item: item["path"])
 
 
+def _generated_target_map(manifest: dict) -> dict[str, dict]:
+    return {
+        entry["target"]: entry
+        for entry in manifest.get("generatedFiles", [])
+    }
+
+
+def _stage_generated_entry(entry: dict, staged: dict) -> dict:
+    path = entry["target"]
+    if not isinstance(staged, dict):
+        raise ResourceLifecycleError(f"generated file entry malformed: {path}")
+    for key in ("path", "sha256", "size"):
+        if key not in staged:
+            raise ResourceLifecycleError(f"generated file entry missing {key}: {path}")
+    if staged.get("path") != path:
+        raise ResourceLifecycleError(f"generated file path mismatch: {path}")
+    expected_meta = {"path": path}
+    expected_meta.update(file_root_fields(entry))
+    expected_meta.update(file_mode_fields(entry))
+    for key in set(staged) - {"sha256", "size"}:
+        if key not in expected_meta or staged.get(key) != expected_meta[key]:
+            raise ResourceLifecycleError(
+                f"generated file metadata mismatch for {path}: {key}"
+            )
+    for key, value in expected_meta.items():
+        if staged.get(key) != value:
+            raise ResourceLifecycleError(
+                f"generated file metadata mismatch for {path}: {key}"
+            )
+    return {
+        "path": path,
+        "sha256": staged["sha256"],
+        "size": staged["size"],
+        **file_root_fields(entry),
+        **file_mode_fields(entry),
+    }
+
+
 def package_digest(stage_manifest: dict) -> str:
     payload = {
         "domain": stage_manifest["domain"],
@@ -322,6 +419,10 @@ def package_digest(stage_manifest: dict) -> str:
         "files": stage_manifest["files"],
         "settings": stage_manifest["settings"],
     }
+    if stage_manifest.get("generatedFiles"):
+        payload["generatedFiles"] = stage_manifest["generatedFiles"]
+    if stage_manifest.get("build") is not None:
+        payload["build"] = stage_manifest["build"]
     return sha256_json(payload)
 
 
@@ -356,6 +457,8 @@ def validate_stage(
     *,
     repo_root: Path,
     validator=None,
+    stage_validator=None,
+    stage_context: dict | None = None,
 ) -> dict:
     stage_root = validate_stage_path(stage_dir, source_dir, repo_root)
     source_manifest, source_manifest_path = load_source_manifest(
@@ -383,8 +486,45 @@ def validate_stage(
     }
     if stage_manifest.get("sourceManifest") != expected_source:
         raise ResourceLifecycleError("stage manifest source inventory checksum drift")
-    if stage_manifest.get("files") != _stage_file_entries(source_manifest):
-        raise ResourceLifecycleError("stage manifest file resources differ from source manifest")
+    static_entries = _static_stage_entries(source_manifest)
+    generated_targets = _generated_target_map(source_manifest)
+    staged_files = stage_manifest.get("files")
+    if not isinstance(staged_files, list):
+        raise ResourceLifecycleError("stage manifest files must be a list")
+    if generated_targets:
+        by_path = {
+            entry.get("path"): entry
+            for entry in staged_files
+            if isinstance(entry, dict)
+        }
+        expected_paths_set = {entry["path"] for entry in static_entries} | set(
+            generated_targets
+        )
+        if set(by_path) != expected_paths_set or len(by_path) != len(staged_files):
+            raise ResourceLifecycleError(
+                "stage manifest file resources differ from source manifest"
+            )
+        for static_entry in static_entries:
+            if by_path.get(static_entry["path"]) != static_entry:
+                raise ResourceLifecycleError(
+                    "stage manifest file resources differ from source manifest"
+                )
+        for path, generated_entry in generated_targets.items():
+            _stage_generated_entry(generated_entry, by_path.get(path))
+        expected_generated = sorted(generated_targets)
+        if stage_manifest.get("generatedFiles") != expected_generated:
+            raise ResourceLifecycleError(
+                "stage manifest generatedFiles differ from source manifest"
+            )
+        if not isinstance(stage_manifest.get("build"), dict):
+            raise ResourceLifecycleError("stage manifest build metadata is missing")
+    else:
+        if stage_manifest.get("files") != static_entries:
+            raise ResourceLifecycleError("stage manifest file resources differ from source manifest")
+        if stage_manifest.get("generatedFiles"):
+            raise ResourceLifecycleError("unexpected generatedFiles in static stage manifest")
+        if stage_manifest.get("build") is not None:
+            raise ResourceLifecycleError("unexpected build metadata in static stage manifest")
     if stage_manifest.get("settings") != normalize_settings(source_manifest.get("settings")):
         raise ResourceLifecycleError("stage manifest settings differ from source manifest")
     if stage_manifest.get("ownedDirectories") != normalize_owned_directories(
@@ -417,6 +557,17 @@ def validate_stage(
     )
     if actual_paths != expected_paths:
         raise ResourceLifecycleError("staged payload tree does not match stage manifest")
+    if stage_validator is not None:
+        context = {
+            "stageRoot": stage_root,
+            "payloadRoot": payload_root,
+            "stageManifest": stage_manifest,
+            "sourceManifest": source_manifest,
+            "manifestPath": source_manifest_path,
+        }
+        if stage_context:
+            context.update(stage_context)
+        stage_validator(context)
     return stage_manifest
 
 
@@ -429,6 +580,9 @@ def prepare_stage(
     repo_root: Path,
     use_existing: bool,
     validator=None,
+    builder=None,
+    builder_context: dict | None = None,
+    stage_validator=None,
 ) -> tuple[dict, Path]:
     stage_root = validate_stage_path(stage_dir, source_dir, repo_root)
     if use_existing:
@@ -439,6 +593,8 @@ def prepare_stage(
             domain_id,
             repo_root=repo_root,
             validator=validator,
+            stage_validator=stage_validator,
+            stage_context=builder_context,
         )
         return stage_manifest, stage_root / STAGE_MANIFEST_FILE
 
@@ -446,6 +602,15 @@ def prepare_stage(
         manifest_path, domain_id, validator
     )
     validate_source_tree(source_dir, source_manifest, source_manifest_path)
+    generated_targets = _generated_target_map(source_manifest)
+    if generated_targets and builder is None:
+        raise ResourceLifecycleError(
+            "source manifest declares generated files but no builder was provided"
+        )
+    if not generated_targets and builder is not None:
+        raise ResourceLifecycleError(
+            "builder provided for source manifest without generated files"
+        )
     if stage_root.exists():
         if target_kind(stage_root) != "directory":
             raise ResourceLifecycleError(f"staging path exists but is not a directory: {stage_root}")
@@ -462,6 +627,42 @@ def prepare_stage(
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(source.read_bytes())
             os.chmod(destination, source.stat().st_mode & 0o777)
+        stage_files = _static_stage_entries(source_manifest)
+        build_metadata = None
+        if generated_targets:
+            context = {
+                "sourceDir": source_dir.resolve(),
+                "manifestPath": source_manifest_path,
+                "sourceManifest": source_manifest,
+                "tempRoot": temp_root,
+                "payloadRoot": payload_root,
+                "generatedTargets": generated_targets,
+            }
+            if builder_context:
+                context.update(builder_context)
+            build_metadata = builder(context)
+            if not isinstance(build_metadata, dict):
+                raise ResourceLifecycleError(
+                    "generated-file builder must return build metadata as an object"
+                )
+            for target, generated_entry in sorted(generated_targets.items()):
+                payload = payload_root / target
+                if target_kind(payload) != "file":
+                    raise ResourceLifecycleError(
+                        f"builder did not produce generated file: {target}"
+                    )
+                expected_mode = _mode_int(generated_entry)
+                if expected_mode is not None:
+                    os.chmod(payload, expected_mode)
+                item = {
+                    "path": target,
+                    "sha256": sha256_file(payload),
+                    "size": payload.stat().st_size,
+                }
+                item.update(file_root_fields(generated_entry))
+                item.update(file_mode_fields(generated_entry))
+                stage_files.append(item)
+            stage_files.sort(key=lambda item: item["path"])
         stage_manifest = {
             "schemaVersion": STAGE_SCHEMA_VERSION,
             "id": "desksetup-managed-resources-stage",
@@ -472,13 +673,16 @@ def prepare_stage(
                 "id": source_manifest["id"],
                 "sha256": sha256_file(source_manifest_path),
             },
-            "files": _stage_file_entries(source_manifest),
+            "files": stage_files,
             "settings": normalize_settings(source_manifest.get("settings")),
             "ownedDirectories": normalize_owned_directories(
                 source_manifest.get("ownedDirectories")
             ),
             "prerequisites": source_manifest.get("prerequisites", []),
         }
+        if generated_targets:
+            stage_manifest["generatedFiles"] = sorted(generated_targets)
+            stage_manifest["build"] = build_metadata
         stage_manifest["packageDigest"] = package_digest(stage_manifest)
         atomic_write_json(temp_root / STAGE_MANIFEST_FILE, stage_manifest, mode=0o644)
         validate_stage(
@@ -488,6 +692,8 @@ def prepare_stage(
             domain_id,
             repo_root=repo_root,
             validator=validator,
+            stage_validator=stage_validator,
+            stage_context=builder_context,
         )
         if stage_root.exists():
             shutil.rmtree(stage_root)
@@ -573,6 +779,19 @@ def validate_installation_data(data: object, domain_id: str) -> dict:
     normalized["ownedDirectories"] = normalize_owned_directories(
         data.get("ownedDirectories")
     )
+    if "generatedFiles" in data:
+        generated = data.get("generatedFiles")
+        if not isinstance(generated, list) or any(
+            not is_safe_relative(item) for item in generated
+        ):
+            raise ResourceLifecycleError("installation generatedFiles must be a list of safe paths")
+        if len(generated) != len(set(generated)):
+            raise ResourceLifecycleError("duplicate installation generatedFiles path")
+        normalized["generatedFiles"] = sorted(generated)
+    if "build" in data and data.get("build") is not None:
+        if not isinstance(data["build"], dict):
+            raise ResourceLifecycleError("installation build metadata must be an object")
+        normalized["build"] = copy.deepcopy(data["build"])
     return normalized
 
 
@@ -585,7 +804,7 @@ def load_installation(state_dir: Path, domain_id: str) -> dict | None:
 
 
 def make_installation_metadata(stage_manifest: dict) -> dict:
-    return {
+    metadata = {
         "schemaVersion": INSTALLATION_SCHEMA_VERSION,
         "id": "desksetup-managed-resources-installation",
         "format": "desksetup-managed-resources-installation",
@@ -597,6 +816,11 @@ def make_installation_metadata(stage_manifest: dict) -> dict:
         "settings": copy.deepcopy(stage_manifest["settings"]),
         "ownedDirectories": list(stage_manifest.get("ownedDirectories", [])),
     }
+    if stage_manifest.get("generatedFiles"):
+        metadata["generatedFiles"] = list(stage_manifest["generatedFiles"])
+    if stage_manifest.get("build") is not None:
+        metadata["build"] = copy.deepcopy(stage_manifest["build"])
+    return metadata
 
 
 def find_unmanaged_files(target_root: Path, owned_dirs: list[str], known_paths: set[str]) -> list[str]:
@@ -739,6 +963,8 @@ def verify_installation_report(
     config_root: Path,
     state_dir: Path,
     domain_id: str,
+    *,
+    lib_root: Path | None = None,
 ) -> dict:
     installation = load_installation(state_dir, domain_id)
     if installation is None:
@@ -748,7 +974,7 @@ def verify_installation_report(
     ok_files = []
     for entry in installation["files"]:
         rel = entry["path"]
-        path = resolve_file_path(target_root, config_root, entry)
+        path = resolve_file_path(target_root, config_root, entry, lib_root)
         kind = target_kind(path)
         if kind != "file":
             if kind == "absent":
@@ -806,13 +1032,30 @@ def verify_installation_report(
         "unmanagedPreserved": unmanaged,
         "packageDigest": installation["packageDigest"],
         "sourceManifest": installation["sourceManifest"],
+        **(
+            {"generatedFiles": installation["generatedFiles"]}
+            if installation.get("generatedFiles")
+            else {}
+        ),
+        **(
+            {"build": installation["build"]}
+            if installation.get("build") is not None
+            else {}
+        ),
     }
 
 
 def verify_installation_or_raise(
-    target_root: Path, config_root: Path, state_dir: Path, domain_id: str
+    target_root: Path,
+    config_root: Path,
+    state_dir: Path,
+    domain_id: str,
+    *,
+    lib_root: Path | None = None,
 ) -> dict:
-    report = verify_installation_report(target_root, config_root, state_dir, domain_id)
+    report = verify_installation_report(
+        target_root, config_root, state_dir, domain_id, lib_root=lib_root
+    )
     if not report["ok"]:
         details = []
         if report["missing"]:
@@ -985,11 +1228,17 @@ def plan_install(
     mode: str,
     adopt_existing: bool,
     dry_run: bool,
+    lib_root: Path | None = None,
+    file_validator=None,
+    extra_conflicts=None,
+    extra_preserved=None,
 ) -> dict:
     target_root = target_root.resolve()
     config_root = config_root.resolve()
     state_dir = state_dir.resolve()
     stage_dir = stage_dir.resolve()
+    if lib_root is not None:
+        lib_root = lib_root.resolve()
     validate_stage_manifest_paths(stage_manifest)
     if stage_manifest.get("domain") != domain_id:
         raise ResourceLifecycleError("stage manifest domain mismatch")
@@ -1008,7 +1257,7 @@ def plan_install(
 
     for rel in sorted(staged_by_path):
         entry = staged_by_path[rel]
-        path = resolve_file_path(target_root, config_root, entry)
+        path = resolve_file_path(target_root, config_root, entry, lib_root)
         kind = target_kind(path)
         previous = previous_by_path.get(rel)
         item = {
@@ -1067,6 +1316,14 @@ def plan_install(
             action = "conflict"
             item["owner"] = "unmanaged"
             item["reason"] = f"target path is a {kind}; refusing to overwrite"
+        if file_validator is not None and action in {"create", "replace", "unchanged"}:
+            validation_reason = file_validator(
+                path, item, entry, previous, adopt_existing
+            )
+            if validation_reason:
+                action = "conflict"
+                item["owner"] = "unmanaged" if previous is None else "managed"
+                item["reason"] = validation_reason
         item["action"] = action
         actions.append(item)
         changes[action].append(rel)
@@ -1077,7 +1334,7 @@ def plan_install(
         if rel in staged_by_path:
             continue
         previous_entry = previous_by_path[rel]
-        path = resolve_file_path(target_root, config_root, previous_entry)
+        path = resolve_file_path(target_root, config_root, previous_entry, lib_root)
         kind = target_kind(path)
         root_fields = file_root_fields(previous_entry)
         if kind == "file":
@@ -1122,12 +1379,21 @@ def plan_install(
         conflicts=conflicts,
     )
 
+    if extra_conflicts is not None:
+        for conflict in extra_conflicts() or []:
+            conflicts.append(conflict)
+            changes["conflict"].append(conflict["path"])
     known_paths = set(staged_by_path) | set(previous_by_path)
     preserved = find_unmanaged_files(
         target_root,
         stage_manifest.get("ownedDirectories", []),
         known_paths,
     )
+    if extra_preserved is not None:
+        for path in extra_preserved() or []:
+            if path not in preserved:
+                preserved.append(path)
+        preserved.sort()
     metadata_update_needed = (
         installation is None
         or installation["packageDigest"] != stage_manifest["packageDigest"]
@@ -1136,6 +1402,8 @@ def plan_install(
         or installation["settings"] != stage_manifest["settings"]
         or installation.get("ownedDirectories", [])
         != stage_manifest.get("ownedDirectories", [])
+        or installation.get("generatedFiles", []) != stage_manifest.get("generatedFiles", [])
+        or installation.get("build") != stage_manifest.get("build")
     )
     changes_required = bool(
         changes["create"] or changes["replace"] or changes["remove"]
@@ -1158,6 +1426,7 @@ def plan_install(
         "configRoot": str(config_root),
         "stateDir": str(state_dir),
         "stageDir": str(stage_dir),
+        "libRoot": str(lib_root) if lib_root is not None else None,
         "packageDigest": stage_manifest["packageDigest"],
         "sourceManifest": stage_manifest["sourceManifest"],
         "installation": {
@@ -1222,10 +1491,13 @@ def create_backup(
     settings: list[dict],
     owned_directories: list[str],
     label: str,
+    lib_root: Path | None = None,
 ) -> tuple[dict, Path]:
     target_root = target_root.resolve()
     config_root = config_root.resolve()
     state_dir = state_dir.resolve()
+    if lib_root is not None:
+        lib_root = lib_root.resolve()
     previous_files = (
         {entry["path"] for entry in previous_installation["files"]}
         if previous_installation is not None
@@ -1250,7 +1522,7 @@ def create_backup(
         payload_root = temp_dir / "payload"
         for file_entry in sorted(files, key=lambda item: item["path"]):
             rel = file_entry["path"]
-            path = resolve_file_path(target_root, config_root, file_entry)
+            path = resolve_file_path(target_root, config_root, file_entry, lib_root)
             kind = target_kind(path)
             origin = "managed" if rel in previous_files else "adopted-existing"
             root_fields = file_root_fields(file_entry)
@@ -1618,6 +1890,7 @@ def apply_install_plan(
     config_root = Path(plan["configRoot"]).resolve()
     state_dir = Path(plan["stateDir"]).resolve()
     stage_dir = Path(plan["stageDir"]).resolve()
+    lib_root = Path(plan["libRoot"]).resolve() if plan.get("libRoot") else None
     if plan["conflicts"]:
         details = "; ".join(f"{item['path']}: {item['reason']}" for item in plan["conflicts"])
         raise ResourceLifecycleError("deployment blocked by conflicts: " + details)
@@ -1627,7 +1900,9 @@ def apply_install_plan(
         result["dryRun"] = False
         result["alreadyUpToDate"] = True
         result["verification"] = (
-            verify_installation_report(target_root, config_root, state_dir, domain_id)
+            verify_installation_report(
+                target_root, config_root, state_dir, domain_id, lib_root=lib_root
+            )
             if installation is not None
             else None
         )
@@ -1650,6 +1925,7 @@ def apply_install_plan(
         settings=settings,
         owned_directories=owned_dirs,
         label=label,
+        lib_root=lib_root,
     )
     transaction_id = f"{timestamp_id()}-{uuid.uuid4().hex[:8]}"
     journal = {
@@ -1663,6 +1939,7 @@ def apply_install_plan(
         "targetRoot": str(target_root),
         "configRoot": str(config_root),
         "stateDir": str(state_dir),
+        "libRoot": str(lib_root) if lib_root is not None else None,
         "backupDir": str(backup_dir),
         "backupContentDigest": backup_manifest["contentDigest"],
         "packageDigest": plan["packageDigest"],
@@ -1678,8 +1955,8 @@ def apply_install_plan(
         new_metadata = make_installation_metadata(stage_manifest)
         for item in plan["actions"]:
             if item["kind"] == "file":
-                target = resolve_file_path(target_root, config_root, item)
-                root_path = config_root if file_root(item) == "config" else target_root
+                target = resolve_file_path(target_root, config_root, item, lib_root)
+                root_path = config_root if file_root(item) == "config" else (lib_root if file_root(item) == "lib" else target_root)
                 if item["action"] in {"create", "replace"}:
                     source = stage_dir / "payload" / item["path"]
                     _atomic_deploy_file(
@@ -1697,7 +1974,7 @@ def apply_install_plan(
                     apply_setting_actions(config_root, [item])
         atomic_write_json(installation_path(state_dir), new_metadata)
         report = verify_installation_or_raise(
-            target_root, config_root, state_dir, domain_id
+            target_root, config_root, state_dir, domain_id, lib_root=lib_root
         )
         journal_path.unlink(missing_ok=True)
     except Exception as exc:
@@ -1710,6 +1987,7 @@ def apply_install_plan(
                 state_dir,
                 dry_run=False,
                 domain_id=domain_id,
+                lib_root=lib_root,
             )
             rollback_status = "success"
             journal_path.unlink(missing_ok=True)
@@ -1765,10 +2043,13 @@ def restore_backup(
     *,
     dry_run: bool,
     domain_id: str,
+    lib_root: Path | None = None,
 ) -> dict:
     target_root = target_root.resolve()
     config_root = config_root.resolve()
     state_dir = state_dir.resolve()
+    if lib_root is not None:
+        lib_root = lib_root.resolve()
     backup_manifest, backup_dir = verify_backup(backup_path, domain_id=domain_id)
     actions: list[dict] = []
     changes = {"create": [], "replace": [], "remove": [], "unchanged": [], "conflict": []}
@@ -1777,7 +2058,7 @@ def restore_backup(
     for entry in entries:
         if entry["kind"] == "file":
             rel = entry["path"]
-            target = resolve_file_path(target_root, config_root, entry)
+            target = resolve_file_path(target_root, config_root, entry, lib_root)
             kind = target_kind(target)
             item = {"kind": "file", "id": rel, "path": rel}
             item.update(file_root_fields(entry))
@@ -1881,6 +2162,7 @@ def restore_backup(
         "targetRoot": str(target_root),
         "configRoot": str(config_root),
         "stateDir": str(state_dir),
+        "libRoot": str(lib_root) if lib_root is not None else None,
         "backupDir": str(backup_dir),
         "backup": {
             "destination": str(backup_dir),
@@ -1905,7 +2187,7 @@ def restore_backup(
     safety_files: dict[Path, tuple[bytes, int] | None] = {}
     for item in actions:
         if item["kind"] == "file" and item["action"] in {"create", "replace", "remove"}:
-            target = resolve_file_path(target_root, config_root, item)
+            target = resolve_file_path(target_root, config_root, item, lib_root)
             if target_kind(target) == "file":
                 safety_files[target] = (target.read_bytes(), target.stat().st_mode & 0o7777)
             else:
@@ -1931,8 +2213,8 @@ def restore_backup(
             if item["kind"] != "file":
                 continue
             rel = item["path"]
-            target = resolve_file_path(target_root, config_root, item)
-            root_path = config_root if file_root(item) == "config" else target_root
+            target = resolve_file_path(target_root, config_root, item, lib_root)
+            root_path = config_root if file_root(item) == "config" else (lib_root if file_root(item) == "lib" else target_root)
             if item["action"] in {"create", "replace"}:
                 entry = next(
                     e for e in entries if e["kind"] == "file" and e["path"] == rel
@@ -1972,7 +2254,7 @@ def restore_backup(
         for entry in entries:
             if entry["kind"] == "file":
                 rel = entry["path"]
-                target = resolve_file_path(target_root, config_root, entry)
+                target = resolve_file_path(target_root, config_root, entry, lib_root)
                 if entry["existed"]:
                     expected_mode = _mode_int(entry)
                     if (
@@ -2008,7 +2290,7 @@ def restore_backup(
                 raise ResourceLifecycleError(
                     "restore verification failed: installation metadata does not match backup"
                 )
-            if not verify_installation_report(target_root, config_root, state_dir, domain_id)["ok"]:
+            if not verify_installation_report(target_root, config_root, state_dir, domain_id, lib_root=lib_root)["ok"]:
                 raise ResourceLifecycleError(
                     "restore verification failed: installed resources do not match restored metadata"
                 )
@@ -2051,7 +2333,7 @@ def restore_backup(
         "stateChange": state_action,
     }
     result["selfVerification"] = (
-        verify_installation_report(target_root, config_root, state_dir, domain_id)
+        verify_installation_report(target_root, config_root, state_dir, domain_id, lib_root=lib_root)
         if expected_installation is not None
         else {
             "ok": not current_state_path.exists(),
@@ -2068,10 +2350,13 @@ def recover_pending(
     *,
     dry_run: bool,
     domain_id: str,
+    lib_root: Path | None = None,
 ) -> dict:
     target_root = target_root.resolve()
     config_root = config_root.resolve()
     state_dir = state_dir.resolve()
+    if lib_root is not None:
+        lib_root = lib_root.resolve()
     pending = pending_transactions(state_dir)
     if not pending:
         return {
@@ -2091,6 +2376,16 @@ def recover_pending(
         raise ResourceLifecycleError(
             f"transaction config root does not match requested config root: {config_root}"
         )
+    if journal.get("libRoot") and lib_root is not None:
+        if Path(journal["libRoot"]).resolve() != lib_root:
+            raise ResourceLifecycleError(
+                f"transaction lib root does not match requested lib root: {lib_root}"
+            )
+    journal_lib_root = (
+        Path(journal["libRoot"]).resolve()
+        if journal.get("libRoot")
+        else lib_root
+    )
     backup_dir = journal.get("backupDir")
     if not backup_dir:
         raise ResourceLifecycleError("pending transaction has no backupDir; cannot recover")
@@ -2101,6 +2396,7 @@ def recover_pending(
         state_dir,
         dry_run=dry_run,
         domain_id=domain_id,
+        lib_root=journal_lib_root,
     )
     if not dry_run:
         Path(journal["_path"]).unlink(missing_ok=True)
@@ -2113,6 +2409,7 @@ def recover_pending(
 def stage_summary(stage_manifest: dict) -> dict:
     return {
         "fileCount": len(stage_manifest.get("files", [])),
+        "generatedCount": len(stage_manifest.get("generatedFiles", [])),
         "settingCount": len(stage_manifest.get("settings", [])),
         "packageDigest": stage_manifest.get("packageDigest"),
         "sourceManifest": stage_manifest.get("sourceManifest"),
@@ -2127,11 +2424,14 @@ def status_report(
     *,
     domain_id: str,
     expected_manifest: dict | None = None,
+    lib_root: Path | None = None,
 ) -> dict:
     target_root = target_root.resolve()
     config_root = config_root.resolve()
     state_dir = state_dir.resolve()
     stage_dir = stage_dir.resolve()
+    if lib_root is not None:
+        lib_root = lib_root.resolve()
     installation_error = None
     installation = None
     try:
@@ -2141,7 +2441,7 @@ def status_report(
     verification = None
     if installation is not None:
         verification = verify_installation_report(
-            target_root, config_root, state_dir, domain_id
+            target_root, config_root, state_dir, domain_id, lib_root=lib_root
         )
     pending = pending_transactions(state_dir)
 
@@ -2158,6 +2458,7 @@ def status_report(
                     "manifestSha256": sha256_file(stage_manifest_path),
                     "packageDigest": candidate.get("packageDigest"),
                     "fileCount": len(candidate.get("files", [])),
+                    "generatedCount": len(candidate.get("generatedFiles", [])),
                     "settingCount": len(candidate.get("settings", [])),
                 }
             else:
@@ -2196,7 +2497,7 @@ def status_report(
         rel = entry.get("path")
         if is_safe_relative(rel):
             try:
-                existing_path = resolve_file_path(target_root, config_root, entry)
+                existing_path = resolve_file_path(target_root, config_root, entry, lib_root)
             except ResourceLifecycleError:
                 continue
             if target_kind(existing_path) != "absent":
@@ -2265,6 +2566,7 @@ def status_report(
         "targetRoot": str(target_root),
         "configRoot": str(config_root),
         "stateDir": str(state_dir),
+        "libRoot": str(lib_root) if lib_root is not None else None,
         "stageDir": str(stage_dir),
         "state": state,
         "installationError": installation_error,
@@ -2275,7 +2577,9 @@ def status_report(
                 "sourceManifest": installation["sourceManifest"],
                 "installedAt": installation.get("installedAt"),
                 "fileCount": len(installation["files"]),
+                "generatedCount": len(installation.get("generatedFiles", [])),
                 "settingCount": len(installation["settings"]),
+                "build": installation.get("build"),
             }
             if installation is not None
             else None

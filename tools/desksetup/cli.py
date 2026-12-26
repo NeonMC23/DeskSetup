@@ -27,6 +27,7 @@ from .domains.base import (
 from .platform_profile import (
     PlatformProfile,
     default_config_root,
+    default_lib_root,
     default_state_root,
     default_target_root,
     detect_platform,
@@ -88,6 +89,12 @@ def _add_common_options(parser: argparse.ArgumentParser, suppress: bool) -> None
         type=Path,
         default=default,
         help="override user configuration root (default: ~/.config)",
+    )
+    parser.add_argument(
+        "--lib-root",
+        type=Path,
+        default=default,
+        help="override user-local library root (default: ~/.local/lib/qt6; dock domain)",
     )
 
 
@@ -465,12 +472,14 @@ def main(
     target_root = getattr(args, "target_root", None) or default_target_root()
     state_root = getattr(args, "state_root", None) or default_state_root()
     config_root = getattr(args, "config_root", None) or default_config_root()
+    lib_root = getattr(args, "lib_root", None) or default_lib_root()
     stage_dir = getattr(args, "stage_dir", None)
     request = OperationRequest(
         command=command,
         target_root=Path(target_root),
         state_root=Path(state_root),
         config_root=Path(config_root),
+        lib_root=Path(lib_root),
         stage_dir=Path(stage_dir) if stage_dir is not None else None,
         dry_run=bool(getattr(args, "dry_run", False)),
         adopt_existing=bool(getattr(args, "adopt_existing", False)),

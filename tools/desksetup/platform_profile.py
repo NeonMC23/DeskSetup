@@ -31,6 +31,11 @@ def default_config_root() -> Path:
     return Path.home() / ".config"
 
 
+def default_lib_root() -> Path:
+    """Default user-local Qt plugin prefix used by the dock domain."""
+    return Path.home() / ".local/lib/qt6"
+
+
 @dataclass(frozen=True)
 class PlatformProfile:
     system: str

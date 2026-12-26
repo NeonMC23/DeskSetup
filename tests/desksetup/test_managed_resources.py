@@ -568,6 +568,155 @@ class ManagedResourcesTests(unittest.TestCase):
             self.assertEqual(existing.stat().st_mode & 0o777, 0o600)
             self.assertFalse((state_dir / "installation.json").exists())
 
+
+    def test_generated_lib_root_artifact_lifecycle(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-managed-generated-") as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            (source / "build").mkdir(parents=True)
+            input_file = source / "build/input.txt"
+            input_file.write_text("build input\n", encoding="utf-8")
+            manifest = {
+                "schemaVersion": 1,
+                "id": "test-generated-artifact",
+                "domain": "generated",
+                "hashAlgorithm": "sha256",
+                "files": [],
+                "sources": [
+                    {
+                        "path": "build/input.txt",
+                        "sha256": sha256_file(input_file),
+                        "size": input_file.stat().st_size,
+                        "mode": "0644",
+                    }
+                ],
+                "generatedFiles": [
+                    {
+                        "target": "plugins/sample.so",
+                        "root": "lib",
+                        "mode": "0755",
+                    }
+                ],
+                "settings": [],
+                "ownedDirectories": [],
+                "prerequisites": [],
+            }
+            manifest_path = source / "manifest.json"
+            manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+            stage_dir = root / "stage"
+            lib_root = root / "lib root with spaces"
+
+            def builder(context):
+                payload = context["payloadRoot"] / "plugins/sample.so"
+                payload.parent.mkdir(parents=True, exist_ok=True)
+                payload.write_bytes(b"generated-lib-artifact\n")
+                return {"generator": "test-builder"}
+
+            stage_manifest, _ = resources.prepare_stage(
+                source,
+                manifest_path,
+                stage_dir,
+                "generated",
+                repo_root=REPO,
+                use_existing=False,
+                builder=builder,
+                builder_context={"libRoot": lib_root},
+            )
+            self.assertEqual(stage_manifest["generatedFiles"], ["plugins/sample.so"])
+            self.assertEqual(stage_manifest["build"], {"generator": "test-builder"})
+            self.assertEqual(
+                stage_manifest["files"],
+                [
+                    {
+                        "path": "plugins/sample.so",
+                        "sha256": sha256_file(stage_dir / "payload/plugins/sample.so"),
+                        "size": (stage_dir / "payload/plugins/sample.so").stat().st_size,
+                        "root": "lib",
+                        "mode": "0755",
+                    }
+                ],
+            )
+            self.assertEqual(
+                resources.package_digest(stage_manifest),
+                stage_manifest["packageDigest"],
+            )
+            validated, _ = resources.prepare_stage(
+                source,
+                manifest_path,
+                stage_dir,
+                "generated",
+                repo_root=REPO,
+                use_existing=True,
+            )
+            self.assertEqual(validated["packageDigest"], stage_manifest["packageDigest"])
+
+            with self.assertRaises(resources.ResourceLifecycleError):
+                resources.resolve_file_path(
+                    root / "share", root / "config", stage_manifest["files"][0]
+                )
+
+            target_root = root / "share"
+            config_root = root / "config"
+            state_dir = root / "state/generated"
+            plan = resources.plan_install(
+                target_root,
+                config_root,
+                state_dir,
+                stage_dir,
+                stage_manifest,
+                domain_id="generated",
+                mode="install",
+                adopt_existing=False,
+                dry_run=True,
+                lib_root=lib_root,
+            )
+            self.assertEqual(plan["changes"]["create"], ["plugins/sample.so"])
+            self.assertEqual(plan["libRoot"], str(lib_root.resolve()))
+            self.assertFalse((lib_root / "plugins/sample.so").exists())
+            installed = resources.apply_install_plan(
+                plan, stage_manifest, domain_id="generated"
+            )
+            target = lib_root / "plugins/sample.so"
+            self.assertEqual(target.read_bytes(), b"generated-lib-artifact\n")
+            self.assertEqual(target.stat().st_mode & 0o777, 0o755)
+            self.assertTrue(installed["verification"]["ok"])
+            installation = resources.load_installation(state_dir, "generated")
+            self.assertEqual(installation["generatedFiles"], ["plugins/sample.so"])
+            self.assertEqual(installation["build"], {"generator": "test-builder"})
+            self.assertTrue(
+                resources.verify_installation_report(
+                    target_root, config_root, state_dir, "generated", lib_root=lib_root
+                )["ok"]
+            )
+            backup_manifest, backup_dir = resources.create_backup(
+                target_root,
+                config_root,
+                state_dir,
+                domain_id="generated",
+                previous_installation=installation,
+                files=installation["files"],
+                settings=[],
+                owned_directories=[],
+                label="generated-backup",
+                lib_root=lib_root,
+            )
+            self.assertEqual(backup_manifest["entries"][0]["root"], "lib")
+            restored = resources.restore_backup(
+                backup_dir,
+                target_root,
+                config_root,
+                state_dir,
+                dry_run=False,
+                domain_id="generated",
+                lib_root=lib_root,
+            )
+            self.assertTrue(restored["verification"]["ok"])
+            self.assertTrue(
+                resources.verify_installation_report(
+                    target_root, config_root, state_dir, "generated", lib_root=lib_root
+                )["ok"]
+            )
+
     def test_manifest_rejects_invalid_file_root_and_duplicate_target(self):
         with tempfile.TemporaryDirectory(prefix="desksetup-managed-manifest-") as tmp:
             source, manifest_path = self._make_sample(Path(tmp))
