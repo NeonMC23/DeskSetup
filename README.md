@@ -9,14 +9,17 @@ general-purpose configuration management framework.
 - Repository: <https://github.com/NeonMC23/DeskSetup>
 - Clone: `git clone https://github.com/NeonMC23/DeskSetup.git`
 
-The **global DeskSetup CLI** (`./desksetup`, version `0.10.0-milestone10`)
-provides a unified, domain-aware interface with six integrated management
-domains: **Top Bar** (`topbar`, Milestone 3), **KDE Appearance**
-(`kde-appearance`, Milestone 4), **Dolphin** (`dolphin`, Milestones 6–7),
-**KDE / Plasma Settings** (`kde-plasma`, Milestone 8), **Dock** (`dock`,
-Milestone 9), and **Ghostty** (`ghostty`, Milestone 10).
-Other Dark Forest files remain migration candidates, and the repository never
-modifies the live desktop automatically.
+The **theme-centric DeskSetup CLI** (`./desksetup`, version
+`0.13.0-milestone13`) provides a minimal user workflow:
+select a theme and apply it, or restore the previous state, or exit. Themes
+compose six integrated management domains: **Top Bar** (`topbar`, Milestone 3),
+**KDE Appearance** (`kde-appearance`, Milestone 4), **Dolphin** (`dolphin`,
+Milestones 6–7), **KDE / Plasma Settings** (`kde-plasma`, Milestone 8),
+**Dock** (`dock`, Milestone 9), and **Ghostty** (`ghostty`, Milestone 10).
+The existing advanced domain lifecycle interface is preserved separately as
+`./desksetup-maintenance` for OpenCode and maintainers. Other Dark Forest files
+remain migration candidates, and the repository never modifies the live desktop
+automatically.
 
 ## Core concepts
 
@@ -52,7 +55,7 @@ DeskSetup/
 │   ├── ghostty/            # Reviewed portable Ghostty terminal config
 │   ├── shell/
 │   └── hardware/           # Hardware/display/device-specific fragments
-├── tools/                  # Global CLI architecture and domain implementations
+├── tools/                  # Theme CLI, maintenance CLI, and domain implementations
 │   ├── desksetup/
 │   └── topbar/
 ├── tests/                  # Isolated CLI, KDE appearance, and Top Bar suites
@@ -83,7 +86,8 @@ Top-level directories:
   global CLI test suites.
 - `docs/` — CLI, KDE appearance, Dolphin, dock, Ghostty, metadata conventions,
   and migration notes.
-- `desksetup` — unified global CLI entry point.
+- `desksetup` — minimal theme-centric user CLI entry point.
+- `desksetup-maintenance` — advanced domain lifecycle CLI for maintainers/OpenCode.
 - `docs/cli.md` — CLI architecture, commands, statuses, safety, and examples.
 - `docs/kde-appearance.md` — KDE appearance inventory, provenance/licensing,
   lifecycle, and examples.
@@ -97,6 +101,9 @@ Top-level directories:
   build, deployment, lifecycle, safety and clean-machine prerequisites.
 - `docs/ghostty.md` — Ghostty scope, accepted settings, external dependencies,
   alternate-config conflict protection, lifecycle and acceptance checklist.
+- `docs/theme-management.md` — public theme CLI, theme composition model,
+  transition/recovery point semantics, one-way restoration, and maintainer
+  operations.
 - `docs/gtk-appearance-audit.md` — read-only GTK 3/GTK 4 appearance audit,
   KDE GTK sync/precedence analysis, licensing/provenance findings and
   conditional proposed domain design (Milestone 11; no implementation yet).
@@ -107,44 +114,64 @@ Top-level directories:
 - `docs/migration.md` — portability/private-data boundaries and migration
   candidates.
 
-## Global CLI
+## Theme-Centric CLI and Maintenance CLI
 
-`desksetup` is the unified command-line entry point for global lifecycle
-management and domain-aware operations:
+Normal user workflow (`./desksetup`):
 
 ```sh
-./desksetup --help
-./desksetup --version
-./desksetup status
-./desksetup status --domain topbar --json
-./desksetup build --domain topbar
-./desksetup install --domain topbar --dry-run
-./desksetup verify --domain topbar
-./desksetup backup --domain topbar --label pre-deploy
-./desksetup restore --domain topbar --backup <backup-dir> --dry-run
+./desksetup
+# Interactive:
+# 1. Select theme
+# 2. Restore previous state
+# 3. Exit
 
-./desksetup status --domain kde-appearance
-./desksetup install --domain kde-appearance --dry-run
-./desksetup verify --domain kde-appearance
-
-./desksetup status --domain dolphin
-./desksetup install --domain dolphin --dry-run
-./desksetup verify --domain dolphin
-
-./desksetup status --domain kde-plasma
-./desksetup install --domain kde-plasma --dry-run
-./desksetup verify --domain kde-plasma
-
-./desksetup status --domain dock
-./desksetup build --domain dock
-./desksetup install --domain dock --dry-run
-./desksetup verify --domain dock
-
-./desksetup status --domain ghostty
-./desksetup build --domain ghostty
-./desksetup install --domain ghostty --dry-run
-./desksetup verify --domain ghostty
+./desksetup --theme dark-forest
+./desksetup --restore
+./desksetup --theme dark-forest --json
+./desksetup --restore --json
 ```
+
+Advanced domain lifecycle operations remain available through
+`./desksetup-maintenance` for OpenCode and maintainers:
+
+```sh
+./desksetup-maintenance --help
+./desksetup-maintenance --version
+./desksetup-maintenance status
+./desksetup-maintenance status --domain topbar --json
+./desksetup-maintenance build --domain topbar
+./desksetup-maintenance install --domain topbar --dry-run
+./desksetup-maintenance verify --domain topbar
+./desksetup-maintenance backup --domain topbar --label pre-deploy
+./desksetup-maintenance restore --domain topbar --backup <backup-dir> --dry-run
+
+./desksetup-maintenance status --domain kde-appearance
+./desksetup-maintenance install --domain kde-appearance --dry-run
+./desksetup-maintenance verify --domain kde-appearance
+
+./desksetup-maintenance status --domain dolphin
+./desksetup-maintenance install --domain dolphin --dry-run
+./desksetup-maintenance verify --domain dolphin
+
+./desksetup-maintenance status --domain kde-plasma
+./desksetup-maintenance install --domain kde-plasma --dry-run
+./desksetup-maintenance verify --domain kde-plasma
+
+./desksetup-maintenance status --domain dock
+./desksetup-maintenance build --domain dock
+./desksetup-maintenance install --domain dock --dry-run
+./desksetup-maintenance verify --domain dock
+
+./desksetup-maintenance status --domain ghostty
+./desksetup-maintenance build --domain ghostty
+./desksetup-maintenance install --domain ghostty --dry-run
+./desksetup-maintenance verify --domain ghostty
+```
+
+Theme composition, transition/recovery semantics, one-way restoration, and the
+maintainer guide are documented in
+[`docs/theme-management.md`](docs/theme-management.md). The advanced maintenance
+interface is documented in [`docs/cli.md`](docs/cli.md).
 
 Six domains are genuinely supported today:
 
@@ -236,7 +263,7 @@ dependency notes, and remaining caveats.
 ## Status
 
 - Global CLI architecture and command interface implemented (Milestones 3–10,
-  `0.10.0-milestone10`): status, build, validate, install, update, backup,
+  `0.13.0-milestone13`): status, build, validate, install, update, backup,
   verify, restore, and recover with domain-aware selection, dry-run support,
   human/JSON output, and explicit exit codes.
 - **Supported domains:** `topbar`, `kde-appearance`, `dolphin`, `kde-plasma`,

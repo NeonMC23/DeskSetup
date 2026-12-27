@@ -28,6 +28,23 @@ Optional fields:
 - `defaultPalette` — suggested palette id. This is a hint only; it does not
   make the theme depend on that palette.
 
+Required composition field (Milestone 13):
+
+- `domains` — non-empty ordered list of domain entries. Each entry has:
+  - `id` — registered built-in domain id;
+  - optional `sourceDir` — repository-relative source root for a domain with
+    theme-owned source assets (Top Bar);
+  - optional `inventory` — repository-relative source inventory JSON (Top Bar;
+    requires `sourceDir`);
+  - optional `resourceDir` — repository-relative canonical resource root for a
+    manifest-driven domain. `sourceDir` and `resourceDir` are mutually
+    exclusive. All paths must be safe repository-relative paths inside the
+    repository root and must exist.
+
+Domain order in `domains` is the deterministic application order used by the
+theme transition manager. A theme does not have to use every domain. Generic
+orchestration contains no theme-specific values or paths.
+
 Example (`themes/dark-forest/theme.json`):
 
 ```json
@@ -35,7 +52,15 @@ Example (`themes/dark-forest/theme.json`):
   "id": "dark-forest",
   "name": "Dark Forest",
   "description": "Dark, forest-toned desktop identity for KDE Plasma with custom top-bar components.",
-  "defaultPalette": "forest-sage"
+  "defaultPalette": "forest-sage",
+  "domains": [
+    {"id": "kde-appearance", "resourceDir": "themes/dark-forest/kde-appearance"},
+    {"id": "kde-plasma", "resourceDir": "configurations/kde-plasma/resources"},
+    {"id": "topbar", "sourceDir": "themes/dark-forest/plasma", "inventory": "docs/topbar-source-inventory.json"},
+    {"id": "dock", "resourceDir": "configurations/dock/resources"},
+    {"id": "dolphin", "resourceDir": "configurations/dolphin/resources"},
+    {"id": "ghostty", "resourceDir": "configurations/ghostty/resources"}
+  ]
 }
 ```
 

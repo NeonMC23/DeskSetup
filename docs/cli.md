@@ -1,25 +1,37 @@
-# DeskSetup Global CLI (Milestone 3)
+# DeskSetup Maintenance CLI and Domain Lifecycle Reference (Milestones 3–13)
 
-Status: **Global CLI architecture implemented with six fully integrated
+Status: **Advanced maintenance/domain lifecycle CLI implemented with six fully integrated
 management domains: `topbar` (Milestone 3), `kde-appearance` (Milestone 4),
 `dolphin` (Milestones 6–7, including portable QSS activation), `kde-plasma`
 (Milestone 8, portable KDE/Plasma settings), `dock` (Milestone 9, portable
 native Task Manager plugin with embedded Dark Forest dock QML), and `ghostty`
 (Milestone 10, reviewed portable Ghostty terminal configuration).** Version:
-`0.10.0-milestone10` (development milestone; no release artifact is created).
+`0.13.0-milestone13` (development milestone; no release artifact is created).
 
-The repository-root `desksetup` executable is the unified entry point. It
-reuses the existing Top Bar lifecycle under `tools/topbar/` and adds the narrow
-KDE appearance domain backed by the reusable managed-resource lifecycle. Each
-domain keeps its own source manifest, state, backups, verification, and
-recovery contract.
+**Public CLI note (Milestone 13):** normal users run the minimal theme-centric
+`./desksetup` interface documented in [`docs/theme-management.md`](theme-management.md).
+This document describes the separate maintenance interface
+`./desksetup-maintenance` and internal domain lifecycle APIs. Both entry points
+preserve the same advanced capabilities, state, backups, and safety contracts.
+
+The repository-root `desksetup-maintenance` executable is the advanced domain
+lifecycle entry point for OpenCode and maintainers. The public
+`desksetup` entry point is the theme-centric interface; see
+[`docs/theme-management.md`](theme-management.md). The maintenance CLI reuses
+the existing Top Bar lifecycle under `tools/topbar/` and the shared
+managed-resource lifecycle. Each domain keeps its own source manifest, state,
+backups, verification, and recovery contract.
 
 ## Architecture
 
 ```text
-desksetup                         executable Python entry point
+desksetup                         theme-centric public CLI entry point
+desksetup-maintenance             advanced domain lifecycle entry point
 tools/desksetup/
-├── cli.py                        parsing, help, output, errors, exit codes
+├── cli.py                        minimal theme-centric interactive/public CLI
+├── maintenance.py                advanced domain lifecycle parser/output/errors
+├── theme_manager.py              theme transition/recovery-point/restore manager
+├── themes.py                     portable theme definition/composition model
 ├── core.py                       registry, execution plans, orchestration
 ├── builtin_domains.py            explicit built-in domain registration
 ├── platform_profile.py           read-only OS/desktop/session profile
@@ -45,8 +57,15 @@ configurations/ghostty/resources/ reviewed portable Ghostty config + manifest
 
 Responsibilities stay separated:
 
-- **CLI interface** (`cli.py`): command hierarchy, options, human/JSON output,
-  usage validation, error formatting, and exit codes.
+- **Theme CLI interface** (`cli.py`): minimal interactive Select theme /
+  Restore previous state / Exit workflow plus `--theme`/`--restore`/`--json`
+  automation options and explicit active-theme state.
+- **Maintenance CLI interface** (`maintenance.py`): advanced command hierarchy,
+  domain options, human/JSON output, usage validation, error formatting, and
+  exit codes.
+- **Theme composition/orchestration** (`themes.py`, `theme_manager.py`): explicit
+  portable theme definitions, deterministic domain order, pre-change recovery
+  points, failure rollback, verification, and one-way previous-state restore.
 - **Core orchestration** (`core.py`): explicit domain registry, capability
   validation for every selected domain before execution, ordered per-domain
   execution plans, and aggregated outcomes.
@@ -64,20 +83,22 @@ Responsibilities stay separated:
 
 ## Commands
 
-Run from the repository root (or invoke the `desksetup` executable directly):
+Run advanced domain lifecycle commands from the repository root via
+`./desksetup-maintenance` (normal users use `./desksetup`, documented in
+[`docs/theme-management.md`](theme-management.md)):
 
 ```sh
-./desksetup --help
-./desksetup --version
-./desksetup status
-./desksetup build
-./desksetup validate
-./desksetup install
-./desksetup update
-./desksetup backup
-./desksetup verify
-./desksetup restore --backup <backup-dir>
-./desksetup recover
+./desksetup-maintenance --help
+./desksetup-maintenance --version
+./desksetup-maintenance status
+./desksetup-maintenance build
+./desksetup-maintenance validate
+./desksetup-maintenance install
+./desksetup-maintenance update
+./desksetup-maintenance backup
+./desksetup-maintenance verify
+./desksetup-maintenance restore --backup <backup-dir>
+./desksetup-maintenance recover
 ```
 
 All commands support:
@@ -85,7 +106,7 @@ All commands support:
 - `--domain ID` — limit the operation to one domain. `status` shows every
   registered domain when omitted; non-status operations target every registered
   domain when omitted. Registered domains today are `topbar`, `kde-appearance`,
-  `dolphin`, and `kde-plasma`.
+  `dolphin`, `kde-plasma`, `dock`, and `ghostty`.
 - `--json` — emit machine-readable JSON.
 - `--target-root PATH` — override the managed target root (default
   `~/.local/share`).
@@ -145,8 +166,8 @@ Domain status values are distinct:
 Example:
 
 ```sh
-./desksetup status --domain topbar
-./desksetup status --domain topbar --json
+./desksetup-maintenance status --domain topbar
+./desksetup-maintenance status --domain topbar --json
 ```
 
 Human output summarizes platform information and each domain's status,
@@ -158,16 +179,16 @@ under `domains[]`.
 Safe, isolated examples:
 
 ```sh
-./desksetup status --target-root /tmp/target --state-root /tmp/state
-./desksetup build --domain topbar --stage-dir /tmp/stage
-./desksetup install --domain topbar --dry-run --use-existing-stage \
+./desksetup-maintenance status --target-root /tmp/target --state-root /tmp/state
+./desksetup-maintenance build --domain topbar --stage-dir /tmp/stage
+./desksetup-maintenance install --domain topbar --dry-run --use-existing-stage \
   --stage-dir /tmp/stage --target-root /tmp/target --state-root /tmp/state
-./desksetup install --domain topbar --use-existing-stage \
+./desksetup-maintenance install --domain topbar --use-existing-stage \
   --stage-dir /tmp/stage --target-root /tmp/target --state-root /tmp/state
-./desksetup verify --domain topbar --target-root /tmp/target --state-root /tmp/state
-./desksetup backup --domain topbar --label manual-test \
+./desksetup-maintenance verify --domain topbar --target-root /tmp/target --state-root /tmp/state
+./desksetup-maintenance backup --domain topbar --label manual-test \
   --target-root /tmp/target --state-root /tmp/state
-./desksetup restore --domain topbar --backup /tmp/state/topbar/backups/<name> \
+./desksetup-maintenance restore --domain topbar --backup /tmp/state/topbar/backups/<name> \
   --dry-run --target-root /tmp/target --state-root /tmp/state
 ```
 
@@ -222,11 +243,11 @@ inventory, provenance/licensing findings, exclusions, and lifecycle details.
 Example:
 
 ```sh
-./desksetup status --domain kde-appearance --json
-./desksetup build --domain kde-appearance
-./desksetup install --domain kde-appearance --dry-run
-./desksetup verify --domain kde-appearance
-./desksetup restore --domain kde-appearance --backup <backup-dir> --dry-run
+./desksetup-maintenance status --domain kde-appearance --json
+./desksetup-maintenance build --domain kde-appearance
+./desksetup-maintenance install --domain kde-appearance --dry-run
+./desksetup-maintenance verify --domain kde-appearance
+./desksetup-maintenance restore --domain kde-appearance --backup <backup-dir> --dry-run
 ```
 
 ## Dolphin integration
@@ -258,11 +279,11 @@ lifecycle details.
 Example:
 
 ```sh
-./desksetup status --domain dolphin --json
-./desksetup build --domain dolphin
-./desksetup install --domain dolphin --dry-run
-./desksetup verify --domain dolphin
-./desksetup restore --domain dolphin --backup <backup-dir> --dry-run
+./desksetup-maintenance status --domain dolphin --json
+./desksetup-maintenance build --domain dolphin
+./desksetup-maintenance install --domain dolphin --dry-run
+./desksetup-maintenance verify --domain dolphin
+./desksetup-maintenance restore --domain dolphin --backup <backup-dir> --dry-run
 ```
 
 ## KDE / Plasma integration
@@ -294,11 +315,11 @@ record.
 Example:
 
 ```sh
-./desksetup status --domain kde-plasma --json
-./desksetup build --domain kde-plasma
-./desksetup install --domain kde-plasma --dry-run
-./desksetup verify --domain kde-plasma
-./desksetup restore --domain kde-plasma --backup <backup-dir> --dry-run
+./desksetup-maintenance status --domain kde-plasma --json
+./desksetup-maintenance build --domain kde-plasma
+./desksetup-maintenance install --domain kde-plasma --dry-run
+./desksetup-maintenance verify --domain kde-plasma
+./desksetup-maintenance restore --domain kde-plasma --backup <backup-dir> --dry-run
 ```
 
 
@@ -337,14 +358,14 @@ and deployment architecture, rollback/recovery and clean-machine prerequisites.
 Example:
 
 ```sh
-./desksetup status --domain dock --json
-./desksetup build --domain dock
-./desksetup validate --domain dock
-./desksetup install --domain dock --dry-run
-./desksetup install --domain dock --dry-run --adopt-existing
-./desksetup verify --domain dock
-./desksetup backup --domain dock --label pre-change
-./desksetup restore --domain dock --backup <backup-dir> --dry-run
+./desksetup-maintenance status --domain dock --json
+./desksetup-maintenance build --domain dock
+./desksetup-maintenance validate --domain dock
+./desksetup-maintenance install --domain dock --dry-run
+./desksetup-maintenance install --domain dock --dry-run --adopt-existing
+./desksetup-maintenance verify --domain dock
+./desksetup-maintenance backup --domain dock --label pre-change
+./desksetup-maintenance restore --domain dock --backup <backup-dir> --dry-run
 ```
 
 
@@ -377,14 +398,14 @@ acceptance checklist.
 Example:
 
 ```sh
-./desksetup status --domain ghostty --json
-./desksetup build --domain ghostty
-./desksetup validate --domain ghostty
-./desksetup install --domain ghostty --dry-run
-./desksetup install --domain ghostty --dry-run --adopt-existing
-./desksetup verify --domain ghostty
-./desksetup backup --domain ghostty --label pre-change
-./desksetup restore --domain ghostty --backup <backup-dir> --dry-run
+./desksetup-maintenance status --domain ghostty --json
+./desksetup-maintenance build --domain ghostty
+./desksetup-maintenance validate --domain ghostty
+./desksetup-maintenance install --domain ghostty --dry-run
+./desksetup-maintenance install --domain ghostty --dry-run --adopt-existing
+./desksetup-maintenance verify --domain ghostty
+./desksetup-maintenance backup --domain ghostty --label pre-change
+./desksetup-maintenance restore --domain ghostty --backup <backup-dir> --dry-run
 ```
 
 ## Dry-run and execution semantics
@@ -417,7 +438,7 @@ Success JSON for operations has this shape:
 {
   "schemaVersion": 1,
   "command": "verify",
-  "version": "0.10.0-milestone10",
+  "version": "0.13.0-milestone13",
   "ok": true,
   "exitCode": 0,
   "dryRun": false,
@@ -434,7 +455,7 @@ Success JSON for operations has this shape:
 }
 ```
 
-`status --json` returns `schemaVersion`, `command`, `version`, `ok`,
+`./desksetup-maintenance status --json` returns `schemaVersion`, `command`, `version`, `ok`,
 `platform`, and `domains[]` status records. Usage/selection errors with
 `--json` return an error object on stdout with `ok: false` and `exitCode`.
 
@@ -524,6 +545,8 @@ Not yet implemented as management domains:
 ## Tests
 
 ```sh
+python3 tests/themes/test_theme_transitions.py
+python3 tests/themes/test_theme_cli.py
 python3 tests/cli/test_desksetup_cli.py
 python3 tests/desksetup/test_managed_resources.py
 python3 tests/dock/test_dock.py
@@ -553,7 +576,7 @@ checks, accepted QML regression tokens, portable CMake/ECM plugin builds,
 compatibility rejection, toolchain failure cleanup, generated artifact and
 drop-in validation, spaces/HOME/XDG path handling, scoped systemd conflict
 detection, adoption/backup/restore including absence, rollback, interrupted
-recovery, and multi-domain coexistence. The Ghostty suite adds reviewed-config
+recovery, and multi-domain coexistence. The theme management suite covers interactive/non-interactive public CLI navigation, active-theme state, theme composition/order, coherent pre-change recovery points, cross-domain apply/rollback, file/setting/mode/absence restoration, one-way restore semantics, conflict adoption preservation, failure/interruption recovery, snapshot tamper rejection, and privacy boundaries. The Ghostty suite adds reviewed-config
 and manifest checks, Ghostty `+validate-config`/`+show-config` validation in
 isolated XDG/HOME roots, missing-prerequisite failures, active alternate-config
 conflict detection, comments/escaped-value parser coverage, spaces and

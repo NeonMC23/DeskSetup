@@ -871,7 +871,7 @@ class DolphinDomainTests(unittest.TestCase):
             self.assertNotIn(stale, doc)
         self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")
         self.assertNotIn("/tmp/" + "opencode", doc)
-        self.assertIn("0.10.0-milestone10", cli_doc)
+        self.assertIn("0.13.0-milestone13", cli_doc)
         self.assertIn("six fully integrated", cli_doc)
         for text in (cli_doc, readme, migration):
             self.assertIn("dolphin", text.lower())

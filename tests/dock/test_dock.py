@@ -1053,7 +1053,7 @@ class DockDomainTests(unittest.TestCase):
 
 
     def test_13_documentation_and_version_invariants(self):
-        self.assertEqual(__version__, "0.10.0-milestone10")
+        self.assertEqual(__version__, "0.13.0-milestone13")
         doc = (REPO / "docs/dock.md").read_text(encoding="utf-8")
         cli_doc = (REPO / "docs/cli.md").read_text(encoding="utf-8")
         readme = (REPO / "README.md").read_text(encoding="utf-8")
@@ -1075,13 +1075,13 @@ class DockDomainTests(unittest.TestCase):
         self.assertNotIn("Containments][300", doc)
         self.assertNotIn("299", doc)
         self.assertNotIn("300", doc)
-        self.assertIn("0.10.0-milestone10", cli_doc)
+        self.assertIn("0.13.0-milestone13", cli_doc)
         self.assertIn("six fully integrated", cli_doc)
         self.assertIn("Dock integration", cli_doc)
         self.assertIn("--lib-root", cli_doc)
         self.assertIn("domains/dock.py", cli_doc)
         self.assertIn("tests/dock/test_dock.py", cli_doc)
-        self.assertIn("0.10.0-milestone10", readme)
+        self.assertIn("0.13.0-milestone13", readme)
         self.assertIn("Six domains are genuinely supported today", readme)
         self.assertIn("docs/dock.md", readme)
         self.assertIn("configurations/dock/resources/", readme)
