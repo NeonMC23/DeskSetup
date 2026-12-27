@@ -97,6 +97,9 @@ Top-level directories:
   build, deployment, lifecycle, safety and clean-machine prerequisites.
 - `docs/ghostty.md` — Ghostty scope, accepted settings, external dependencies,
   alternate-config conflict protection, lifecycle and acceptance checklist.
+- `docs/gtk-appearance-audit.md` — read-only GTK 3/GTK 4 appearance audit,
+  KDE GTK sync/precedence analysis, licensing/provenance findings and
+  conditional proposed domain design (Milestone 11; no implementation yet).
 - `docs/metadata.md` — minimal theme and palette metadata formats.
 - `docs/migration.md` — portability/private-data boundaries and migration
   candidates.
