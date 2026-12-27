@@ -21,7 +21,7 @@ REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
-from tools.desksetup import __version__, cli as cli_module  # noqa: E402
+from tools.desksetup import __version__, maintenance as cli_module  # noqa: E402
 from tools.desksetup.builtin_domains import builtin_registry  # noqa: E402
 from tools.desksetup.core import (  # noqa: E402
     DomainRegistry,
@@ -45,7 +45,7 @@ from tools.desksetup.platform_profile import (  # noqa: E402
 )
 from tools.desksetup.state import StateLayout  # noqa: E402
 
-CLI = REPO / "desksetup"
+CLI = REPO / "desksetup-maintenance"
 BUILD_TOOL = REPO / "tools/topbar/build_stage.py"
 SOURCE_DIR = REPO / "themes/dark-forest/plasma"
 INVENTORY = REPO / "docs/topbar-source-inventory.json"
@@ -288,7 +288,7 @@ class DesksetupCliTests(unittest.TestCase):
             self.assertIn(option, status_help.stdout)
 
         no_command = self.run_cli([])
-        self.assertIn("usage: desksetup", no_command.stdout)
+        self.assertIn("usage: desksetup-maintenance", no_command.stdout)
 
         unknown, _ = self.run_json(["frobnicate"], expect=2)
         self.assertFalse(unknown["ok"])

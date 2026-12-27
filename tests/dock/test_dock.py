@@ -38,7 +38,7 @@ from tools.desksetup.domains.dock import (  # noqa: E402
     validate_manifest,
 )
 
-CLI = REPO / "desksetup"
+CLI = REPO / "desksetup-maintenance"
 PLUGIN_REL = dock_build.PLUGIN_RELATIVE_PATH
 DROPIN_REL = dock_build.DROPIN_RELATIVE_PATH
 

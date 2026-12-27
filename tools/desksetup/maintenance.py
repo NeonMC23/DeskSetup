@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 NeonMC23
-"""Command-line interface for the global DeskSetup entry point."""
+"""Maintainer/domain lifecycle CLI for DeskSetup (advanced interface)."""
 
 from __future__ import annotations
 
@@ -100,10 +100,10 @@ def _add_common_options(parser: argparse.ArgumentParser, suppress: bool) -> None
 
 def build_parser() -> argparse.ArgumentParser:
     parser = DeskSetupArgumentParser(
-        prog="desksetup",
+        prog="desksetup-maintenance",
         description=(
-            "Unified, non-destructive manager for the DeskSetup desktop "
-            "environment. Domains own their files, state, and operation logic."
+            "Advanced domain lifecycle interface for DeskSetup maintainers "
+            "and OpenCode. Normal users use the theme-centric `desksetup` CLI."
         ),
         epilog=(
             "Domain status values:\n"

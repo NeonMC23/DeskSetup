@@ -25,7 +25,7 @@ if str(REPO) not in sys.path:
 
 from tools.desksetup.domains.dolphin import DOMAIN_ID, MANIFEST_PATH, SOURCE_DIR  # noqa: E402
 
-CLI = REPO / "desksetup"
+CLI = REPO / "desksetup-maintenance"
 WRAPPER_SOURCE = SOURCE_DIR / "bin/dark-forest-dolphin"
 DESKTOP_SOURCE = SOURCE_DIR / "applications/org.kde.dolphin.desktop"
 WRAPPER_TARGET = "desksetup/dolphin/dark-forest-dolphin"

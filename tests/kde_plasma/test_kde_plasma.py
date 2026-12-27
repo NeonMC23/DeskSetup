@@ -22,7 +22,7 @@ REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
-from tools.desksetup import cli as cli_module  # noqa: E402
+from tools.desksetup import maintenance as cli_module  # noqa: E402
 from tools.desksetup import managed_resources as resources  # noqa: E402
 from tools.desksetup.builtin_domains import builtin_registry  # noqa: E402
 from tools.desksetup.domains.base import (  # noqa: E402
@@ -38,7 +38,7 @@ from tools.desksetup.domains.kde_plasma import (  # noqa: E402
     validate_manifest,
 )
 
-CLI = REPO / "desksetup"
+CLI = REPO / "desksetup-maintenance"
 
 
 def sha256_file(path: Path) -> str:

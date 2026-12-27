@@ -45,7 +45,7 @@ from tools.desksetup.domains.ghostty import (  # noqa: E402
     validate_manifest,
 )
 
-CLI = REPO / "desksetup"
+CLI = REPO / "desksetup-maintenance"
 EXPECTED_CONFIG_HASH = "163fcb06a1f7b3930497a20db7d3d1cf31f4790f9285ac542af974f616436458"
 
 
