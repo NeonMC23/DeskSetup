@@ -85,6 +85,14 @@ Manual visual acceptance (user-confirmed):
   terminal, shell, package, driver, kernel, NVIDIA, or storage configuration
   was modified.
 
+## GTK synchronization boundary
+
+GTK 3/GTK 4 appearance is derived from KDE through the external
+`kde-gtk-config` daemon; this domain owns only the reviewed KDE source keys and
+DarkForest/Forest resources, never GTK-generated files. See
+[`docs/kde-gtk-integration.md`](kde-gtk-integration.md) for the Milestone 12
+ownership matrix, runtime behavior, drift risks, and exclusions.
+
 ## Managed resource inventory
 
 The canonical ownership manifest is:

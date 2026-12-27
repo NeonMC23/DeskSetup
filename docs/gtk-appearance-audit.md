@@ -5,6 +5,10 @@ domain has been implemented, staged, or deployed. No live GTK, KDE, XSettings,
 dconf, portal, package, or service state was modified. Manual visual validation
 was not performed.**
 
+Follow-up: Milestone 12 established the single-writer KDE/GTK ownership model
+in [`docs/kde-gtk-integration.md`](kde-gtk-integration.md); no independent GTK
+domain is created. The M11 proposal remains deferred unless that model changes.
+
 Recommendation: **Defer pending missing evidence** — see
 [Recommendation and decision gates](#recommendation-and-decision-gates). The
 main blocker is not missing package data: it is that the active KDE

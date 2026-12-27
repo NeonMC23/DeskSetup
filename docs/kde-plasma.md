@@ -21,6 +21,13 @@ MIME associations, shortcuts, notifications, security settings, or terminal
 configuration. Existing `topbar`, `kde-appearance`, and `dolphin` ownership is
 preserved without overlap.
 
+## GTK synchronization boundary
+
+The KWin button-order keys feed GTK decoration layout through the external
+`kde-gtk-config` daemon; the domain does not own GTK-derived files or keys. See
+[`docs/kde-gtk-integration.md`](kde-gtk-integration.md) for the Milestone 12
+ownership matrix, runtime behavior, drift risks, and exclusions.
+
 ## Read-only audit baseline
 
 Audit baseline: `478741749d7cacf16483f0f854c6fadc3434a74b` (version
