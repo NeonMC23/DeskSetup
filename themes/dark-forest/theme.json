@@ -2,5 +2,32 @@
   "id": "dark-forest",
   "name": "Dark Forest",
   "description": "Dark, forest-toned desktop identity for KDE Plasma with custom top-bar components.",
-  "defaultPalette": "forest-sage"
+  "defaultPalette": "forest-sage",
+  "domains": [
+    {
+      "id": "kde-appearance",
+      "resourceDir": "themes/dark-forest/kde-appearance"
+    },
+    {
+      "id": "kde-plasma",
+      "resourceDir": "configurations/kde-plasma/resources"
+    },
+    {
+      "id": "topbar",
+      "sourceDir": "themes/dark-forest/plasma",
+      "inventory": "docs/topbar-source-inventory.json"
+    },
+    {
+      "id": "dock",
+      "resourceDir": "configurations/dock/resources"
+    },
+    {
+      "id": "dolphin",
+      "resourceDir": "configurations/dolphin/resources"
+    },
+    {
+      "id": "ghostty",
+      "resourceDir": "configurations/ghostty/resources"
+    }
+  ]
 }

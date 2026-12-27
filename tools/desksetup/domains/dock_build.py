@@ -299,8 +299,12 @@ def validate_compatibility(toolchain: dict, compatibility: dict) -> dict:
     }
 
 
-def environment_compatibility(*, require_build: bool = False) -> tuple[dict, dict]:
-    compatibility = load_compatibility()
+def environment_compatibility(
+    *, require_build: bool = False, compatibility_path: Path | None = None
+) -> tuple[dict, dict]:
+    compatibility = load_compatibility(
+        COMPATIBILITY_PATH if compatibility_path is None else compatibility_path
+    )
     toolchain = detect_toolchain(require_build=require_build)
     report = validate_compatibility(toolchain, compatibility)
     return toolchain, report
@@ -498,7 +502,7 @@ def validate_stage_artifacts(context: dict) -> None:
     source_manifest = context["sourceManifest"]
     payload_root = Path(context["payloadRoot"])
     lib_root = Path(context["libRoot"]).resolve()
-    compatibility = load_compatibility()
+    compatibility = context.get("compatibility") or load_compatibility()
     build = stage.get("build")
     if not isinstance(build, dict):
         raise DockBuildError("dock stage build metadata is missing")

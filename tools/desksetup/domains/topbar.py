@@ -228,6 +228,63 @@ class TopBarDomain(DomainAdapter):
                 f"filesystem operation failed: {exc}"
             ) from exc
 
+    def snapshot_prechange(self, request: OperationRequest, *, label: str) -> dict:
+        lifecycle = self._lifecycle()
+        state_dir = request.state_dir_for(self.descriptor.id)
+        stage_dir = (
+            request.stage_dir
+            if request.stage_dir is not None
+            else lifecycle.DEFAULT_STAGE_DIR
+        )
+        source_dir = (
+            request.source_dir
+            if request.source_dir is not None
+            else lifecycle.DEFAULT_SOURCE_DIR
+        )
+        inventory = (
+            request.inventory
+            if request.inventory is not None
+            else lifecycle.DEFAULT_INVENTORY
+        )
+        try:
+            manifest, _ = lifecycle.prepare_stage(
+                stage_dir, source_dir, inventory, use_existing=True
+            )
+            installation = lifecycle.load_installation(state_dir)
+            previous_paths = (
+                {entry["path"] for entry in installation["files"]}
+                if installation is not None
+                else set()
+            )
+            paths = sorted(previous_paths | {entry["path"] for entry in manifest["files"]})
+            backup_manifest, destination = lifecycle.create_backup(
+                request.target_root,
+                state_dir,
+                installation,
+                paths,
+                label,
+            )
+            lifecycle.verify_backup(destination)
+            entries = backup_manifest.get("entries", [])
+            return {
+                "domain": self.descriptor.id,
+                "backupDir": str(destination),
+                "format": backup_manifest.get("format"),
+                "contentDigest": backup_manifest.get("contentDigest"),
+                "entryCount": len(entries),
+                "fileCount": len(entries),
+                "settingCount": 0,
+                "createdAt": backup_manifest.get("createdAt"),
+                "label": backup_manifest.get("label"),
+                "packageDigest": backup_manifest.get("packageDigest"),
+            }
+        except (lifecycle.LifecycleError, lifecycle.staging.PipelineError) as exc:
+            raise DomainOperationError(str(exc)) from exc
+        except OSError as exc:
+            raise DomainOperationError(
+                f"filesystem operation failed: {exc}"
+            ) from exc
+
     def format_result(self, command: str, result: dict) -> list[str]:
         if command in {"build", "validate"}:
             stage = result.get("stage", {})

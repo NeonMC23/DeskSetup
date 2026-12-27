@@ -231,9 +231,9 @@ def validate_manifest(manifest: dict) -> None:
         )
 
 
-def _expected_manifest_brief() -> dict:
+def _expected_manifest_brief(source_dir: Path = SOURCE_DIR) -> dict:
     manifest, _ = resources.load_source_manifest(
-        MANIFEST_PATH, DOMAIN_ID, validator=validate_manifest
+        source_dir / "manifest.json", DOMAIN_ID, validator=validate_manifest
     )
     files = []
     for entry in manifest["files"]:
@@ -249,9 +249,9 @@ def _expected_manifest_brief() -> dict:
     }
 
 
-def _prerequisites_summary() -> list[dict]:
+def _prerequisites_summary(source_dir: Path = SOURCE_DIR) -> list[dict]:
     manifest, _ = resources.load_source_manifest(
-        MANIFEST_PATH, DOMAIN_ID, validator=validate_manifest
+        source_dir / "manifest.json", DOMAIN_ID, validator=validate_manifest
     )
     return [
         {
@@ -538,16 +538,21 @@ def _stage_validator(context: dict) -> None:
 class GhosttyDomain(DomainAdapter):
     descriptor = GHOSTTY_DESCRIPTOR
 
+    @staticmethod
+    def _source_dir(request: OperationRequest) -> Path:
+        return request.resource_dir if request.resource_dir is not None else SOURCE_DIR
+
     def preflight(self, request: OperationRequest) -> None:
+        source_dir = self._source_dir(request)
         try:
             manifest, manifest_path = resources.load_source_manifest(
-                MANIFEST_PATH, DOMAIN_ID, validator=validate_manifest
+                source_dir / "manifest.json", DOMAIN_ID, validator=validate_manifest
             )
-            resources.validate_source_tree(SOURCE_DIR, manifest, manifest_path)
+            resources.validate_source_tree(source_dir, manifest, manifest_path)
             if request.command in VALIDATING_COMMANDS:
                 ghostty = detect_ghostty()
                 validate_ghostty_config_file(
-                    SOURCE_DIR / EXPECTED_FILE_SOURCE,
+                    source_dir / EXPECTED_FILE_SOURCE,
                     manifest["validation"],
                     ghostty,
                 )
@@ -568,8 +573,9 @@ class GhosttyDomain(DomainAdapter):
     def status(self, request: OperationRequest) -> DomainStatusReport:
         config_root = self._config_root(request)
         stage_dir = self._stage_dir(request)
+        source_dir = self._source_dir(request)
         try:
-            expected = _expected_manifest_brief()
+            expected = _expected_manifest_brief(source_dir)
             raw = resources.status_report(
                 request.target_root,
                 config_root,
@@ -665,7 +671,7 @@ class GhosttyDomain(DomainAdapter):
             "pendingTransactions": len(raw.get("pendingTransactions", [])),
             "backupCount": len(raw.get("backups", [])),
             "staged": raw.get("staged"),
-            "externalPrerequisites": _prerequisites_summary(),
+            "externalPrerequisites": _prerequisites_summary(source_dir),
             "runtimeActivationSupported": False,
             "ghostty": ghostty_status,
             "alternateConfigConflict": alt_status,
@@ -686,16 +692,18 @@ class GhosttyDomain(DomainAdapter):
         config_root = self._config_root(request)
         state_dir = request.state_dir_for(DOMAIN_ID)
         stage_dir = self._stage_dir(request)
+        source_dir = self._source_dir(request)
+        manifest_path = source_dir / "manifest.json"
         try:
             manifest, _ = resources.load_source_manifest(
-                MANIFEST_PATH, DOMAIN_ID, validator=validate_manifest
+                manifest_path, DOMAIN_ID, validator=validate_manifest
             )
             if command in {"build", "validate"}:
                 ghostty = detect_ghostty()
                 stage_context = {"ghostty": ghostty}
                 stage_manifest, manifest_file = resources.prepare_stage(
-                    SOURCE_DIR,
-                    MANIFEST_PATH,
+                    source_dir,
+                    manifest_path,
                     stage_dir,
                     DOMAIN_ID,
                     repo_root=REPO,
@@ -732,8 +740,8 @@ class GhosttyDomain(DomainAdapter):
             if command in {"install", "update"}:
                 ghostty = detect_ghostty()
                 stage_manifest, _ = resources.prepare_stage(
-                    SOURCE_DIR,
-                    MANIFEST_PATH,
+                    source_dir,
+                    manifest_path,
                     stage_dir,
                     DOMAIN_ID,
                     repo_root=REPO,
@@ -882,6 +890,36 @@ class GhosttyDomain(DomainAdapter):
             raise DomainOperationError(
                 f"filesystem operation failed: {exc}"
             ) from exc
+
+    def snapshot_prechange(self, request: OperationRequest, *, label: str) -> dict:
+        source_dir = self._source_dir(request)
+        manifest_path = source_dir / "manifest.json"
+        state_dir = request.state_dir_for(DOMAIN_ID)
+        stage_dir = self._stage_dir(request)
+        try:
+            ghostty = detect_ghostty()
+            stage_manifest, _ = resources.prepare_stage(
+                source_dir,
+                manifest_path,
+                stage_dir,
+                DOMAIN_ID,
+                repo_root=REPO,
+                use_existing=True,
+                validator=validate_manifest,
+                builder_context={"ghostty": ghostty},
+                stage_validator=_stage_validator,
+            )
+            return resources.create_prechange_snapshot(
+                request.target_root,
+                self._config_root(request),
+                state_dir,
+                stage_dir,
+                stage_manifest,
+                domain_id=DOMAIN_ID,
+                label=label,
+            )
+        except (resources.ResourceLifecycleError, GhosttyError) as exc:
+            raise DomainOperationError(str(exc)) from exc
 
     def format_result(self, command: str, result: dict) -> list[str]:
         if command in {"build", "validate"}:

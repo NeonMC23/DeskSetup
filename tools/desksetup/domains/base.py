@@ -82,6 +82,7 @@ class OperationRequest:
     label: str | None = None
     source_dir: Path | None = None
     inventory: Path | None = None
+    resource_dir: Path | None = None
 
     def __post_init__(self) -> None:
         if self.command not in ALL_CAPABILITIES:
@@ -143,6 +144,12 @@ class DomainAdapter(ABC):
     def preflight(self, request: OperationRequest) -> None:
         """Validate availability before any selected domain is executed."""
         return None
+
+    def snapshot_prechange(self, request: OperationRequest, *, label: str) -> dict:
+        """Create and verify a pre-change backup for theme-managed resources."""
+        raise DomainOperationError(
+            f"domain '{self.descriptor.id}' does not support theme pre-change snapshots"
+        )
 
     def format_result(self, command: str, result: dict) -> list[str]:
         """Render concise human-readable result lines."""

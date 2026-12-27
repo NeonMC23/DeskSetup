@@ -307,9 +307,9 @@ def validate_manifest(manifest: dict) -> None:
             )
 
 
-def _expected_manifest_brief() -> dict:
+def _expected_manifest_brief(source_dir: Path = SOURCE_DIR) -> dict:
     manifest, _ = resources.load_source_manifest(
-        MANIFEST_PATH, DOMAIN_ID, validator=validate_manifest
+        source_dir / "manifest.json", DOMAIN_ID, validator=validate_manifest
     )
     files = []
     for entry in manifest.get("generatedFiles", []):
@@ -327,9 +327,9 @@ def _expected_manifest_brief() -> dict:
     }
 
 
-def _prerequisites_summary() -> list[dict]:
+def _prerequisites_summary(source_dir: Path = SOURCE_DIR) -> list[dict]:
     manifest, _ = resources.load_source_manifest(
-        MANIFEST_PATH, DOMAIN_ID, validator=validate_manifest
+        source_dir / "manifest.json", DOMAIN_ID, validator=validate_manifest
     )
     return [
         {
@@ -355,10 +355,13 @@ def _activation_info(config_root: Path, lib_root: Path) -> dict:
     }
 
 
-def _compatibility_status() -> dict:
+def _compatibility_status(source_dir: Path = SOURCE_DIR) -> dict:
     try:
-        compatibility = dock_build.load_compatibility()
-        _, report = dock_build.environment_compatibility(require_build=False)
+        compatibility_path = source_dir / "compatibility.json"
+        compatibility = dock_build.load_compatibility(compatibility_path)
+        _, report = dock_build.environment_compatibility(
+            require_build=False, compatibility_path=compatibility_path
+        )
         return {
             "ok": True,
             "supported": compatibility["supported"],
@@ -487,15 +490,20 @@ def _preserved_systemd_entries(config_root: Path, managed_dropin: Path) -> list[
 class DockDomain(DomainAdapter):
     descriptor = DOCK_DESCRIPTOR
 
+    @staticmethod
+    def _source_dir(request: OperationRequest) -> Path:
+        return request.resource_dir if request.resource_dir is not None else SOURCE_DIR
+
     def preflight(self, request: OperationRequest) -> None:
+        source_dir = self._source_dir(request)
         try:
             manifest, manifest_path = resources.load_source_manifest(
-                MANIFEST_PATH, DOMAIN_ID, validator=validate_manifest
+                source_dir / "manifest.json", DOMAIN_ID, validator=validate_manifest
             )
-            resources.validate_source_tree(SOURCE_DIR, manifest, manifest_path)
-            dock_build.load_compatibility()
-            dock_build.validate_plugin_metadata_file(SOURCE_DIR / "plugin/metadata.json")
-            dock_build.validate_config_schema(SOURCE_DIR / "plugin/main.xml")
+            resources.validate_source_tree(source_dir, manifest, manifest_path)
+            dock_build.load_compatibility(source_dir / "compatibility.json")
+            dock_build.validate_plugin_metadata_file(source_dir / "plugin/metadata.json")
+            dock_build.validate_config_schema(source_dir / "plugin/main.xml")
         except (resources.ResourceLifecycleError, dock_build.DockBuildError) as exc:
             raise DomainUnavailableError(
                 f"Dock source manifest or provenance is unavailable or invalid: {exc}"
@@ -513,18 +521,23 @@ class DockDomain(DomainAdapter):
         return request.stage_dir if request.stage_dir is not None else DEFAULT_STAGE_DIR
 
     def _stage_context(self, request: OperationRequest) -> dict:
+        source_dir = self._source_dir(request)
         return {
             "libRoot": self._lib_root(request).resolve(),
             "targetRoot": request.target_root.resolve(),
             "configRoot": self._config_root(request).resolve(),
+            "compatibility": dock_build.load_compatibility(
+                source_dir / "compatibility.json"
+            ),
         }
 
     def status(self, request: OperationRequest) -> DomainStatusReport:
         config_root = self._config_root(request)
         lib_root = self._lib_root(request)
         stage_dir = self._stage_dir(request)
+        source_dir = self._source_dir(request)
         try:
-            expected = _expected_manifest_brief()
+            expected = _expected_manifest_brief(source_dir)
             raw = resources.status_report(
                 request.target_root,
                 config_root,
@@ -600,10 +613,10 @@ class DockDomain(DomainAdapter):
             "pendingTransactions": len(raw.get("pendingTransactions", [])),
             "backupCount": len(raw.get("backups", [])),
             "staged": raw.get("staged"),
-            "externalPrerequisites": _prerequisites_summary(),
+            "externalPrerequisites": _prerequisites_summary(source_dir),
             "runtimeActivationSupported": False,
             "activation": _activation_info(config_root, lib_root),
-            "compatibility": _compatibility_status(),
+            "compatibility": _compatibility_status(source_dir),
             "build": installation.get("build"),
         }
         return DomainStatusReport(
@@ -636,13 +649,18 @@ class DockDomain(DomainAdapter):
         stage_dir = self._stage_dir(request)
         lib_root = self._lib_root(request)
         config_root = self._config_root(request)
+        source_dir = self._source_dir(request)
+        manifest_path = source_dir / "manifest.json"
         context = self._stage_context(request)
         if command == "validate":
             # Validate current runtime compatibility and the existing stage only.
-            dock_build.environment_compatibility(require_build=False)
+            dock_build.environment_compatibility(
+                require_build=False,
+                compatibility_path=source_dir / "compatibility.json",
+            )
             stage_manifest, manifest_file = resources.prepare_stage(
-                SOURCE_DIR,
-                MANIFEST_PATH,
+                source_dir,
+                manifest_path,
                 stage_dir,
                 DOMAIN_ID,
                 repo_root=REPO,
@@ -653,8 +671,8 @@ class DockDomain(DomainAdapter):
             )
         else:
             stage_manifest, manifest_file = resources.prepare_stage(
-                SOURCE_DIR,
-                MANIFEST_PATH,
+                source_dir,
+                manifest_path,
                 stage_dir,
                 DOMAIN_ID,
                 repo_root=REPO,
@@ -691,6 +709,8 @@ class DockDomain(DomainAdapter):
         lib_root = self._lib_root(request)
         state_dir = request.state_dir_for(DOMAIN_ID)
         stage_dir = self._stage_dir(request)
+        source_dir = self._source_dir(request)
+        manifest_path = source_dir / "manifest.json"
         try:
             if command in {"build", "validate"}:
                 stage_manifest, manifest_file = self._stage_build(request, command)
@@ -716,11 +736,12 @@ class DockDomain(DomainAdapter):
                 }, 0
             if command in {"install", "update"}:
                 _, compat_report = dock_build.environment_compatibility(
-                    require_build=False
+                    require_build=False,
+                    compatibility_path=source_dir / "compatibility.json",
                 )
                 stage_manifest, _ = resources.prepare_stage(
-                    SOURCE_DIR,
-                    MANIFEST_PATH,
+                    source_dir,
+                    manifest_path,
                     stage_dir,
                     DOMAIN_ID,
                     repo_root=REPO,
@@ -884,6 +905,38 @@ class DockDomain(DomainAdapter):
             raise DomainOperationError(
                 f"filesystem operation failed: {exc}"
             ) from exc
+
+    def snapshot_prechange(self, request: OperationRequest, *, label: str) -> dict:
+        source_dir = self._source_dir(request)
+        manifest_path = source_dir / "manifest.json"
+        state_dir = request.state_dir_for(DOMAIN_ID)
+        stage_dir = self._stage_dir(request)
+        config_root = self._config_root(request)
+        lib_root = self._lib_root(request)
+        try:
+            stage_manifest, _ = resources.prepare_stage(
+                source_dir,
+                manifest_path,
+                stage_dir,
+                DOMAIN_ID,
+                repo_root=REPO,
+                use_existing=True,
+                validator=validate_manifest,
+                builder_context=self._stage_context(request),
+                stage_validator=dock_build.validate_stage_artifacts,
+            )
+            return resources.create_prechange_snapshot(
+                request.target_root,
+                config_root,
+                state_dir,
+                stage_dir,
+                stage_manifest,
+                domain_id=DOMAIN_ID,
+                label=label,
+                lib_root=lib_root,
+            )
+        except (resources.ResourceLifecycleError, dock_build.DockBuildError) as exc:
+            raise DomainOperationError(str(exc)) from exc
 
     def format_result(self, command: str, result: dict) -> list[str]:
         if command in {"build", "validate"}:

@@ -164,9 +164,9 @@ def validate_manifest(manifest: dict) -> None:
             )
 
 
-def _expected_manifest_brief() -> dict:
+def _expected_manifest_brief(source_dir: Path = SOURCE_DIR) -> dict:
     manifest, _ = resources.load_source_manifest(
-        MANIFEST_PATH, DOMAIN_ID, validator=validate_manifest
+        source_dir / "manifest.json", DOMAIN_ID, validator=validate_manifest
     )
     return {
         "files": [
@@ -181,9 +181,9 @@ def _expected_manifest_brief() -> dict:
     }
 
 
-def _prerequisites_summary() -> list[dict]:
+def _prerequisites_summary(source_dir: Path = SOURCE_DIR) -> list[dict]:
     manifest, _ = resources.load_source_manifest(
-        MANIFEST_PATH, DOMAIN_ID, validator=validate_manifest
+        source_dir / "manifest.json", DOMAIN_ID, validator=validate_manifest
     )
     return [
         {
@@ -201,12 +201,17 @@ def _prerequisites_summary() -> list[dict]:
 class KdeAppearanceDomain(DomainAdapter):
     descriptor = KDE_APPEARANCE_DESCRIPTOR
 
+    @staticmethod
+    def _source_dir(request: OperationRequest) -> Path:
+        return request.resource_dir if request.resource_dir is not None else SOURCE_DIR
+
     def preflight(self, request: OperationRequest) -> None:
+        source_dir = self._source_dir(request)
         try:
             manifest, manifest_path = resources.load_source_manifest(
-                MANIFEST_PATH, DOMAIN_ID, validator=validate_manifest
+                source_dir / "manifest.json", DOMAIN_ID, validator=validate_manifest
             )
-            resources.validate_source_tree(SOURCE_DIR, manifest, manifest_path)
+            resources.validate_source_tree(source_dir, manifest, manifest_path)
         except resources.ResourceLifecycleError as exc:
             raise DomainUnavailableError(
                 f"KDE appearance source manifest is unavailable or invalid: {exc}"
@@ -228,8 +233,9 @@ class KdeAppearanceDomain(DomainAdapter):
         )
 
     def status(self, request: OperationRequest) -> DomainStatusReport:
+        source_dir = self._source_dir(request)
         try:
-            expected = _expected_manifest_brief()
+            expected = _expected_manifest_brief(source_dir)
             raw = resources.status_report(
                 request.target_root,
                 self._config_root(request),
@@ -303,7 +309,7 @@ class KdeAppearanceDomain(DomainAdapter):
             "pendingTransactions": len(raw.get("pendingTransactions", [])),
             "backupCount": len(raw.get("backups", [])),
             "staged": raw.get("staged"),
-            "externalPrerequisites": _prerequisites_summary(),
+            "externalPrerequisites": _prerequisites_summary(source_dir),
             "panelAndRuntimeExcluded": True,
         }
         return DomainStatusReport(
@@ -325,11 +331,13 @@ class KdeAppearanceDomain(DomainAdapter):
         config_root = self._config_root(request)
         state_dir = request.state_dir_for(DOMAIN_ID)
         stage_dir = self._stage_dir(request)
+        source_dir = self._source_dir(request)
+        manifest_path = source_dir / "manifest.json"
         try:
             if command in {"build", "validate"}:
                 stage_manifest, manifest_file = resources.prepare_stage(
-                    SOURCE_DIR,
-                    MANIFEST_PATH,
+                    source_dir,
+                    manifest_path,
                     stage_dir,
                     DOMAIN_ID,
                     repo_root=REPO,
@@ -353,8 +361,8 @@ class KdeAppearanceDomain(DomainAdapter):
                 return result, 0
             if command in {"install", "update"}:
                 stage_manifest, _ = resources.prepare_stage(
-                    SOURCE_DIR,
-                    MANIFEST_PATH,
+                    source_dir,
+                    manifest_path,
                     stage_dir,
                     DOMAIN_ID,
                     repo_root=REPO,
@@ -493,6 +501,33 @@ class KdeAppearanceDomain(DomainAdapter):
             raise DomainOperationError(
                 f"filesystem operation failed: {exc}"
             ) from exc
+
+    def snapshot_prechange(self, request: OperationRequest, *, label: str) -> dict:
+        source_dir = self._source_dir(request)
+        manifest_path = source_dir / "manifest.json"
+        state_dir = request.state_dir_for(DOMAIN_ID)
+        stage_dir = self._stage_dir(request)
+        try:
+            stage_manifest, _ = resources.prepare_stage(
+                source_dir,
+                manifest_path,
+                stage_dir,
+                DOMAIN_ID,
+                repo_root=REPO,
+                use_existing=True,
+                validator=validate_manifest,
+            )
+            return resources.create_prechange_snapshot(
+                request.target_root,
+                self._config_root(request),
+                state_dir,
+                stage_dir,
+                stage_manifest,
+                domain_id=DOMAIN_ID,
+                label=label,
+            )
+        except resources.ResourceLifecycleError as exc:
+            raise DomainOperationError(str(exc)) from exc
 
     def format_result(self, command: str, result: dict) -> list[str]:
         if command in {"build", "validate"}:

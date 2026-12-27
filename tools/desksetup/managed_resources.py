@@ -1880,6 +1880,62 @@ def _setting_specs_for_backup(
     )
 
 
+def create_prechange_snapshot(
+    target_root: Path,
+    config_root: Path,
+    state_dir: Path,
+    stage_dir: Path,
+    stage_manifest: dict,
+    *,
+    domain_id: str,
+    label: str,
+    lib_root: Path | None = None,
+) -> dict:
+    """Capture current state for all resources in a stage without changing targets."""
+    target_root = target_root.resolve()
+    config_root = config_root.resolve()
+    state_dir = state_dir.resolve()
+    stage_dir = Path(stage_dir).resolve()
+    if lib_root is not None:
+        lib_root = lib_root.resolve()
+    validate_stage_manifest_paths(stage_manifest)
+    if stage_manifest.get("domain") != domain_id:
+        raise ResourceLifecycleError("stage manifest domain mismatch for pre-change snapshot")
+    installation = load_installation(state_dir, domain_id)
+    file_entries = _file_entries_for_backup(installation, stage_manifest)
+    settings = _setting_specs_for_backup(installation, stage_manifest)
+    owned_dirs = sorted(
+        set(stage_manifest.get("ownedDirectories", []))
+        | set(installation.get("ownedDirectories", []) if installation is not None else [])
+    )
+    backup_manifest, destination = create_backup(
+        target_root,
+        config_root,
+        state_dir,
+        domain_id=domain_id,
+        previous_installation=installation,
+        files=file_entries,
+        settings=settings,
+        owned_directories=owned_dirs,
+        label=label,
+        lib_root=lib_root,
+    )
+    verify_backup(destination, domain_id=domain_id)
+    entries = backup_manifest.get("entries", [])
+    return {
+        "domain": domain_id,
+        "backupDir": str(destination),
+        "format": backup_manifest.get("format"),
+        "contentDigest": backup_manifest.get("contentDigest"),
+        "entryCount": len(entries),
+        "fileCount": sum(1 for item in entries if item.get("kind") == "file"),
+        "settingCount": sum(1 for item in entries if item.get("kind") == "setting"),
+        "createdAt": backup_manifest.get("createdAt"),
+        "label": backup_manifest.get("label"),
+        "packageDigest": backup_manifest.get("packageDigest"),
+    }
+
+
 def apply_install_plan(
     plan: dict,
     stage_manifest: dict,
