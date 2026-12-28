@@ -24,6 +24,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 SOURCE_DIR = REPO / "configurations/dock/resources"
 COMPATIBILITY_PATH = SOURCE_DIR / "compatibility.json"
+TOOLCHAIN_CONFIG_ENV = "DESKSETUP_TOOLCHAIN_CONFIG"
+TOOLCHAIN_CONFIG_REL = Path("desksetup") / "toolchain.json"
+TOOLCHAIN_CONFIG_SCHEMA_VERSION = 1
 
 PLUGIN_ID = "org.kde.plasma.taskmanager"
 ARTIFACT_NAME = "org.kde.plasma.taskmanager.so"
@@ -111,6 +114,59 @@ def _run(
         raise DockBuildError(f"cannot run {command[0]}: {exc}") from exc
 
 
+def _expand_user_path(value: str, env: dict[str, str]) -> Path:
+    if value == "~":
+        return Path(env.get("HOME") or str(Path.home()))
+    if value.startswith("~/"):
+        return Path(env.get("HOME") or str(Path.home())) / value[2:]
+    return Path(value)
+
+
+def _toolchain_config_path(env: dict[str, str]) -> Path:
+    override = env.get(TOOLCHAIN_CONFIG_ENV)
+    if override:
+        return _expand_user_path(override, env)
+    xdg_config = env.get("XDG_CONFIG_HOME")
+    if xdg_config and Path(xdg_config).is_absolute():
+        return Path(xdg_config) / TOOLCHAIN_CONFIG_REL
+    home = env.get("HOME") or str(Path.home())
+    return Path(home) / ".config" / TOOLCHAIN_CONFIG_REL
+
+
+def _load_toolchain_config(env: dict[str, str]) -> dict:
+    path = _toolchain_config_path(env)
+    if not path.exists():
+        return {}
+    if not path.is_file():
+        raise DockBuildError(f"toolchain configuration is not a regular file: {path}")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise DockBuildError(f"cannot read toolchain configuration {path}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise DockBuildError(f"toolchain configuration must be an object: {path}")
+    if data.get("schemaVersion") != TOOLCHAIN_CONFIG_SCHEMA_VERSION:
+        raise DockBuildError(f"unsupported toolchain configuration schemaVersion: {path}")
+    return data
+
+
+def _configured_cmake(env: dict[str, str]) -> str | None:
+    data = _load_toolchain_config(env)
+    value = data.get("cmake")
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise DockBuildError("toolchain configuration field 'cmake' must be a non-empty path")
+    path = _expand_user_path(value.strip(), env)
+    if not path.is_absolute():
+        raise DockBuildError(
+            "toolchain configuration field 'cmake' must be an absolute path or start with ~/"
+        )
+    if not path.is_file() or not os.access(path, os.X_OK):
+        raise DockBuildError(f"configured CMake is missing or not executable: {path}")
+    return str(path)
+
+
 def _find_tool(name: str, env: dict[str, str]) -> str | None:
     candidate = env.get(name.upper()) if name == "cmake" else None
     if name == "cmake":
@@ -125,6 +181,10 @@ def _find_tool(name: str, env: dict[str, str]) -> str | None:
         if found:
             return found
         return None
+    if name == "cmake":
+        configured = _configured_cmake(env)
+        if configured:
+            return configured
     return shutil.which(name, path=env.get("PATH"))
 
 
@@ -198,7 +258,8 @@ def detect_toolchain(
     cmake = _find_tool("cmake", environment)
     if not cmake:
         raise DockBuildError(
-            "cmake not found; install CMake 3.16+ or set CMAKE_BIN/DESKSETUP_DOCK_CMAKE"
+            "cmake not found; install CMake 3.16+, set CMAKE_BIN/"
+            "DESKSETUP_DOCK_CMAKE, or configure desksetup/toolchain.json"
         )
     cmake_line = _tool_version(cmake, ["--version"], environment, fallback_name="cmake")
     cmake_match = re.search(r"cmake version\s+(\S+)", cmake_line)

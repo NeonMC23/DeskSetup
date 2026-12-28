@@ -94,12 +94,10 @@ def error_text(payload: dict) -> str:
 
 
 def _find_cmake() -> str | None:
-    env = os.environ
-    for key in ("CMAKE_BIN", "DESKSETUP_DOCK_CMAKE"):
-        value = env.get(key)
-        if value and Path(value).is_file():
-            return value
-    return shutil.which("cmake")
+    try:
+        return dock_build._find_tool("cmake", dict(os.environ))
+    except dock_build.DockBuildError:
+        return None
 
 
 def _clone_stage_for_lib(source_stage: Path, destination: Path, lib_root: Path) -> None:
@@ -1050,6 +1048,93 @@ class DockDomainTests(unittest.TestCase):
         # CLI help exposes the new lib-root option.
         help_proc = self.run_cli(["--help"])
         self.assertIn("--lib-root", help_proc.stdout)
+
+
+    def test_14_toolchain_configuration_discovery(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-dock-toolchain-") as tmp:
+            root = Path(tmp)
+            home = root / "home root"
+            xdg = root / "xdg config root"
+            config_dir = xdg / "desksetup"
+            config_dir.mkdir(parents=True)
+            config_path = config_dir / "toolchain.json"
+            fake_cmake = root / "fake cmake"
+            fake_cmake.write_text("#!/bin/sh\necho 'cmake version 3.31.6'\n", encoding="utf-8")
+            os.chmod(fake_cmake, 0o755)
+            env = {
+                "HOME": str(home),
+                "XDG_CONFIG_HOME": str(xdg),
+                "PATH": "/usr/bin:/bin",
+            }
+            # No config: PATH lookup remains the fallback (and missing by default here).
+            self.assertIsNone(dock_build._find_tool("cmake", env))
+
+            config_path.write_text(
+                json.dumps({"schemaVersion": 1, "cmake": str(fake_cmake)}) + "\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(dock_build._find_tool("cmake", env), str(fake_cmake))
+
+            # Explicit environment variables take precedence over the config file.
+            other = root / "other cmake"
+            other.write_text("#!/bin/sh\necho 'cmake version 3.31.6'\n", encoding="utf-8")
+            os.chmod(other, 0o755)
+            self.assertEqual(
+                dock_build._find_tool(
+                    "cmake", {**env, "CMAKE_BIN": str(other)}
+                ),
+                str(other),
+            )
+            self.assertEqual(
+                dock_build._find_tool(
+                    "cmake",
+                    {
+                        **env,
+                        "CMAKE_BIN": str(other),
+                        "DESKSETUP_DOCK_CMAKE": str(fake_cmake),
+                    },
+                ),
+                str(fake_cmake),
+            )
+
+            # home-config fallback and ~/ expansion when XDG_CONFIG_HOME is absent.
+            home_config = home / ".config/desksetup/toolchain.json"
+            home_config.parent.mkdir(parents=True)
+            home_config.write_text(
+                json.dumps({"schemaVersion": 1, "cmake": "~/fake cmake tool"}) + "\n",
+                encoding="utf-8",
+            )
+            tilde_cmake = home / "fake cmake tool"
+            tilde_cmake.write_text("#!/bin/sh\necho 'cmake version 3.31.6'\n", encoding="utf-8")
+            os.chmod(tilde_cmake, 0o755)
+            home_env = {"HOME": str(home), "PATH": "/usr/bin:/bin"}
+            self.assertEqual(dock_build._find_tool("cmake", home_env), str(tilde_cmake))
+
+            # Explicit config-file override and malformed/invalid configs fail clearly.
+            override_config = root / "custom-toolchain.json"
+            override_config.write_text(
+                json.dumps({"schemaVersion": 1, "cmake": str(fake_cmake)}) + "\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                dock_build._find_tool(
+                    "cmake", {**home_env, "DESKSETUP_TOOLCHAIN_CONFIG": str(override_config)}
+                ),
+                str(fake_cmake),
+            )
+            config_path.write_text(
+                json.dumps({"schemaVersion": 99, "cmake": str(fake_cmake)}) + "\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(dock_build.DockBuildError):
+                dock_build._find_tool("cmake", env)
+            config_path.write_text(
+                json.dumps({"schemaVersion": 1, "cmake": str(root / "missing-cmake")}) + "\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(dock_build.DockBuildError) as ctx:
+                dock_build._find_tool("cmake", env)
+            self.assertIn("configured CMake", str(ctx.exception))
 
 
     def test_13_documentation_and_version_invariants(self):
