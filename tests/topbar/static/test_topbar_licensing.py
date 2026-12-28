@@ -182,6 +182,7 @@ class TopbarLicensingTests(unittest.TestCase):
                 "plasma-runtime", "kde-frameworks", "qt6", "pipewire-stack",
                 "open-meteo", "colloid-icon-theme", "external-font-and-plasma-theme",
                 "python-runtime", "build-tools", "m3e-graphite-cursors",
+                "colloid-icon-overlay",
             },
         )
         for dep in deps:
@@ -194,6 +195,10 @@ class TopbarLicensingTests(unittest.TestCase):
                 self.assertTrue(dep["distributedInRepository"])
                 self.assertIn("MIT", " ".join(dep["installedLicenseMetadata"]))
                 self.assertIn("M3E Cursor contributors", dep["attributionObligations"])
+            elif dep["id"] == "colloid-icon-overlay":
+                self.assertTrue(dep["distributedInRepository"])
+                self.assertIn("GPL-3.0-or-later", " ".join(dep["installedLicenseMetadata"]))
+                self.assertIn("Colloid", dep["attributionObligations"])
             else:
                 self.assertFalse(dep["distributedInRepository"])
             self.assertTrue(dep["installedLicenseMetadata"])

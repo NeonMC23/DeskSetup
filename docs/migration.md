@@ -72,14 +72,17 @@ manifests, backups, rollback, and recovery; see `docs/cli.md` and
   (`~/.local/share/color-schemes/Forest.colors`), original DarkForest Aurorae
   decoration (`~/.local/share/aurorae/themes/DarkForest/`), the bundled
   official MIT-licensed M3E Graphite Xcursor theme (`icons/M3E-Graphite/`,
-  v1.2.0 with 34 shapes, 80 alias symlinks, and upstream LICENSE), and five
-  reviewed KDE selection keys (`kdeglobals`, `kcminputrc`, `kwinrc`) are
-  integrated into `themes/dark-forest/kde-appearance/` under MIT licensing with
-  the `kde-appearance` domain. The Colloid Green Everforest Dark icon theme
-  remains an external `GPL-3.0-or-later` prerequisite and is never bundled;
-  Colloid cursor management/defaults were removed, and the icon-theme
-  dependency remains for a later milestone. See `docs/kde-appearance.md` for
-  the exact inventory, provenance, licensing, exclusions, and lifecycle.
+  v1.2.0 with 34 shapes, 80 alias symlinks, and upstream LICENSE), the targeted
+  `DarkForest-Colloid` application icon overlay (nine reviewed GPL-derived SVG
+  overrides + five aliases inheriting the external Colloid base theme), and
+  five reviewed KDE selection keys (`kdeglobals`, `kcminputrc`, `kwinrc`) are
+  integrated into `themes/dark-forest/kde-appearance/` with the
+  `kde-appearance` domain. The Colloid Green Everforest Dark base icon theme
+  remains an external `GPL-3.0-or-later` prerequisite and its installed files
+  are never modified; Colloid cursor management/defaults were removed, and the
+  base icon-theme dependency remains for a later milestone. See
+  `docs/kde-appearance.md` for the exact inventory, provenance, licensing,
+  exclusions, and lifecycle.
 - `~/.local/share/plasma/plasmoids/org.kde.plasma.icontasks/` — locally modified
   Plasma icon-tasks applet. Candidate after upstream provenance and license
   review, and after palette token integration.
@@ -144,9 +147,10 @@ manifests, backups, rollback, and recovery; see `docs/cli.md` and
   wallpapers (for example Iosevka Nerd Font, Colloid icon assets, Ant-Dark
   assets, and the forest wallpaper) — do not migrate until redistribution
   terms, size, and provenance are explicitly reviewed. The Colloid icon theme
-  remains an external system prerequisite for the `kde-appearance` domain; no
-  Colloid assets are bundled. The reviewed M3E Graphite Xcursor theme is the
-  sole imported third-party cursor asset set.
+  remains an external system prerequisite for the `kde-appearance` domain; its
+  installed files are not modified. The reviewed M3E Graphite Xcursor theme
+  (MIT) and nine derived DarkForest-Colloid overlay SVGs (GPL-3.0-or-later,
+  preserving original Colloid logos) are the reviewed third-party asset sets.
 
 ## Unresolved decisions
 
@@ -156,8 +160,9 @@ manifests, backups, rollback, and recovery; see `docs/cli.md` and
   applets remains separate from the repository MIT license; excluded assets such
   as the launcher SVG remain withheld. KDE appearance integration is limited to
   the reviewed original Forest/DarkForest subset, the bundled MIT M3E Graphite
-  cursor theme, and the remaining external `GPL-3.0-or-later` Colloid icon
-  prerequisite. Dolphin integration is limited to
+  cursor theme, the reviewed GPL-derived DarkForest-Colloid icon overlay, and
+  the remaining external `GPL-3.0-or-later` Colloid base icon prerequisite.
+  Dolphin integration is limited to
   the reviewed original QSS/icon assets and 24 portable keys; Dolphin itself
   remains an external `LGPL-2.0-or-later` application.
 - Final CLI implementation language and architecture: **resolved in Milestone

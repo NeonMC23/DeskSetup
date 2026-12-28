@@ -180,9 +180,12 @@ Six domains are genuinely supported today:
 - **KDE Appearance (`kde-appearance`)** — manages a narrow reviewed subset:
   Forest color scheme, DarkForest Aurorae decoration, the bundled official
   MIT-licensed M3E Graphite Xcursor theme (v1.2.0, 34 shapes + 80 alias
-  symlinks + upstream LICENSE), and five explicit KDE selection keys. The
-  Colloid Green Everforest Dark icon theme remains a non-bundled
-  `GPL-3.0-or-later` prerequisite; no Colloid cursor assets or defaults remain.
+  symlinks + upstream LICENSE), the targeted `DarkForest-Colloid` application
+  icon overlay (nine GPL-derived SVG overrides + five aliases inheriting the
+  unchanged external `Colloid-Green-Everforest-Dark` base theme), and five
+  explicit KDE selection keys. The Colloid base icon theme remains a
+  non-bundled `GPL-3.0-or-later` prerequisite; no Colloid cursor assets or
+  defaults remain.
 - **Dolphin (`dolphin`)** — manages the original Dark Forest Dolphin QSS/icon
   assets, a portable QSS wrapper plus user-level desktop activation, and 24
   explicit `dolphinrc` display/view keys; bookmarks, sessions, per-directory
@@ -259,10 +262,13 @@ provenance/licensing. The excluded launcher SVG is not included and is not
 licensed under MIT. The imported M3E Graphite cursor Xcursor resources are
 bundled under their own upstream MIT license, with the upstream `LICENSE`
 preserved in `themes/dark-forest/kde-appearance/cursors/M3E-Graphite/LICENSE`.
-The Colloid Green Everforest Dark icon theme remains an external
-`GPL-3.0-or-later` package, not a repository asset; Colloid cursor management
-has been removed, though Colloid is not yet fully removable until the icon
-theme is handled later. See [`docs/topbar-licensing.md`](docs/topbar-licensing.md),
+The Colloid Green Everforest Dark base icon theme remains an external
+`GPL-3.0-or-later` package; nine derived `DarkForest-Colloid` overlay SVGs are
+bundled with explicit GPL-3.0-or-later provenance and documented in
+[`docs/kde-appearance.md`](docs/kde-appearance.md), while the installed Colloid
+package and its upstream files remain unmodified. Colloid cursor management
+has been removed, though Colloid is not yet fully removable until the base icon
+theme dependency is handled later. See [`docs/topbar-licensing.md`](docs/topbar-licensing.md),
 [`docs/kde-appearance.md`](docs/kde-appearance.md), [`docs/dolphin.md`](docs/dolphin.md),
 [`docs/dock.md`](docs/dock.md) and [`docs/ghostty.md`](docs/ghostty.md) for scope,
 dependency notes, and remaining caveats.
@@ -284,8 +290,10 @@ dependency notes, and remaining caveats.
     keys; it was deployed through the global CLI on 2026-12-26 and visually
     accepted by the user (manual acceptance evidence, current state only). On
     2026-12-28 the Dark Forest theme manager replaced the cursor selection with
-    M3E Graphite while keeping the icon theme unchanged. See
-    [`docs/kde-appearance.md`](docs/kde-appearance.md).
+    M3E Graphite and then deployed the targeted `DarkForest-Colloid` application
+    icon overlay (nine reviewed overrides inheriting Colloid, with folder and
+    unrelated icons unchanged). See [`docs/kde-appearance.md`](docs/kde-appearance.md)
+    and the [before/after contact sheet](docs/dark-forest-icon-refinement-contact-sheet.png).
   - Dolphin manages the original Dark Forest QSS/icon assets, portable QSS
     wrapper/user desktop activation, and 24 explicit portable `dolphinrc`
     display/view keys; deployed through the global CLI on 2026-12-26 and

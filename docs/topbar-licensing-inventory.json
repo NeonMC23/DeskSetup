@@ -46,7 +46,7 @@
     "repositoryLicenseDoesNotCoverThirdParty": true,
     "thirdPartyMaterialDistributedInRepository": true,
     "thirdPartyLicenseTextsCopied": true,
-    "notes": "System/runtime, external-service, and build-time dependencies are installed separately or accessed externally and are not bundled, relicensed, or claimed as MIT-covered. The reviewed exception is the M3E-Cursors v1.2.0 Graphite Xcursor theme (MIT, Copyright (c) 2026 M3E Cursor contributors), imported into KDE Appearance with its upstream LICENSE preserved and distributed under its own MIT notice; DeskSetup MIT does not relicense it. Future binary redistribution still requires separate review of upstream notices and dependency obligations."
+    "notes": "System/runtime, external-service, and build-time dependencies are installed separately or accessed externally and are not bundled, relicensed, or claimed as MIT-covered. Reviewed bundled exceptions are the M3E-Cursors v1.2.0 Graphite Xcursor theme (MIT, Copyright (c) 2026 M3E Cursor contributors) with preserved upstream LICENSE, and nine DarkForest-Colloid application icon SVG overrides derived from the installed colloid-everforest-theme 2026.08.10-1 package (GPL-3.0-or-later, upstream https://github.com/vinceliuice/Colloid-icon-theme; original installed package not modified). DeskSetup MIT does not relicense bundled third-party material. Future binary redistribution still requires separate review of upstream notices and dependency obligations."
   },
   "entries": [
     {
@@ -665,6 +665,21 @@
       ],
       "usage": "Bundled Dark Forest Graphite dark cursor theme managed by kde-appearance (34 Xcursor shapes, 80 alias symlinks, index.theme, upstream LICENSE).",
       "attributionObligations": "Bundled under upstream MIT License, Copyright (c) 2026 M3E Cursor contributors, with copyright/notice preserved in themes/dark-forest/kde-appearance/cursors/M3E-Graphite/LICENSE and installed as icons/M3E-Graphite/LICENSE. Repository MIT does not relicense upstream material; other M3E variants/platforms excluded.",
+      "category": "bundled-third-party-asset",
+      "distributedInRepository": true
+    },
+    {
+      "id": "colloid-icon-overlay",
+      "name": "DarkForest-Colloid targeted application icon overlay (derived from colloid-everforest-theme)",
+      "packages": [
+        "colloid-everforest-theme 2026.08.10-1 (installed base theme; upstream files unmodified)",
+        "DarkForest-Colloid overlay: 9 derived SVG files + 5 alias symlinks + index.theme"
+      ],
+      "installedLicenseMetadata": [
+        "GPL-3.0-or-later (package metadata for colloid-everforest-theme; derived SVGs retain upstream license)"
+      ],
+      "usage": "Nine targeted Dark Forest application icon overrides (System Settings, Firefox, BTRFS Assistant, Emoji Selector, ProtonVPN, RustDesk, Spectacle, Volume Control, VSCodium/VSCodium Wayland) inheriting Colloid-Green-Everforest-Dark.",
+      "attributionObligations": "Derived from Colloid by vinceliuice (upstream https://github.com/vinceliuice/Colloid-icon-theme, package colloid-everforest-theme 2026.08.10-1) under GPL-3.0-or-later. Original logo paths/proportions preserved; only dark background/highlight and necessary contrast colors adapted. Repository MIT does not relicense these derived files; installed Colloid package and upstream files are unmodified.",
       "category": "bundled-third-party-asset",
       "distributedInRepository": true
     }
