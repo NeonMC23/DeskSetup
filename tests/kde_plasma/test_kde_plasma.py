@@ -426,7 +426,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertIn("glideEnabled=true", kwin_text)
             self.assertIn("BorderSize=Tiny", kwin_text)
             self.assertIn("usersWallpapers=/tmp/example-wallpaper.jpg", plasma_text)
-            self.assertIn("name=default", plasma_text)
+            self.assertIn("name=DarkForest", plasma_text)
 
             status, _ = self.run_json(["status", *args])
             self.assertEqual(status["domains"][0]["status"], "installed")
@@ -509,7 +509,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertTrue(plasma_path.is_file())
             self.assertEqual(kwin_path.stat().st_mode & 0o777, 0o600)
             self.assertIn("BorderSize=Tiny", kwin_path.read_text(encoding="utf-8"))
-            self.assertIn("name=default", plasma_path.read_text(encoding="utf-8"))
+            self.assertIn("name=DarkForest", plasma_path.read_text(encoding="utf-8"))
             self.assertIn("ButtonsOnLeft=", kwin_path.read_text(encoding="utf-8"))
             self.assertIn("ButtonsOnRight=IAX", kwin_path.read_text(encoding="utf-8"))
 
@@ -686,7 +686,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             )
             plasma_path.write_text(
                 plasma_path.read_text(encoding="utf-8").replace(
-                    "name=default", "name=breeze-dark"
+                    "name=DarkForest", "name=breeze-dark"
                 ),
                 encoding="utf-8",
             )
@@ -708,7 +708,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             )
             self.assertIn("BorderSize=Tiny", kwin_path.read_text(encoding="utf-8"))
             self.assertIn("FocusPolicy=ClickToFocus", kwin_path.read_text(encoding="utf-8"))
-            self.assertIn("name=default", plasma_path.read_text(encoding="utf-8"))
+            self.assertIn("name=DarkForest", plasma_path.read_text(encoding="utf-8"))
             self.assertIn(
                 "usersWallpapers=/tmp/example-wallpaper.jpg",
                 plasma_path.read_text(encoding="utf-8"),
@@ -879,6 +879,16 @@ class KdePlasmaDomainTests(unittest.TestCase):
             "normal Plasma/KWin refresh or logout/login",
             "Explicit user approval was obtained before deployment",
             "no package changes",
+            "DarkForest Plasma Style selection deployment (2026-12-28)",
+            "20261228T143201Z-28b1076a",
+            "aaf8201f5c5f8f394536ec95643be88d0f0dbc2f8ffdbfba4f43955832f8ce9f",
+            "name=DarkForest",
+            "b86986afa20f64d35060a2da36ac8927e90b7b63842bb4c6eca4ac992e6f8dbe",
+            "b52ea2dcfbf62dda4525707abfed4adf499897786f0906d80b691ae0d513084c",
+            "b57bcb9f995ae60e674655f5c14f213873a95bf803ffcc50e04f51327849a536",
+            "9/9",
+            "kde-appearance",
+            "Manual visual acceptance of the new Plasma Style is pending",
         )
         for term in required:
             self.assertIn(term, normalized_doc)
@@ -911,7 +921,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             "Managed configuration keys (9 keys, 0 managed files)",
             "glideEnabled", "magiclampEnabled", "scaleEnabled", "squashEnabled",
             "BorderSize", "BorderSizeAuto", "ButtonsOnLeft", "ButtonsOnRight",
-            "plasmarc", "Theme", "name", "default",
+            "plasmarc", "Theme", "name", "DarkForest",
             "LGPL-2.0-or-later",
             "panels", "activities", "hardware", "wallpaper", "fonts", "locale",
             "full", "configuration files",

@@ -76,9 +76,11 @@ manifests, backups, rollback, and recovery; see `docs/cli.md` and
   `index.theme`, upstream GNU GPL v3 LICENSE, and complete repo-only adapted
   SVG/config source + original MIT build helper), the targeted
   `DarkForest-Colloid` application icon overlay (nine reviewed GPL-derived SVG
-  overrides + five aliases inheriting the external Colloid base theme), and
-  five reviewed KDE selection keys (`kdeglobals`, `kcminputrc`, `kwinrc`) are
-  integrated into `themes/dark-forest/kde-appearance/` with the
+  overrides + five aliases inheriting the external Colloid base theme),
+  the original DarkForest Plasma Style package (`plasma/desktoptheme/DarkForest`,
+  36 palette-aware files with native blur masks and fallback documentation),
+  and five reviewed KDE selection keys (`kdeglobals`, `kcminputrc`, `kwinrc`)
+  are integrated into `themes/dark-forest/kde-appearance/` with the
   `kde-appearance` domain. The Colloid Green Everforest Dark base icon theme
   remains an external `GPL-3.0-or-later` prerequisite and its installed files
   are never modified; Colloid cursor management/defaults were removed, and the
@@ -112,8 +114,9 @@ manifests, backups, rollback, and recovery; see `docs/cli.md` and
   and manually accepted for current state only). Activity
   UUIDs, tiling state, display/output, and device-specific sections remain
   excluded.
-- `~/.config/plasmarc` — `kde-plasma` manages only `[Theme] name=default`;
-  personal wallpaper paths/slideshow state remain excluded.
+- `~/.config/plasmarc` — `kde-plasma` manages only `[Theme] name=DarkForest`
+  (selecting the `kde-appearance`-owned managed Plasma Style); personal
+  wallpaper paths/slideshow state remain excluded.
 - `~/.config/kcminputrc` — only the reviewed `Mouse/cursorTheme` selection key
   is managed by `kde-appearance`; device-specific input settings and cursor size
   remain out of scope.

@@ -5,7 +5,10 @@ through the global CLI on 2026-12-26, and manually accepted for the current
 state only (future changes are expected).** The pre-deployment audit,
 implementation, and automated tests made no live changes; deployment used
 explicit adoption of the nine existing reviewed keys and a required pre-install
-backup.
+backup. On 2026-12-28 the `plasmarc [Theme] name` selection was updated to the
+managed **DarkForest** Plasma Style (assets owned by `kde-appearance`) through
+the Dark Forest theme manager; manual visual acceptance of the new style is
+pending.
 
 ## Purpose and ownership boundaries
 
@@ -60,20 +63,24 @@ Canonical manifest: `configurations/kde-plasma/resources/manifest.json`.
 | `kwinrc` | `org.kde.kdecoration2` | `BorderSizeAuto` | `false` | Keep explicit border sizing |
 | `kwinrc` | `org.kde.kdecoration2` | `ButtonsOnLeft` | empty | Keep titlebar left button area empty |
 | `kwinrc` | `org.kde.kdecoration2` | `ButtonsOnRight` | `IAX` | Accepted Minimize/Maximize/Close right order |
-| `plasmarc` | `Theme` | `name` | `default` | Select distribution-provided default Plasma style |
+| `plasmarc` | `Theme` | `name` | `DarkForest` | Select the managed DarkForest Plasma Style whose assets are owned by `kde-appearance` |
 
-No managed files are installed. No full `kwinrc`, `plasmarc`, `kdeglobals`,
-`kcminputrc`, or `plasma-localerc` copies are stored in the repository or
-domain backups.
+No managed files are installed by this domain. The `DarkForest` Plasma Style
+assets referenced by `plasmarc [Theme] name` are managed separately by
+`kde-appearance` under `plasma/desktoptheme/DarkForest`; this domain remains
+keys-only. No full `kwinrc`, `plasmarc`, `kdeglobals`, `kcminputrc`, or
+`plasma-localerc` copies are stored in the repository or domain backups.
 
 ### Compatibility assumptions and dependencies
 
 - Accepted environment uses KDE Plasma 6 / KWin 6.8-series:
   `kwin 6.8.4-3.1`, `plasma-workspace 6.8.4-1.1`,
   `plasma-desktop 6.8.4-1.1`, `libplasma 6.8.4-1.1`.
-- KWin built-in effects (glide, magiclamp, scale, squash) and default Plasma
-  style metadata are supplied by the installed external KDE components; none
-  are bundled or relicensed by DeskSetup.
+- KWin built-in effects (glide, magiclamp, scale, squash) and long-tail Plasma
+  Style fallback metadata/assets are supplied by the installed external KDE
+  components; none are bundled or relicensed by this keys-only domain. The
+  selected DarkForest Plasma Style package itself is original MIT-licensed
+  artwork managed by `kde-appearance`.
 - All three external components are `LGPL-2.0-or-later` and remain external
   prerequisites in the manifest.
 - Restarting KWin/Plasma is never automatic. Applying settings may require a
@@ -81,11 +88,12 @@ domain backups.
 
 ## Provenance and licensing
 
-- Repository-owned content is the declarative manifest and documentation under
-  the repository MIT license.
+- Repository-owned content is the declarative manifest, documentation, and the
+  original DarkForest Plasma Style assets (owned by `kde-appearance`) under the
+  repository MIT license.
 - KWin, plasma-workspace, plasma-desktop, and libplasma are external
   `LGPL-2.0-or-later` components; their binaries, built-in effects, and default
-  theme assets are not distributed by DeskSetup.
+  fallback theme assets are not distributed by DeskSetup.
 - The key names/values are portable configuration declarations referencing
   installed KDE behavior; no third-party code or assets are copied.
 
@@ -313,6 +321,49 @@ Manual visual acceptance (user-confirmed):
   changed later.
 - This is **manual acceptance evidence only**, not an automated/CI test, and
   does not claim the configuration will remain unchanged in future.
+
+## DarkForest Plasma Style selection deployment (2026-12-28)
+
+The existing Dark Forest theme manager applied the managed Plasma Style
+selection through the public composition command:
+
+```sh
+./desksetup --theme dark-forest --json
+```
+
+Result: exit `0`, `ok: true`, `status: applied`, `activeTheme: dark-forest`,
+transition `20261228T143201Z-28b1076a` (applied `2026-12-28T14:32:02Z`;
+transition content digest
+`aaf8201f5c5f8f394536ec95643be88d0f0dbc2f8ffdbfba4f43955832f8ce9f`).
+`kde-plasma` replaced exactly 1 key (`plasmarc [Theme] name=DarkForest`), left
+8 keys unchanged, created/removed no files, and verified `9/9` keys; package
+digest `b86986afa20f64d35060a2da36ac8927e90b7b63842bb4c6eca4ac992e6f8dbe`,
+source manifest SHA-256
+`b52ea2dcfbf62dda4525707abfed4adf499897786f0906d80b691ae0d513084c`.
+The `kde-plasma` pre-change backup
+`20261228T143201Z-theme-pre-change-20261228T143201Z-28b1076a` contains 9 key
+states, content digest
+`b57bcb9f995ae60e674655f5c14f213873a95bf803ffcc50e04f51327849a536` and
+previous package digest
+`4cdcfb7b703619bc9388037166b523d6ab6dda081123a794489cef9a9f8e960c`; backup
+verification passed and restore dry-run planned exactly 1 key replacement and
+8 unchanged settings with no side effects.
+
+The same transition created the 36-file `plasma/desktoptheme/DarkForest`
+package under `kde-appearance` (see
+[`docs/kde-appearance.md`](kde-appearance.md)); its installed files are
+byte-identical to the repository, `plasmarc` remains `[Theme] name=DarkForest`
+with personal wallpaper keys preserved, and `plasma-apply-desktoptheme
+--list-themes` reports `DarkForest` as the current theme. No KWin/Plasma
+service restart, compositor change, shortcut edit, or panel/widget/applet
+configuration edit was performed; Plasma's running configuration watcher
+applied the style live. `topbar` (45/45) and `ghostty` (1/1) remained
+unchanged and verified; `dock` rebuilt only its known non-bit-reproducible
+generated plugin; pre-existing missing default-false `dolphinrc [General]
+LockPanels` drift was repaired transactionally by the theme manager with
+effective behavior unchanged (24/24 Dolphin settings verified). Manual visual
+acceptance of the new Plasma Style is pending and is not claimed by the
+automated or technical verification evidence.
 
 ## Limitations and future extensions
 

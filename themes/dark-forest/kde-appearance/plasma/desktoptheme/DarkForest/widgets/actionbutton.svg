@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="150" viewBox="0 0 24 150">
+<style id="current-color-scheme" type="text/css"></style>
+<g id="normal"><circle cx="12" cy="12" r="10.5" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.88"/><circle cx="12" cy="12" r="10" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.16;stroke-width:1"/></g>
+<g id="hover"><circle cx="12" cy="42" r="10.5" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.2"/><circle cx="12" cy="42" r="10" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.55;stroke-width:1"/></g>
+<g id="pressed"><circle cx="12" cy="72" r="10.5" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.38"/><circle cx="12" cy="72" r="10" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.7;stroke-width:1"/></g>
+<g id="focus"><circle cx="12" cy="102" r="11.5" fill="none" stroke="none"/><circle cx="12" cy="102" r="11" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.85;stroke-width:1.25"/></g>
+<g id="shadow"><circle cx="12" cy="132" r="10.5" fill="none" stroke="none"/></g>
+</svg>

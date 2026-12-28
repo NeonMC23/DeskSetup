@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="108" viewBox="0 0 80 108">
+<style id="current-color-scheme" type="text/css"></style>
+
+<g id="plain-topleft">
+<path d="M 0.5,8 L 0.5,6 A 5.5,5.5 0 0 1 6,0.5 L 8,0.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.12;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="plain-topright">
+<path d="M 72,0.5 L 74,0.5 A 5.5,5.5 0 0 1 79.5,6 L 79.5,8" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.12;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="plain-bottomleft">
+<path d="M 0.5,24 L 0.5,26 A 5.5,5.5 0 0 0 6,31.5 L 8,31.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.12;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="plain-bottomright">
+<path d="M 79.5,24 L 79.5,26 A 5.5,5.5 0 0 1 74,31.5 L 72,31.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.12;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="plain-top">
+<path d="M 8,0.5 L 72,0.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.12;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="plain-bottom">
+<path d="M 8,31.5 L 72,31.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.12;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="plain-left">
+<path d="M 0.5,8 L 0.5,24" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.12;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="plain-right">
+<path d="M 79.5,8 L 79.5,24" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.12;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="plain-center">
+<rect x="8" y="8" width="64" height="16" fill="none" stroke="none"/>
+</g>
+<rect id="plain-hint-top-margin" x="0" y="0" width="1" height="6" fill="#000000" fill-opacity="0.001"/>
+<rect id="plain-hint-left-margin" x="0" y="0" width="6" height="1" fill="#000000" fill-opacity="0.001"/>
+<rect id="plain-hint-right-margin" x="0" y="0" width="6" height="1" fill="#000000" fill-opacity="0.001"/>
+<rect id="plain-hint-bottom-margin" x="0" y="0" width="1" height="6" fill="#000000" fill-opacity="0.001"/>
+<g id="raised-topleft">
+<path d="M 0,46 L 0,44 A 6,6 0 0 1 6,38 L 8,38 L 8,46 Z" class="ColorScheme-ViewBackground" style="fill:currentColor;fill-opacity:0.35"/>
+<path d="M 0.5,46 L 0.5,44 A 5.5,5.5 0 0 1 6,38.5 L 8,38.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.14;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="raised-topright">
+<path d="M 72,38 L 74,38 A 6,6 0 0 1 80,44 L 80,46 L 72,46 Z" class="ColorScheme-ViewBackground" style="fill:currentColor;fill-opacity:0.35"/>
+<path d="M 72,38.5 L 74,38.5 A 5.5,5.5 0 0 1 79.5,44 L 79.5,46" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.14;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="raised-bottomleft">
+<path d="M 0,62 L 8,62 L 8,64 A 6,6 0 0 1 6,70 L 0,70 Z" class="ColorScheme-ViewBackground" style="fill:currentColor;fill-opacity:0.35"/>
+<path d="M 0.5,62 L 0.5,64 A 5.5,5.5 0 0 0 6,69.5 L 8,69.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.14;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="raised-bottomright">
+<path d="M 72,62 L 80,62 L 80,64 A 6,6 0 0 1 74,70 L 72,70 Z" class="ColorScheme-ViewBackground" style="fill:currentColor;fill-opacity:0.35"/>
+<path d="M 79.5,62 L 79.5,64 A 5.5,5.5 0 0 1 74,69.5 L 72,69.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.14;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="raised-top">
+<rect x="8" y="38" width="64" height="8" class="ColorScheme-ViewBackground" style="fill:currentColor;fill-opacity:0.35"/>
+<path d="M 8,38.5 L 72,38.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.14;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="raised-bottom">
+<rect x="8" y="62" width="64" height="8" class="ColorScheme-ViewBackground" style="fill:currentColor;fill-opacity:0.35"/>
+<path d="M 8,69.5 L 72,69.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.14;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="raised-left">
+<rect x="0" y="46" width="8" height="16" class="ColorScheme-ViewBackground" style="fill:currentColor;fill-opacity:0.35"/>
+<path d="M 0.5,46 L 0.5,62" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.14;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="raised-right">
+<rect x="72" y="46" width="8" height="16" class="ColorScheme-ViewBackground" style="fill:currentColor;fill-opacity:0.35"/>
+<path d="M 79.5,46 L 79.5,62" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.14;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="raised-center">
+<rect x="8" y="46" width="64" height="16" class="ColorScheme-ViewBackground" style="fill:currentColor;fill-opacity:0.35"/>
+</g>
+<rect id="raised-hint-top-margin" x="0" y="0" width="1" height="6" fill="#000000" fill-opacity="0.001"/>
+<rect id="raised-hint-left-margin" x="0" y="0" width="6" height="1" fill="#000000" fill-opacity="0.001"/>
+<rect id="raised-hint-right-margin" x="0" y="0" width="6" height="1" fill="#000000" fill-opacity="0.001"/>
+<rect id="raised-hint-bottom-margin" x="0" y="0" width="1" height="6" fill="#000000" fill-opacity="0.001"/>
+<g id="sunken-topleft">
+<path d="M 0,84 L 0,82 A 6,6 0 0 1 6,76 L 8,76 L 8,84 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.04"/>
+<path d="M 0.5,84 L 0.5,82 A 5.5,5.5 0 0 1 6,76.5 L 8,76.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="sunken-topright">
+<path d="M 72,76 L 74,76 A 6,6 0 0 1 80,82 L 80,84 L 72,84 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.04"/>
+<path d="M 72,76.5 L 74,76.5 A 5.5,5.5 0 0 1 79.5,82 L 79.5,84" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="sunken-bottomleft">
+<path d="M 0,100 L 8,100 L 8,102 A 6,6 0 0 1 6,108 L 0,108 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.04"/>
+<path d="M 0.5,100 L 0.5,102 A 5.5,5.5 0 0 0 6,107.5 L 8,107.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="sunken-bottomright">
+<path d="M 72,100 L 80,100 L 80,102 A 6,6 0 0 1 74,108 L 72,108 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.04"/>
+<path d="M 79.5,100 L 79.5,102 A 5.5,5.5 0 0 1 74,107.5 L 72,107.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="sunken-top">
+<rect x="8" y="76" width="64" height="8" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.04"/>
+<path d="M 8,76.5 L 72,76.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="sunken-bottom">
+<rect x="8" y="100" width="64" height="8" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.04"/>
+<path d="M 8,107.5 L 72,107.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="sunken-left">
+<rect x="0" y="84" width="8" height="16" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.04"/>
+<path d="M 0.5,84 L 0.5,100" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="sunken-right">
+<rect x="72" y="84" width="8" height="16" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.04"/>
+<path d="M 79.5,84 L 79.5,100" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="sunken-center">
+<rect x="8" y="84" width="64" height="16" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.04"/>
+</g>
+<rect id="sunken-hint-top-margin" x="0" y="0" width="1" height="6" fill="#000000" fill-opacity="0.001"/>
+<rect id="sunken-hint-left-margin" x="0" y="0" width="6" height="1" fill="#000000" fill-opacity="0.001"/>
+<rect id="sunken-hint-right-margin" x="0" y="0" width="6" height="1" fill="#000000" fill-opacity="0.001"/>
+<rect id="sunken-hint-bottom-margin" x="0" y="0" width="1" height="6" fill="#000000" fill-opacity="0.001"/>
+</svg>

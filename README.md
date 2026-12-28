@@ -187,8 +187,11 @@ Six domains are genuinely supported today:
   SVG/config source and original MIT build helper), the targeted
   `DarkForest-Colloid` application icon overlay (nine GPL-derived SVG overrides
   + five aliases inheriting the unchanged external
-  `Colloid-Green-Everforest-Dark` base theme), and five explicit KDE selection
-  keys. The Colloid base icon theme remains a non-bundled
+  `Colloid-Green-Everforest-Dark` base theme), the original **DarkForest
+  Plasma Style** (`plasma/desktoptheme/DarkForest`, 36 palette-aware
+  metadata/SVG files with 12 px corners, restrained translucency and native
+  KWin blur masks, plus documented long-tail fallback), and five explicit KDE
+  selection keys. The Colloid base icon theme remains a non-bundled
   `GPL-3.0-or-later` prerequisite; no Colloid cursor assets or defaults remain.
 - **Dolphin (`dolphin`)** — manages the original Dark Forest Dolphin QSS/icon
   assets, a portable QSS wrapper plus user-level desktop activation, and 24
@@ -197,9 +200,10 @@ Six domains are genuinely supported today:
   excluded.
 - **KDE / Plasma Settings (`kde-plasma`)** — manages nine reviewed portable
   keys across `kwinrc` and `plasmarc` (built-in KWin effect flags, decoration
-  border/button layout, default Plasma style selection), as a keys-only domain
-  with no bundled assets; panels/widgets, hardware/display, wallpaper, fonts,
-  locale, personal state, and full config copies are excluded.
+  border/button layout, and `DarkForest` Plasma Style selection whose assets
+  are owned by `kde-appearance`), as a keys-only domain with no bundled assets;
+  panels/widgets, hardware/display, wallpaper, fonts, locale, personal state,
+  and full config copies are excluded.
 - **Dock (`dock`)** — builds and manages a user-local native Plasma Task
   Manager plugin with the accepted Dark Forest dock QML embedded, plus a scoped
   systemd drop-in for `QT_PLUGIN_PATH`; panel/applet layout, launcher lists,
@@ -303,10 +307,13 @@ dependency notes, and remaining caveats.
     unchanged). The DarkForest Aurorae decoration was also refined in place on
     2026-12-28 (12 px corners, icon-free hover-only semantic controls,
     translucent titlebar with real KWin blur mask, squared maximized frames;
-    transition `20261228T131552Z-b67cc1a0`). The old cursor selection and
-    managed assets were removed; the earlier visual acceptance does not carry
-    forward, and manual visual acceptance of the refined window decoration and
-    new cursor is pending. See
+    transition `20261228T131552Z-b67cc1a0`). The original DarkForest Plasma
+    Style (36 palette-aware files with native blur masks, transition
+    `20261228T143201Z-28b1076a`) was then added and selected via `kde-plasma`
+    `plasmarc [Theme] name=DarkForest`; manual visual acceptance of the Plasma
+    Style, refined window decoration, and cursor is pending. The old cursor
+    selection and managed assets were removed; the earlier visual acceptance
+    does not carry forward. See
     [`docs/kde-appearance.md`](docs/kde-appearance.md), the
     [cursor contact sheet](docs/dark-forest-graphite-cursor-contact-sheet.png),
     and the [before/after icon sheet](docs/dark-forest-icon-refinement-contact-sheet.png).
@@ -319,7 +326,10 @@ dependency notes, and remaining caveats.
   - KDE / Plasma Settings manages nine reviewed portable `kwinrc`/`plasmarc`
     keys as a keys-only domain; deployed through the global CLI on 2026-12-26
     and manually accepted for the current state only (future changes expected).
-    See [`docs/kde-plasma.md`](docs/kde-plasma.md).
+    On 2026-12-28 it selected the `kde-appearance`-owned DarkForest Plasma
+    Style (`plasmarc [Theme] name=DarkForest`) through the theme manager;
+    manual visual acceptance of the Plasma Style is pending. See
+    [`docs/kde-plasma.md`](docs/kde-plasma.md).
   - Dock builds and manages a user-local native Task Manager plugin with the
     accepted Dark Forest dock QML embedded and a scoped systemd `QT_PLUGIN_PATH`
     drop-in; implementation and tests are complete and isolated, with live

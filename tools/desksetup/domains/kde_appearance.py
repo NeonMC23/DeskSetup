@@ -4,10 +4,12 @@
 
 Manages a deliberately narrow, reviewed set of Dark Forest KDE appearance
 resources: the Forest color scheme, DarkForest Aurorae decoration files, the
-Dark Forest-adapted Graphite Xcursor theme, a targeted DarkForest-Colloid
-application icon overlay inheriting from Colloid-Green-Everforest-Dark, and five
-explicit KDE config keys. The Colloid Green Everforest Dark base icon theme
-remains an external system prerequisite and is never modified in place.
+original DarkForest Plasma Style with native blur masks and palette-aware
+assets, the Dark Forest-adapted Graphite Xcursor theme, a targeted
+DarkForest-Colloid application icon overlay inheriting from
+Colloid-Green-Everforest-Dark, and five explicit KDE config keys. The Colloid
+Green Everforest Dark base icon theme remains an external system prerequisite
+and is never modified in place.
 """
 
 from __future__ import annotations
@@ -223,6 +225,53 @@ ICON_OVERLAY_FILE_TARGETS = {
 ICON_OVERLAY_SYMLINK_TARGETS = {
     f"{ICON_OVERLAY_TARGET_DIR}/apps/scalable/{name}" for name in ICON_OVERLAY_ALIASES
 }
+PLASMA_STYLE_IDENTIFIER = "DarkForest"
+PLASMA_STYLE_TARGET_DIR = "plasma/desktoptheme/DarkForest"
+PLASMA_STYLE_SOURCE_DIR = (
+    f"{PLASMA_STYLE_TARGET_DIR}"
+)
+PLASMA_STYLE_RELATIVE_FILES = {
+    "README.md",
+    "metadata.json",
+    "plasmarc",
+    "dialogs/background.svg",
+    "translucent/dialogs/background.svg",
+    "solid/dialogs/background.svg",
+    "opaque/dialogs/background.svg",
+    "widgets/panel-background.svg",
+    "translucent/widgets/panel-background.svg",
+    "solid/widgets/panel-background.svg",
+    "opaque/widgets/panel-background.svg",
+    "widgets/tooltip.svg",
+    "translucent/widgets/tooltip.svg",
+    "solid/widgets/tooltip.svg",
+    "opaque/widgets/tooltip.svg",
+    "widgets/background.svg",
+    "translucent/widgets/background.svg",
+    "solid/widgets/background.svg",
+    "opaque/widgets/background.svg",
+    "widgets/translucentbackground.svg",
+    "widgets/plasmoidheading.svg",
+    "widgets/button.svg",
+    "widgets/lineedit.svg",
+    "widgets/viewitem.svg",
+    "widgets/listitem.svg",
+    "widgets/scrollbar.svg",
+    "widgets/tabbar.svg",
+    "widgets/frame.svg",
+    "widgets/bar_meter_horizontal.svg",
+    "widgets/slider.svg",
+    "widgets/switch.svg",
+    "widgets/actionbutton.svg",
+    "widgets/arrows.svg",
+    "widgets/checkmarks.svg",
+    "widgets/radiobutton.svg",
+    "widgets/line.svg",
+}
+PLASMA_STYLE_TARGETS = {
+    f"{PLASMA_STYLE_TARGET_DIR}/{relative}"
+    for relative in PLASMA_STYLE_RELATIVE_FILES
+}
 ORIGINAL_TARGETS = {
     "color-schemes/Forest.colors",
     "aurorae/themes/DarkForest/DarkForestrc",
@@ -234,7 +283,7 @@ ORIGINAL_TARGETS = {
     "aurorae/themes/DarkForest/metadata.json",
     "aurorae/themes/DarkForest/minimize.svg",
     "aurorae/themes/DarkForest/restore.svg",
-}
+} | PLASMA_STYLE_TARGETS
 EXPECTED_SETTINGS = {
     ("kdeglobals", "General", "ColorScheme"): "Forest",
     ("kdeglobals", "Icons", "Theme"): ICON_OVERLAY_IDENTIFIER,
@@ -248,6 +297,7 @@ EXPECTED_OWNED_DIRECTORIES = [
     "aurorae/themes/DarkForest",
     "icons/DarkForest-Colloid",
     "icons/DarkForest-Graphite",
+    "plasma/desktoptheme/DarkForest",
 ]
 EXPECTED_PREREQUISITES = {
     "colloid-green-everforest-dark-icons": "Colloid-Green-Everforest-Dark",
@@ -322,7 +372,7 @@ def validate_manifest(manifest: dict) -> None:
         )
     if resources.normalize_owned_directories(manifest.get("ownedDirectories")) != EXPECTED_OWNED_DIRECTORIES:
         raise resources.ResourceLifecycleError(
-            "KDE appearance manifest ownedDirectories must stay limited to DarkForest, DarkForest-Colloid, and DarkForest-Graphite"
+            "KDE appearance manifest ownedDirectories must stay limited to DarkForest, DarkForest-Colloid, DarkForest-Graphite, and plasma/desktoptheme/DarkForest"
         )
     files = manifest.get("files", [])
     actual_targets = {entry.get("target") for entry in files if isinstance(entry, dict)}
@@ -340,6 +390,9 @@ def validate_manifest(manifest: dict) -> None:
         elif isinstance(target, str) and target.startswith("aurorae/themes/DarkForest/"):
             name = target.rsplit("/", 1)[1]
             expected_source = f"aurorae/DarkForest/{name}"
+            expected_origin = "original-dark-forest-project-asset"
+        elif target in PLASMA_STYLE_TARGETS:
+            expected_source = target
             expected_origin = "original-dark-forest-project-asset"
         elif target in CURSOR_FILE_TARGETS:
             relative = target[len(CURSOR_TARGET_DIR) + 1 :]
@@ -373,6 +426,23 @@ def validate_manifest(manifest: dict) -> None:
         if entry.get("license") != expected_license:
             raise resources.ResourceLifecycleError(
                 f"unexpected license for {target}: {entry.get('license')} (expected {expected_license})"
+            )
+    for target in (
+        f"{PLASMA_STYLE_TARGET_DIR}/metadata.json",
+        f"{PLASMA_STYLE_TARGET_DIR}/plasmarc",
+        f"{PLASMA_STYLE_TARGET_DIR}/dialogs/background.svg",
+        f"{PLASMA_STYLE_TARGET_DIR}/translucent/dialogs/background.svg",
+        f"{PLASMA_STYLE_TARGET_DIR}/solid/dialogs/background.svg",
+        f"{PLASMA_STYLE_TARGET_DIR}/widgets/panel-background.svg",
+        f"{PLASMA_STYLE_TARGET_DIR}/translucent/widgets/panel-background.svg",
+        f"{PLASMA_STYLE_TARGET_DIR}/solid/widgets/panel-background.svg",
+        f"{PLASMA_STYLE_TARGET_DIR}/widgets/tooltip.svg",
+        f"{PLASMA_STYLE_TARGET_DIR}/translucent/widgets/tooltip.svg",
+        f"{PLASMA_STYLE_TARGET_DIR}/solid/widgets/tooltip.svg",
+    ):
+        if target not in actual_targets:
+            raise resources.ResourceLifecycleError(
+                f"KDE appearance Plasma Style is missing required target: {target}"
             )
     symlinks = manifest.get("symlinks", [])
     if not isinstance(symlinks, list):

@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest import mock
 
@@ -75,6 +76,10 @@ from tools.desksetup.domains.kde_appearance import (  # noqa: E402
     CURSOR_UPSTREAM,
     CURSOR_UPSTREAM_ORIGIN,
     MANIFEST_PATH,
+    PLASMA_STYLE_IDENTIFIER,
+    PLASMA_STYLE_RELATIVE_FILES,
+    PLASMA_STYLE_TARGETS,
+    PLASMA_STYLE_TARGET_DIR,
     SOURCE_DIR,
     validate_manifest,
 )
@@ -192,7 +197,7 @@ class KdeAppearanceTests(unittest.TestCase):
         self.assertEqual(
             {entry["target"] for entry in manifest["files"]}, EXPECTED_TARGETS
         )
-        self.assertEqual(len(manifest["files"]), 69)
+        self.assertEqual(len(manifest["files"]), 105)
         self.assertEqual(len(manifest["symlinks"]), 76)
         self.assertEqual(
             {entry["target"] for entry in manifest["symlinks"]},
@@ -332,9 +337,7 @@ class KdeAppearanceTests(unittest.TestCase):
         for path in SOURCE_DIR.rglob("*"):
             rel = path.relative_to(SOURCE_DIR).as_posix()
             if path.is_file() or path.is_symlink():
-                if path.name != "index.theme":
-                    self.assertNotIn(path.name, forbidden_names)
-                else:
+                if path.name == "index.theme":
                     self.assertIn(
                         rel,
                         {
@@ -342,6 +345,13 @@ class KdeAppearanceTests(unittest.TestCase):
                             "icons/DarkForest-Colloid/index.theme",
                         },
                     )
+                elif path.name == "plasmarc":
+                    self.assertEqual(
+                        rel,
+                        f"{PLASMA_STYLE_TARGET_DIR}/plasmarc",
+                    )
+                else:
+                    self.assertNotIn(path.name, forbidden_names)
                 self.assertNotIn("Colloid", path.name)
                 if not path.is_symlink():
                     self.assertNotIn(path.suffix.lower(), {".png", ".jpg", ".jpeg", ".webp"})
@@ -415,7 +425,7 @@ class KdeAppearanceTests(unittest.TestCase):
         self.assertTrue(build["ok"])
         self.assertEqual(build["command"], "build")
         stage = build["domains"][0]["result"]["stage"]
-        self.assertEqual(stage["fileCount"], 69)
+        self.assertEqual(stage["fileCount"], 105)
         self.assertEqual(stage["symlinkCount"], 76)
         self.assertEqual(stage["settingCount"], 5)
         self.assertEqual(stage["packageDigest"], self.stage_digest)
@@ -656,10 +666,10 @@ class KdeAppearanceTests(unittest.TestCase):
             install_result = installed["domains"][0]["result"]
             self.assertFalse(install_result["alreadyUpToDate"])
             self.assertTrue(install_result["verification"]["ok"])
-            self.assertEqual(install_result["verification"]["checkedFiles"], 69)
+            self.assertEqual(install_result["verification"]["checkedFiles"], 105)
             self.assertEqual(install_result["verification"]["checkedSymlinks"], 76)
             self.assertEqual(install_result["verification"]["checkedSettings"], 5)
-            self.assertEqual(len(install_result["changes"]["create"]), 150)
+            self.assertEqual(len(install_result["changes"]["create"]), 186)
 
             globals_text = (config / "kdeglobals").read_text(encoding="utf-8")
             self.assertIn("ColorScheme=Forest", globals_text)
@@ -693,7 +703,7 @@ class KdeAppearanceTests(unittest.TestCase):
             self.assertEqual(domain["status"], "installed")
             details = domain["details"]
             self.assertEqual(details["lifecycleState"], "managed-ok")
-            self.assertEqual(details["managedFiles"], 69)
+            self.assertEqual(details["managedFiles"], 105)
             self.assertEqual(details["managedSymlinks"], 76)
             self.assertEqual(details["managedSettings"], 5)
             self.assertTrue(details["verification"]["ok"])
@@ -712,8 +722,8 @@ class KdeAppearanceTests(unittest.TestCase):
             self.assertTrue(backup["ok"])
             backup_result = backup["domains"][0]["result"]
             self.assertTrue(backup_result["verified"])
-            self.assertEqual(backup_result["backup"]["entryCount"], 150)
-            self.assertEqual(backup_result["backup"]["fileCount"], 69)
+            self.assertEqual(backup_result["backup"]["entryCount"], 186)
+            self.assertEqual(backup_result["backup"]["fileCount"], 105)
             self.assertEqual(backup_result["backup"]["symlinkCount"], 76)
             self.assertEqual(backup_result["backup"]["settingCount"], 5)
             backup_dir = Path(backup_result["backup"]["destination"])
@@ -729,7 +739,7 @@ class KdeAppearanceTests(unittest.TestCase):
             verify_b = verified_backup["domains"][0]["result"]
             self.assertEqual(verify_b["kind"], "backup")
             self.assertTrue(verify_b["ok"])
-            self.assertEqual(verify_b["fileCount"], 69)
+            self.assertEqual(verify_b["fileCount"], 105)
             self.assertEqual(verify_b["symlinkCount"], 76)
             self.assertEqual(verify_b["settingCount"], 5)
 
@@ -1798,6 +1808,19 @@ class KdeAppearanceTests(unittest.TestCase):
             "mask-topleft",
             "org.kde.kwin.aurorae.v2",
             "does not interpolate",
+            "DarkForest Plasma Style (2026-12-28)",
+            "plasma/desktoptheme/DarkForest",
+            "20261228T143201Z-28b1076a",
+            "2026-12-28T14:32:02Z",
+            "aaf8201f5c5f8f394536ec95643be88d0f0dbc2f8ffdbfba4f43955832f8ce9f",
+            "8eead98d762a51e23f0ca00d8fe5a44011c1a606122ffe8a4b9797a421928285",
+            "e6b7265054cdc5032ee658bbfb2d39ab886fa415a461a4d8f971639b74f80c5f",
+            "00d891356b53d3059120de99c9f2dbb0488d059faa169e30253bc2d8cc47af00",
+            "105/105",
+            "native KWin blur",
+            "default` fallback style",
+            "aesthetic acceptance by the user is pending",
+            "test_15_darkforest_plasma_style_package_surfaces_palette_and_blur",
         )
         normalized = re.sub(r"\s+", " ", doc)
         for term in required_terms:
@@ -1936,6 +1959,367 @@ class KdeAppearanceTests(unittest.TestCase):
                     use_existing=False,
                     validator=validate_manifest,
                 )
+
+    def test_15_darkforest_plasma_style_package_surfaces_palette_and_blur(self):
+        style_root = SOURCE_DIR / PLASMA_STYLE_TARGET_DIR
+        self.assertTrue(style_root.is_dir())
+        actual = {
+            path.relative_to(style_root).as_posix()
+            for path in style_root.rglob("*")
+            if path.is_file() or path.is_symlink()
+        }
+        self.assertEqual(actual, PLASMA_STYLE_RELATIVE_FILES)
+        self.assertEqual(len(actual), 36)
+        self.assertIn(
+            PLASMA_STYLE_TARGET_DIR, self.manifest["ownedDirectories"]
+        )
+        style_manifest_entries = {
+            entry["target"]: entry
+            for entry in self.manifest["files"]
+            if entry["target"].startswith(PLASMA_STYLE_TARGET_DIR + "/")
+        }
+        self.assertEqual(set(style_manifest_entries), PLASMA_STYLE_TARGETS)
+        for target, entry in style_manifest_entries.items():
+            self.assertEqual(entry["source"], target)
+            self.assertEqual(entry["origin"], "original-dark-forest-project-asset")
+            self.assertEqual(entry["license"], "MIT")
+            self.assertTrue(entry["role"])
+            self.assertTrue(entry["licenseEvidence"])
+        self.assertNotIn("colors", actual)
+        self.assertNotIn("colors.theme", actual)
+
+        metadata = json.loads(
+            (style_root / "metadata.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(metadata["X-Plasma-API"], "5.0")
+        plugin = metadata["KPlugin"]
+        self.assertEqual(plugin["Id"], PLASMA_STYLE_IDENTIFIER)
+        self.assertEqual(plugin["Name"], "Dark Forest")
+        self.assertEqual(plugin["License"], "MIT")
+        self.assertTrue(plugin["Version"])
+        self.assertIs(plugin["EnabledByDefault"], True)
+        self.assertIn("native KWin blur", plugin["Description"])
+
+        import configparser
+
+        plasmarc = configparser.ConfigParser(interpolation=None)
+        plasmarc.read_string((style_root / "plasmarc").read_text(encoding="utf-8"))
+        self.assertEqual(plasmarc["BlurBehindEffect"]["enabled"], "true")
+        self.assertEqual(plasmarc["AdaptiveTransparency"]["enabled"], "true")
+        self.assertNotIn("Wallpaper", plasmarc.sections())
+        self.assertNotIn("ContrastEffect", plasmarc.sections())
+
+        allowed_classes = {
+            "ColorScheme-Background",
+            "ColorScheme-Text",
+            "ColorScheme-ViewBackground",
+            "ColorScheme-ViewText",
+            "ColorScheme-TooltipBackground",
+            "ColorScheme-TooltipText",
+            "ColorScheme-ButtonBackground",
+            "ColorScheme-ButtonText",
+            "ColorScheme-Highlight",
+            "ColorScheme-HighlightedText",
+            "ColorScheme-ButtonFocus",
+            "ColorScheme-ButtonHover",
+            "ColorScheme-ViewFocus",
+            "ColorScheme-ViewHover",
+            "ColorScheme-Frame",
+        }
+        svg_files = sorted(style_root.rglob("*.svg"))
+        self.assertEqual(len(svg_files), 33)
+        svg_roots = {}
+        for path in svg_files:
+            text = path.read_text(encoding="utf-8")
+            rel = path.relative_to(style_root).as_posix()
+            self.assertNotIn("/home/", text, rel)
+            self.assertNotIn("/tmp/", text, rel)
+            self.assertNotRegex(
+                text,
+                r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+                rel,
+            )
+            root = ET.fromstring(text)
+            svg_roots[rel] = root
+            ns = "{http://www.w3.org/2000/svg}"
+            styles = [el for el in root.iter(ns + "style")]
+            self.assertEqual(len(styles), 1, rel)
+            self.assertEqual(styles[0].attrib.get("id"), "current-color-scheme", rel)
+            self.assertEqual((styles[0].text or "").strip(), "", rel)
+            classes = set(re.findall(r'class="([^"]+)"', text))
+            self.assertTrue(classes, rel)
+            self.assertTrue(classes.issubset(allowed_classes), (rel, classes - allowed_classes))
+            self.assertIn('class="ColorScheme-', text, rel)
+            self.assertIn("currentColor", text, rel)
+            # Only opaque black is allowed as a literal SVG color (mask geometry
+            # and invisible hint placeholders); palette RGB values are never
+            # hardcoded in the package.
+            literal_colors = {
+                value.lower()
+                for value in re.findall(r"#[0-9a-fA-F]{3,8}\b", text)
+            }
+            self.assertTrue(
+                literal_colors.issubset({"#000000"}),
+                (rel, literal_colors),
+            )
+            self.assertNotIn("Breeze", text, rel)
+            self.assertNotIn("inkscape", text.lower(), rel)
+
+        ids_by_file = {}
+        for rel, root in svg_roots.items():
+            ids_by_file[rel] = {
+                el.attrib["id"] for el in root.iter() if "id" in el.attrib
+            }
+
+        # Native blur masks are present on every compositor-blurred surface
+        # family (dialogs, panels, tooltips) and every opacity variant.
+        mask_parts = {
+            "topleft", "top", "topright", "left", "center",
+            "right", "bottomleft", "bottom", "bottomright",
+        }
+        for family in ("dialogs/background", "widgets/panel-background", "widgets/tooltip"):
+            for variant, opacity in (
+                ("", None),
+                ("translucent/", None),
+                ("solid/", "1"),
+                ("opaque/", "1"),
+            ):
+                rel = f"{variant}{family}.svg"
+                self.assertIn(rel, ids_by_file)
+                for part in mask_parts:
+                    self.assertIn(f"mask-{part}", ids_by_file[rel], (rel, part))
+                center = next(
+                    el for el in svg_roots[rel].iter()
+                    if el.attrib.get("id") == "mask-center"
+                )
+                rects = list(center)
+                self.assertEqual(len(rects), 1, rel)
+                self.assertEqual(rects[0].attrib.get("fill"), "#000000", rel)
+                self.assertEqual(rects[0].attrib.get("fill-opacity"), "1", rel)
+                for corner in ("mask-topleft", "mask-topright", "mask-bottomleft", "mask-bottomright"):
+                    group = next(
+                        el for el in svg_roots[rel].iter()
+                        if el.attrib.get("id") == corner
+                    )
+                    shape = list(group)[0]
+                    self.assertEqual(shape.tag.split("}")[-1], "path", (rel, corner))
+                    self.assertIn("A ", shape.attrib["d"], (rel, corner))
+                # Verify opaque/translucent fill opacity contract.
+                root = svg_roots[rel]
+                fills = [
+                    el.attrib.get("style", "")
+                    for el in root.iter()
+                    if "ColorScheme-" in el.attrib.get("class", "")
+                    and "fill-opacity:1" in el.attrib.get("style", "")
+                ]
+                if opacity == "1":
+                    self.assertTrue(fills, rel)
+        expected_opacities = {
+            "dialogs/background.svg": "0.92",
+            "translucent/dialogs/background.svg": "0.84",
+            "solid/dialogs/background.svg": "1",
+            "opaque/dialogs/background.svg": "1",
+            "widgets/panel-background.svg": "0.88",
+            "translucent/widgets/panel-background.svg": "0.82",
+            "solid/widgets/panel-background.svg": "1",
+            "opaque/widgets/panel-background.svg": "1",
+            "widgets/tooltip.svg": "0.92",
+            "translucent/widgets/tooltip.svg": "0.86",
+            "solid/widgets/tooltip.svg": "1",
+            "opaque/widgets/tooltip.svg": "1",
+            "widgets/background.svg": "0.92",
+            "translucent/widgets/background.svg": "0.86",
+            "solid/widgets/background.svg": "1",
+            "opaque/widgets/background.svg": "1",
+        }
+        for rel, opacity in expected_opacities.items():
+            text = (style_root / rel).read_text(encoding="utf-8")
+            self.assertIn(f"fill-opacity:{opacity}", text, rel)
+
+        # Hint margins preserve panel/Kickoff/PlasmaComponents layout metrics.
+        def hint_size(rel, element_id, attr):
+            root = svg_roots[rel]
+            for el in root.iter():
+                if el.attrib.get("id") == element_id:
+                    return el.attrib.get(attr)
+            self.fail(f"missing {element_id} in {rel}")
+
+        self.assertEqual(hint_size("widgets/panel-background.svg", "hint-top-margin", "height"), "4")
+        self.assertEqual(hint_size("widgets/panel-background.svg", "hint-left-margin", "width"), "4")
+        self.assertEqual(hint_size("widgets/panel-background.svg", "thick-hint-top-margin", "height"), "8")
+        self.assertEqual(hint_size("widgets/panel-background.svg", "thick-hint-left-margin", "width"), "8")
+        self.assertIn("thick-center", ids_by_file["widgets/panel-background.svg"])
+        self.assertEqual(hint_size("dialogs/background.svg", "hint-top-margin", "height"), "8")
+        self.assertEqual(hint_size("widgets/tooltip.svg", "hint-top-margin", "height"), "8")
+        self.assertEqual(hint_size("widgets/background.svg", "hint-top-margin", "height"), "14")
+        self.assertEqual(hint_size("widgets/listitem.svg", "normal-hint-top-margin", "height"), "6")
+        self.assertEqual(hint_size("widgets/button.svg", "normal-hint-top-margin", "height"), "6")
+        self.assertEqual(hint_size("widgets/lineedit.svg", "base-hint-top-margin", "height"), "6")
+        self.assertEqual(hint_size("widgets/viewitem.svg", "normal-hint-top-margin", "height"), "5")
+
+        # Transparent shadow prefixes must exist so FrameSvg does not fall back
+        # to the visible surface when QML requests a shadow frame.
+        for rel, prefixes in (
+            ("widgets/button.svg", ("hover", "focus", "toolbutton-hover", "toolbutton-pressed", "toolbutton-focus", "shadow", "focus-background")),
+            ("widgets/tooltip.svg", ("shadow",)),
+            ("solid/widgets/tooltip.svg", ("shadow",)),
+            ("translucent/widgets/tooltip.svg", ("shadow",)),
+            ("widgets/background.svg", ("shadow",)),
+            ("translucent/widgets/background.svg", ("shadow",)),
+            ("solid/widgets/background.svg", ("shadow",)),
+        ):
+            for prefix in prefixes:
+                self.assertIn(f"{prefix}-center", ids_by_file[rel], (rel, prefix))
+                self.assertIn(f"{prefix}-topleft", ids_by_file[rel], (rel, prefix))
+            root = svg_roots[rel]
+            shadow_center = next(
+                el for el in root.iter()
+                if el.attrib.get("id") == "shadow-center"
+            )
+            shadow_text = ET.tostring(shadow_center, encoding="unicode")
+            self.assertNotIn("currentColor", shadow_text, rel)
+            self.assertNotIn("#000000", shadow_text, rel)
+
+        # Heading frame is transparent with a single 1 px separator line.
+        heading_text = (style_root / "widgets/plasmoidheading.svg").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("fill:currentColor", heading_text)
+        self.assertIn("stroke:currentColor", heading_text)
+        self.assertIn("stroke-opacity:0.12", heading_text)
+        self.assertIn('id="header-bottom"', heading_text)
+        self.assertIn('id="footer-top"', heading_text)
+        self.assertEqual(hint_size("widgets/plasmoidheading.svg", "header-hint-top-margin", "height"), "6")
+
+        # Controls required by Kickoff, tray/overflow, calendar/clock,
+        # notifications/history and widget configuration popups.
+        control_expectations = {
+            "widgets/button.svg": (
+                "normal-center", "hover-center", "pressed-center",
+                "focus-center", "toolbutton-hover-center",
+                "toolbutton-pressed-center", "toolbutton-focus-center",
+                "focus-background-center",
+            ),
+            "widgets/lineedit.svg": (
+                "base-center", "hover-center", "focus-center",
+                "focusframe-center",
+            ),
+            "widgets/viewitem.svg": (
+                "normal-center", "hover-center", "selected-center",
+                "selected+hover-center",
+            ),
+            "widgets/listitem.svg": (
+                "normal-center", "hover-center", "pressed-center",
+                "section-center", "separator",
+            ),
+            "widgets/scrollbar.svg": (
+                "slider-center", "mouseover-slider-center",
+                "background-vertical-center", "background-horizontal-center",
+                "hint-scrollbar-size",
+            ),
+            "widgets/tabbar.svg": (
+                "north-active-tab-center", "south-active-tab-center",
+                "east-active-tab-center", "west-active-tab-center",
+            ),
+            "widgets/frame.svg": (
+                "plain-center", "raised-center", "sunken-center",
+            ),
+            "widgets/bar_meter_horizontal.svg": (
+                "bar-active-center", "bar-inactive-center", "hint-bar-size",
+            ),
+            "widgets/slider.svg": (
+                "groove-center", "groove-highlight-center",
+                "horizontal-slider-handle", "vertical-slider-handle",
+                "horizontal-slider-hover", "vertical-slider-hover",
+                "horizontal-slider-focus", "vertical-slider-focus",
+                "horizontal-slider-shadow", "vertical-slider-shadow",
+                "hint-handle-size",
+            ),
+            "widgets/switch.svg": (
+                "inactive-left", "inactive-center", "inactive-right",
+                "active-left", "active-center", "active-right",
+                "handle", "handle-hover", "handle-pressed",
+                "handle-focus", "handle-shadow", "hint-bar-size",
+            ),
+            "widgets/actionbutton.svg": (
+                "normal", "hover", "pressed", "focus", "shadow",
+            ),
+            "widgets/arrows.svg": (
+                "up-arrow", "down-arrow", "left-arrow", "right-arrow",
+            ),
+            "widgets/checkmarks.svg": ("checkbox", "radiobutton"),
+            "widgets/radiobutton.svg": (
+                "normal", "shadow", "checked", "hover", "focus",
+                "symbol", "hint-size",
+            ),
+            "widgets/line.svg": ("horizontal-line", "vertical-line"),
+            "dialogs/background.svg": ("center", "topleft", "bottomright"),
+            "widgets/panel-background.svg": ("center", "topleft", "bottomright"),
+            "widgets/tooltip.svg": ("center", "topleft", "bottomright"),
+            "widgets/background.svg": ("center", "topleft", "bottomright"),
+            "widgets/translucentbackground.svg": ("center", "topleft", "bottomright"),
+        }
+        for rel, expected_ids in control_expectations.items():
+            for element_id in expected_ids:
+                self.assertIn(element_id, ids_by_file[rel], (rel, element_id))
+        self.assertIn(
+            "hint-focus-over-base",
+            ids_by_file["widgets/lineedit.svg"],
+        )
+        self.assertEqual(
+            hint_size("widgets/scrollbar.svg", "hint-scrollbar-size", "width"), "6"
+        )
+        self.assertEqual(
+            hint_size("widgets/scrollbar.svg", "hint-scrollbar-size", "height"), "6"
+        )
+        self.assertEqual(
+            hint_size("widgets/bar_meter_horizontal.svg", "hint-bar-size", "height"), "6"
+        )
+        self.assertEqual(
+            hint_size("widgets/switch.svg", "hint-bar-size", "width"), "38"
+        )
+        self.assertEqual(
+            hint_size("widgets/switch.svg", "hint-bar-size", "height"), "16"
+        )
+        self.assertEqual(
+            hint_size("widgets/slider.svg", "hint-handle-size", "width"), "18"
+        )
+        self.assertEqual(
+            hint_size("widgets/radiobutton.svg", "hint-size", "width"), "16"
+        )
+        # Mask-corner slice element geometry: corners are rounded arcs; the
+        # center is full-area black so KSvg extracts a rounded QRegion.
+        dialog_root = svg_roots["dialogs/background.svg"]
+        pan = {
+            el.attrib.get("id"): el for el in dialog_root.iter()
+            if "id" in el.attrib
+        }
+        self.assertEqual(pan["mask-topleft"][0].attrib["d"].split()[0], "M")
+        self.assertIn("A 12,12", pan["mask-topleft"][0].attrib["d"])
+        self.assertIn("A 12,12", pan["mask-bottomright"][0].attrib["d"])
+        self.assertEqual(pan["mask-center"][0].attrib["fill"], "#000000")
+        self.assertEqual(pan["mask-center"][0].attrib["width"], "133")
+
+        readme = (style_root / "README.md").read_text(encoding="utf-8")
+        for term in (
+            "Dark Forest Plasma Style",
+            "X-Plasma-API",
+            "12 px rounded corners",
+            "ColorScheme-*",
+            "No `colors` file",
+            "BlurBehindEffect",
+            "AdaptiveTransparency",
+            "KWindowEffects::enableBlurBehind",
+            "widgets/background` (PlasmaComponents",
+            "do not pass a blur region",
+            "Unbundled Plasma Style assets",
+            "default` fallback style",
+            "no copied Breeze",
+            "MIT license",
+        ):
+            self.assertIn(term, readme)
+        for forbidden in ("/home/", "/tmp/", "Ant-Dark"):
+            self.assertNotIn(forbidden, readme)
 
 
 if __name__ == "__main__":

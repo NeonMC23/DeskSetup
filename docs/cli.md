@@ -225,11 +225,13 @@ The `kde-appearance` domain is implemented in
 `tools/desksetup/domains/kde_appearance.py` and registered beside `topbar`. It
 uses `tools/desksetup/managed_resources.py` for a narrow managed set:
 
-- 69 managed regular files: the Forest KDE color scheme (1), the DarkForest
-  Aurorae window decoration files (9), the DarkForest-Graphite Xcursor theme
-  (`index.theme`, preserved upstream GNU GPL v3 `LICENSE`, and 47 Xcursor
-  shapes = 49), and the DarkForest-Colloid overlay (`index.theme` + nine
-  reviewed app SVG overrides derived from Colloid under GPL-3.0-or-later
+- 105 managed regular files: the Forest KDE color scheme (1), the DarkForest
+  Aurorae window decoration files (9), the original DarkForest Plasma Style
+  package (`plasma/desktoptheme/DarkForest`: metadata, plasmarc, README and 33
+  palette-aware SVGs with native blur masks = 36), the DarkForest-Graphite
+  Xcursor theme (`index.theme`, preserved upstream GNU GPL v3 `LICENSE`, and
+  47 Xcursor shapes = 49), and the DarkForest-Colloid overlay (`index.theme` +
+  nine reviewed app SVG overrides derived from Colloid under GPL-3.0-or-later
   provenance = 10);
 - 76 managed alias symlinks: 71 for DarkForest-Graphite cursors and 5 for
   DarkForest-Colloid application icon names;
@@ -311,9 +313,11 @@ using `tools/desksetup/managed_resources.py` for nine reviewed portable keys:
 - 4 DarkForest-compatible decoration keys in
   `kwinrc [org.kde.kdecoration2]` (`BorderSize`, `BorderSizeAuto`,
   `ButtonsOnLeft`, `ButtonsOnRight`);
-- 1 built-in Plasma style selection in `plasmarc [Theme] name=default`;
+- 1 managed Plasma style selection in `plasmarc [Theme] name=DarkForest`,
+  selecting the `kde-appearance`-owned original DarkForest Plasma Style;
 - 0 managed files; external `kwin`, `plasma-workspace`, and `libplasma`
-  components remain non-bundled LGPL prerequisites.
+  components remain non-bundled LGPL prerequisites (long-tail Plasma assets
+  fall back to the distribution `default` style).
 
 No panels/widgets/activities, display/GPU state, hardware/input device tuning,
 wallpaper paths, fonts/font rendering, locale, bookmarks/history, sessions,

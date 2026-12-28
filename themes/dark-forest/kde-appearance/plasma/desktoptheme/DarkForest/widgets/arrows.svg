@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="88" viewBox="0 0 16 88">
+<style id="current-color-scheme" type="text/css"></style>
+<g id="down-arrow"><rect x="0" y="0" width="16" height="16" fill="none" stroke="none"/><path d="M 4,6 L 8,10 L 12,6" class="ColorScheme-ButtonText" style="fill:none;stroke:currentColor;stroke-opacity:0.85;stroke-width:1.8;stroke-linecap:butt;stroke-linejoin:round"/></g>
+<g id="up-arrow"><rect x="0" y="22" width="16" height="16" fill="none" stroke="none"/><path d="M 4,32 L 8,28 L 12,32" class="ColorScheme-ButtonText" style="fill:none;stroke:currentColor;stroke-opacity:0.85;stroke-width:1.8;stroke-linecap:butt;stroke-linejoin:round"/></g>
+<g id="left-arrow"><rect x="0" y="44" width="16" height="16" fill="none" stroke="none"/><path d="M 10,48 L 6,52 L 10,56" class="ColorScheme-ButtonText" style="fill:none;stroke:currentColor;stroke-opacity:0.85;stroke-width:1.8;stroke-linecap:butt;stroke-linejoin:round"/></g>
+<g id="right-arrow"><rect x="0" y="66" width="16" height="16" fill="none" stroke="none"/><path d="M 6,70 L 10,74 L 6,78" class="ColorScheme-ButtonText" style="fill:none;stroke:currentColor;stroke-opacity:0.85;stroke-width:1.8;stroke-linecap:butt;stroke-linejoin:round"/></g>
+</svg>

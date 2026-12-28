@@ -4,9 +4,10 @@
 
 Manages a deliberately narrow keys-only subset of portable KWin and Plasma
 settings: accepted built-in window effect flags, DarkForest-compatible
-decoration border/button keys, and the built-in default Plasma style selection.
-No files, panels, activities, hardware, wallpaper, fonts, or personal state are
-managed.
+decoration border/button keys, and the managed DarkForest Plasma style
+selection. No files, panels, activities, hardware, wallpaper, fonts, or
+personal state are managed; the Plasma Style assets are owned by
+kde-appearance.
 """
 
 from __future__ import annotations
@@ -47,7 +48,7 @@ KDE_PLASMA_DESCRIPTOR = DomainDescriptor(
     name="KDE / Plasma Settings",
     description=(
         "Reviewed portable KWin/Plasma settings subset: built-in effect flags, "
-        "decoration border/button layout, and default Plasma style selection"
+        "decoration border/button layout, and DarkForest Plasma style selection"
     ),
     capabilities=KDE_PLASMA_CAPABILITIES,
     expected_environment="Linux + KDE Plasma 6 (KWin 6.8+)",
@@ -62,7 +63,7 @@ EXPECTED_SETTINGS = {
     ("kwinrc", "org.kde.kdecoration2", "BorderSizeAuto"): "false",
     ("kwinrc", "org.kde.kdecoration2", "ButtonsOnLeft"): "",
     ("kwinrc", "org.kde.kdecoration2", "ButtonsOnRight"): "IAX",
-    ("plasmarc", "Theme", "name"): "default",
+    ("plasmarc", "Theme", "name"): "DarkForest",
 }
 ALLOWED_CONFIG_FILES = {"kwinrc", "plasmarc"}
 EXPECTED_PREREQUISITES = {

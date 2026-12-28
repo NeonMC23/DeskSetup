@@ -1,0 +1,18 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Dark Forest"
+            }
+        ],
+        "Category": "",
+        "Description": "Dark Forest Plasma Style: restrained translucent forest surfaces for Plasma 6 using native KWin blur and the active Forest color scheme.",
+        "EnabledByDefault": true,
+        "Id": "DarkForest",
+        "License": "MIT",
+        "Name": "Dark Forest",
+        "Version": "1.0.0",
+        "Website": "https://kde.org/plasma-desktop/"
+    },
+    "X-Plasma-API": "5.0"
+}

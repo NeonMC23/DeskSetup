@@ -4,10 +4,10 @@
   "domain": "kde-appearance",
   "hashAlgorithm": "sha256",
   "name": "Dark Forest KDE Appearance",
-  "description": "Narrow, reviewed KDE appearance subset: Forest color scheme, DarkForest Aurorae theme, Dark Forest-adapted Graphite Xcursor theme with bundled build sources, targeted DarkForest-Colloid application icon overlay, and appearance selection keys.",
+  "description": "Narrow, reviewed KDE appearance subset: Forest color scheme, DarkForest Aurorae theme, original Dark Forest Plasma Style with native blur masks, Dark Forest-adapted Graphite Xcursor theme with bundled build sources, targeted DarkForest-Colloid application icon overlay, and appearance selection keys.",
   "license": "MIT",
   "provenance": {
-    "summary": "Repository-bundled assets are original Dark Forest project resources, the GPL-3.0-only DarkForest-Graphite Xcursor theme adapted from vinceliuice/Graphite-cursors (KDE Store content 1651517) with complete adapted SVG/config source plus original MIT build helper, and nine targeted DarkForest-Colloid application icon overrides derived from the GPL-3.0-or-later Colloid Green Everforest base theme. Colloid-Green-Everforest-Dark remains externally installed and inherited; its packages and files are not modified.",
+    "summary": "Repository-bundled assets are original Dark Forest project resources: the Forest color scheme, DarkForest Aurorae decoration, the original DarkForest Plasma Style package (palette-aware SVG surfaces and controls with nine-slice masks for native KWin blur), the GPL-3.0-only DarkForest-Graphite Xcursor theme adapted from vinceliuice/Graphite-cursors (KDE Store content 1651517) with complete adapted SVG/config source plus original MIT build helper, and nine targeted DarkForest-Colloid application icon overrides derived from the GPL-3.0-or-later Colloid Green Everforest base theme. Colloid-Green-Everforest-Dark remains externally installed and inherited; its packages and files are not modified. The DarkForest Plasma Style bundles no distribution Breeze assets and no colors file; KSvg derives colors from the active (Forest) KDE color scheme and resolves unbundled long-tail assets through the installed default fallback style.",
     "bundledThirdParty": [
       {
         "id": "graphite-dark-forest-cursors",
@@ -33,7 +33,9 @@
       "Unmodified bulk Colloid icon asset trees beyond the nine reviewed overlay derivatives",
       "Other Graphite cursor variants (light, nord, light-nord), previews, and unrelated upstream assets",
       "Third-party color schemes and Aurorae themes installed locally",
-      "Fonts, wallpaper, Plasma panels/widgets/activities, and full KDE configuration files"
+      "Fonts, wallpaper, Plasma panels/widgets/activities, and full KDE configuration files",
+      "Distribution Breeze Plasma Style assets and unbundled long-tail Plasma Style elements (resolved through native fallback)",
+      "Live Plasma Style config files, panel/applet layouts, and runtime theme state"
     ],
     "derivedOverlay": {
       "id": "colloid-dark-forest-overlay",
@@ -51,7 +53,8 @@
   "ownedDirectories": [
     "aurorae/themes/DarkForest",
     "icons/DarkForest-Colloid",
-    "icons/DarkForest-Graphite"
+    "icons/DarkForest-Graphite",
+    "plasma/desktoptheme/DarkForest"
   ],
   "prerequisites": [
     {
@@ -758,6 +761,366 @@
       "licenseEvidence": "Adapted from vinceliuice/Graphite-cursors source commit 0249b10b36d30746f08fcb925d456fedb3c54b9d (KDE Store content 1651517; GPL-3.0-only, upstream LICENSE sha256 605e9047a563c5c8396ffb18232aa4304ec56586aee537c45064c6fb425e44ad). Body #3a3f3a and outline #d5d8cd adapted for Dark Forest surfaces; geometry, silhouettes, hotspots, delays, animations, roles, and aliases preserved.",
       "sha256": "994ecbf80447e42d6900d5f3712085d3c85ff3b1fb19912400a11b4c5cd6ee5b",
       "size": 183
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/README.md",
+      "target": "plasma/desktoptheme/DarkForest/README.md",
+      "role": "Dark Forest Plasma Style visual specification, palette/blur/fallback notes, and provenance",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "432322b32be2633e77bc1e2e613ecb24f9f011c089f71291074891563d67032e",
+      "size": 4945
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/dialogs/background.svg",
+      "target": "plasma/desktoptheme/DarkForest/dialogs/background.svg",
+      "role": "PlasmaCore dialog/popup surface, standard 92%-opaque rounded variant with mask",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "675f180aee4b33ed909cf7029d9478dc8845a20a1c58f7187d9c1f505e9ff8a7",
+      "size": 4493
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/metadata.json",
+      "target": "plasma/desktoptheme/DarkForest/metadata.json",
+      "role": "Plasma Style package metadata (KPlugin, X-Plasma-API 5.0, MIT)",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "d8460c231e529e644c9b9b6a0d84ffe9d6feccc5e087ce2b9a507cbfa0d9d855",
+      "size": 539
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/opaque/dialogs/background.svg",
+      "target": "plasma/desktoptheme/DarkForest/opaque/dialogs/background.svg",
+      "role": "Opaque legacy dialog/popup surface variant",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "73c8351f90e58a4a07e2bda1c36d333dd4752e1c52267abb2d31132615772377",
+      "size": 4466
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/opaque/widgets/background.svg",
+      "target": "plasma/desktoptheme/DarkForest/opaque/widgets/background.svg",
+      "role": "Opaque legacy PlasmaComponents background variant",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "7c2d7882db4a1fd92606902e09231df5821def837a13de546fcef31e98536f3f",
+      "size": 4796
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/opaque/widgets/panel-background.svg",
+      "target": "plasma/desktoptheme/DarkForest/opaque/widgets/panel-background.svg",
+      "role": "Opaque legacy panel/dock background variant",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "bb0557b18e23660172378a54dcb61b1683a20c20a1352db8525f366e193b169e",
+      "size": 5026
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/opaque/widgets/tooltip.svg",
+      "target": "plasma/desktoptheme/DarkForest/opaque/widgets/tooltip.svg",
+      "role": "Opaque legacy tooltip surface variant",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "1354a9efc0dcdad673bdfcbf3676f77de8431f61e5d89bd9da9d3ae257996b07",
+      "size": 5880
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/plasmarc",
+      "target": "plasma/desktoptheme/DarkForest/plasmarc",
+      "role": "Plasma Style compositor behavior: native BlurBehindEffect and AdaptiveTransparency enabled",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "22c1beb1fb5968daf303c1126452214a9ca386d0575ca8a3707c93bf63cac6f6",
+      "size": 69
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/solid/dialogs/background.svg",
+      "target": "plasma/desktoptheme/DarkForest/solid/dialogs/background.svg",
+      "role": "Opaque PlasmaCore dialog/popup surface for solid background hints",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "73c8351f90e58a4a07e2bda1c36d333dd4752e1c52267abb2d31132615772377",
+      "size": 4466
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/solid/widgets/background.svg",
+      "target": "plasma/desktoptheme/DarkForest/solid/widgets/background.svg",
+      "role": "Opaque PlasmaComponents popup/dialog surface",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "7c2d7882db4a1fd92606902e09231df5821def837a13de546fcef31e98536f3f",
+      "size": 4796
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/solid/widgets/panel-background.svg",
+      "target": "plasma/desktoptheme/DarkForest/solid/widgets/panel-background.svg",
+      "role": "Opaque panel/dock background for solid/adaptive opaque mode",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "bb0557b18e23660172378a54dcb61b1683a20c20a1352db8525f366e193b169e",
+      "size": 5026
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/solid/widgets/tooltip.svg",
+      "target": "plasma/desktoptheme/DarkForest/solid/widgets/tooltip.svg",
+      "role": "Opaque tooltip and PlasmaComponents menu surface with transparent shadow placeholder",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "1354a9efc0dcdad673bdfcbf3676f77de8431f61e5d89bd9da9d3ae257996b07",
+      "size": 5880
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/translucent/dialogs/background.svg",
+      "target": "plasma/desktoptheme/DarkForest/translucent/dialogs/background.svg",
+      "role": "PlasmaCore dialog/popup surface selected by KSvg when KWin blur is active (84% fill, rounded mask)",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "d22a863d1a6b967cc15c068135aa4bdcb511c60079c064ff5c519da025c0eefc",
+      "size": 4493
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/translucent/widgets/background.svg",
+      "target": "plasma/desktoptheme/DarkForest/translucent/widgets/background.svg",
+      "role": "PlasmaComponents translucent popup/dialog surface (86% fill)",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "563e938ea4764fd12aeae859585f23bde2553b4d24040af1a6889f553383ec72",
+      "size": 4823
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/translucent/widgets/panel-background.svg",
+      "target": "plasma/desktoptheme/DarkForest/translucent/widgets/panel-background.svg",
+      "role": "Panel/dock background selected when KWin blur is active (82% fill, rounded mask)",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "6282d14427fa8da60ee7420c7be3ee7b60c6dff31fe5aa03d08fd6f1a06eb577",
+      "size": 5053
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/translucent/widgets/tooltip.svg",
+      "target": "plasma/desktoptheme/DarkForest/translucent/widgets/tooltip.svg",
+      "role": "Native tooltip surface selected when KWin blur is active (86% fill, rounded mask)",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "8079f90c94a5f6ec566c09ca7971d11bc216bb1388304bd68555638d808a97dd",
+      "size": 5907
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/actionbutton.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/actionbutton.svg",
+      "role": "Circular action button normal/hover/pressed/focus states",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "6c0ae8d61729032aaf703da3e691e7f2bde218fa6a93af26cab251db5e37430b",
+      "size": 1279
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/arrows.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/arrows.svg",
+      "role": "Palette-aware up/down/left/right chevron arrows",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "ab67419ef2da2df11057a6632db0fd771b5119749da690e40ecdb1f04d0abdbb",
+      "size": 1281
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/background.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/background.svg",
+      "role": "PlasmaComponents popup/dialog/drawer surface (92% fill, 14 px margins, shadow placeholder)",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "df95096a4cfe7b9dabae2e9cd128e17fe339217602e4963e3536ee73a138d815",
+      "size": 4823
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/bar_meter_horizontal.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/bar_meter_horizontal.svg",
+      "role": "Rounded 6 px progress bar active/inactive frames with size hint",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "19abda49fbccbe68df9d9d6c8679a7f484cd701217383ccceba532dc0446c6af",
+      "size": 3710
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/button.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/button.svg",
+      "role": "Rounded 6 px button, toolbutton, checkbox base and focus/hover/pressed frames",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "3c10f23afe0207dc2a23a0edcfdd5a75c177eb80d0a60297f8b65a0b5ce09848",
+      "size": 26939
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/checkmarks.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/checkmarks.svg",
+      "role": "Palette-aware checkbox checkmark and compatibility radio dot",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "95fcf445366646eeceef8d245ee4b06d186479e9af9e9aa84c08ce94090221df",
+      "size": 596
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/frame.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/frame.svg",
+      "role": "Rounded plain/raised/sunken frame and group box surfaces",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "fa003a90fcf084e23599cc0edc269021607f37c01445e23d590a80c1f4a1bfd5",
+      "size": 9060
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/line.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/line.svg",
+      "role": "Palette-aware horizontal and vertical separator lines",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "41a54c851b29ac3629f48bec462b4f40c5a05eaa161c6bbfb85e998dc113574e",
+      "size": 458
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/lineedit.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/lineedit.svg",
+      "role": "Rounded 6 px line edit/search field base, hover, focus and focus frame",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "240629d893aade900e2882f72e56ea35da5a8f3edb835f7d10165ffc424eb869",
+      "size": 11667
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/listitem.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/listitem.svg",
+      "role": "List item backgrounds, section frame and separator line",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "b56b16013d15166d55459870ccd183dddf77767ff8021cae5ab3e4e275fc8b90",
+      "size": 10055
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/panel-background.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/panel-background.svg",
+      "role": "Panel/dock background with 12 px corners, Breeze-compatible margins, thick metrics and mask",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "002c65d718ee2df41c754c7092441f60adc72f62735ca3872e2e84fd67e5e32f",
+      "size": 5053
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/plasmoidheading.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/plasmoidheading.svg",
+      "role": "Transparent dialog header/footer frame with 1 px low-opacity separator",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "918545704915be0926ecdbe32138e862b7c8e894731704101b9694e2dcf0fc6f",
+      "size": 3891
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/radiobutton.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/radiobutton.svg",
+      "role": "Palette-aware radio button normal/checked/hover/focus/symbol elements",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "c67d46837c6d91e7114fc0989cdbed8604bf2ffea3320af8239e77df7cbf040f",
+      "size": 1683
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/scrollbar.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/scrollbar.svg",
+      "role": "Slim 6 px palette-aware scrollbar slider, hover, track and size hint",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "8c3e8c4112969637627ef7594f141def26b262d83f8330026a2a57613f714e98",
+      "size": 7843
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/slider.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/slider.svg",
+      "role": "Rounded slider groove/highlight frames and circular handle states",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "22178e6b7737234e825df3c7a1efa5ae83fb8390a6a1573ee241e447add33419",
+      "size": 5488
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/switch.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/switch.svg",
+      "role": "Pill switch active/inactive frames and circular handle states",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "2fe613488192d1b1512c0eea0099f710f3f8bfe854ea94bb3c1ed09c4feee683",
+      "size": 2269
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/tabbar.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/tabbar.svg",
+      "role": "Rounded active tab highlight chips for north/south/east/west edges",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "fc5922d8cbe80dfbaf33094a781a514889ee422e7d6db8d1efb45dcc5ba48dfe",
+      "size": 14041
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/tooltip.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/tooltip.svg",
+      "role": "Native tooltip surface (palette Tooltip background, 92% fill, rounded mask)",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "a82f723536805ba9be1110fb3b5e488a7a33d2663b676e5c3470fee0dcffef13",
+      "size": 5907
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/translucentbackground.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/translucentbackground.svg",
+      "role": "Translucent rounded Plasma background fallback surface",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "db5b60e9cbc4886d0c39763a177fcf020fa0e2a05dae81e180148a1596183a27",
+      "size": 4823
+    },
+    {
+      "source": "plasma/desktoptheme/DarkForest/widgets/viewitem.svg",
+      "target": "plasma/desktoptheme/DarkForest/widgets/viewitem.svg",
+      "role": "List/grid item highlight frames (normal, hover, selected, selected+hover)",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
+      "sha256": "4697ee87789b4bd31d4a3004b5157ea755c4581868dfcebd6d98f8d578a56363",
+      "size": 11644
     }
   ],
   "sources": [

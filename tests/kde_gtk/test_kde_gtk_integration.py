@@ -140,7 +140,7 @@ class KdeGtkIntegrationTests(unittest.TestCase):
             "ButtonsOnLeft",
             "ButtonsOnRight",
             "BorderSize",
-            "plasmarc [Theme] name=default",
+            "plasmarc [Theme] name=DarkForest",
             "org.freedesktop.appearance",
             "org.gnome.desktop.interface",
             "org.gnome.desktop.wm.preferences",
@@ -153,7 +153,7 @@ class KdeGtkIntegrationTests(unittest.TestCase):
             "Colloid-Green-Everforest-Dark",
             "DarkForest-Graphite",
             "Graphite-cursors",
-            "69/69",
+            "105/105",
             "76/76",
             "Google Sans",
             "ttf-hack",
@@ -240,7 +240,7 @@ class KdeGtkIntegrationTests(unittest.TestCase):
             target for target, owner in files_owner.items() if owner == "kde-appearance"
         }
         self.assertEqual(appearance_files, set(EXPECTED_APPEARANCE_TARGETS))
-        self.assertEqual(len(appearance_files), 69)
+        self.assertEqual(len(appearance_files), 105)
         appearance_symlinks = {
             target for target, owner in symlinks_owner.items() if owner == "kde-appearance"
         }

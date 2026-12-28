@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="157" height="134" viewBox="0 0 157 134">
+<style id="current-color-scheme" type="text/css"></style>
+
+<g id="topleft">
+<path d="M 0,12 L 0,12 A 12,12 0 0 1 12,0 L 12,0 L 12,12 Z" class="ColorScheme-Background" style="fill:currentColor;fill-opacity:0.92"/>
+<path d="M 0.5,12 L 0.5,12 A 11.5,11.5 0 0 1 12,0.5 L 12,0.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.14;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="topright">
+<path d="M 145,0 L 145,0 A 12,12 0 0 1 157,12 L 157,12 L 145,12 Z" class="ColorScheme-Background" style="fill:currentColor;fill-opacity:0.92"/>
+<path d="M 145,0.5 L 145,0.5 A 11.5,11.5 0 0 1 156.5,12 L 156.5,12" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.14;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="bottomleft">
+<path d="M 0,52 L 12,52 L 12,52 A 12,12 0 0 1 12,64 L 0,64 Z" class="ColorScheme-Background" style="fill:currentColor;fill-opacity:0.92"/>
+<path d="M 0.5,52 L 0.5,52 A 11.5,11.5 0 0 0 12,63.5 L 12,63.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.14;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="bottomright">
+<path d="M 145,52 L 157,52 L 157,52 A 12,12 0 0 1 145,64 L 145,64 Z" class="ColorScheme-Background" style="fill:currentColor;fill-opacity:0.92"/>
+<path d="M 156.5,52 L 156.5,52 A 11.5,11.5 0 0 1 145,63.5 L 145,63.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.14;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="top">
+<rect x="12" y="0" width="133" height="12" class="ColorScheme-Background" style="fill:currentColor;fill-opacity:0.92"/>
+<path d="M 12,0.5 L 145,0.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.14;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="bottom">
+<rect x="12" y="52" width="133" height="12" class="ColorScheme-Background" style="fill:currentColor;fill-opacity:0.92"/>
+<path d="M 12,63.5 L 145,63.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.14;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="left">
+<rect x="0" y="12" width="12" height="40" class="ColorScheme-Background" style="fill:currentColor;fill-opacity:0.92"/>
+<path d="M 0.5,12 L 0.5,52" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.14;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="right">
+<rect x="145" y="12" width="12" height="40" class="ColorScheme-Background" style="fill:currentColor;fill-opacity:0.92"/>
+<path d="M 156.5,12 L 156.5,52" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.14;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+</g>
+<g id="center">
+<rect x="12" y="12" width="133" height="40" class="ColorScheme-Background" style="fill:currentColor;fill-opacity:0.92"/>
+</g>
+<rect id="hint-top-margin" x="0" y="0" width="1" height="8" fill="#000000" fill-opacity="0.001"/>
+<rect id="hint-left-margin" x="0" y="0" width="8" height="1" fill="#000000" fill-opacity="0.001"/>
+<rect id="hint-right-margin" x="0" y="0" width="8" height="1" fill="#000000" fill-opacity="0.001"/>
+<rect id="hint-bottom-margin" x="0" y="0" width="1" height="8" fill="#000000" fill-opacity="0.001"/>
+<g id="mask-topleft"><path d="M 0,82 L 0,82 A 12,12 0 0 1 12,70 L 12,70 L 12,82 Z" fill="#000000" fill-opacity="1"/></g>
+<g id="mask-topright"><path d="M 145,70 L 145,70 A 12,12 0 0 1 157,82 L 157,82 L 145,82 Z" fill="#000000" fill-opacity="1"/></g>
+<g id="mask-bottomleft"><path d="M 0,122 L 12,122 L 12,122 A 12,12 0 0 1 12,134 L 0,134 Z" fill="#000000" fill-opacity="1"/></g>
+<g id="mask-bottomright"><path d="M 145,122 L 157,122 L 157,122 A 12,12 0 0 1 145,134 L 145,134 Z" fill="#000000" fill-opacity="1"/></g>
+<g id="mask-top"><rect x="12" y="70" width="133" height="12" fill="#000000" fill-opacity="1"/></g>
+<g id="mask-bottom"><rect x="12" y="122" width="133" height="12" fill="#000000" fill-opacity="1"/></g>
+<g id="mask-left"><rect x="0" y="82" width="12" height="40" fill="#000000" fill-opacity="1"/></g>
+<g id="mask-right"><rect x="145" y="82" width="12" height="40" fill="#000000" fill-opacity="1"/></g>
+<g id="mask-center"><rect x="12" y="82" width="133" height="40" fill="#000000" fill-opacity="1"/></g>
+</svg>

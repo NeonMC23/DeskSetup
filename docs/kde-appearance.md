@@ -11,12 +11,198 @@ icon-free hover-only semantic controls, squared maximized frames, restrained
 translucent surfaces and a real KWin blur mask. The targeted
 **DarkForest-Colloid** application icon overlay inheriting from the unchanged
 external `Colloid-Green-Everforest-Dark` base icon theme remains active and
-unchanged. Manual visual acceptance of the refined window decoration and the
-new cursor theme is pending.
+unchanged. On 2026-12-28 the domain also gained the original **DarkForest
+Plasma Style** package (`plasma/desktoptheme/DarkForest`, 36 original
+palette-aware SVG/metadata files with nine-slice `mask-*` regions for native
+KWin blur), selected by `kde-plasma` through `plasmarc [Theme]
+name=DarkForest`. Manual visual acceptance of the refined window decoration,
+the cursor theme, and the new Plasma Style is pending.
 
 The domain intentionally manages a narrow, reviewed subset of Dark Forest KDE
 appearance resources. It does not manage the whole Plasma desktop, panels,
 widgets, activities, fonts, wallpaper, or private user configuration.
+
+## DarkForest Plasma Style (2026-12-28)
+
+### Ownership and composition
+
+- Assets are owned by `kde-appearance` under the new owned directory
+  `plasma/desktoptheme/DarkForest` (target relative to the user data root,
+  default `~/.local/share/plasma/desktoptheme/DarkForest`): 36 regular files,
+  all original Dark Forest project assets under repository MIT (no bundled
+  Breeze/Ant-Dark/third-party theme files, no `colors` file, no copied live
+  config).
+- Selection is owned by `kde-plasma`: `plasmarc [Theme] name=DarkForest` is
+  the only Plasma Style key; the theme manager applies `kde-appearance` before
+  `kde-plasma` in the existing Dark Forest composition (`themes/dark-forest/theme.json`).
+- No QML overrides, global stylesheet/QSS hacks, Kvantum/Qt6ct/Panel Colorizer/
+  Better Blur DX, compositor hacks, or Top Bar/panel/widget/applet source
+  changes were introduced. Meta shortcut and `org.kde.plasma.kickoff` remain
+  untouched.
+
+### Package architecture and visual specification
+
+- `metadata.json`: `KPlugin.Id=DarkForest`, `Name=Dark Forest`, `License=MIT`,
+  `Version=1.0.0`, `EnabledByDefault=true`, and `X-Plasma-API=5.0`; verified
+  with `kpackagetool6 --type Plasma/Theme --show DarkForest` in isolation and
+  live `plasma-apply-desktoptheme --list-themes` (DarkForest is current).
+- `plasmarc`: `[BlurBehindEffect] enabled=true` and
+  `[AdaptiveTransparency] enabled=true` only; no `[ContrastEffect]` tint and
+  no `[Wallpaper]` override, so personal wallpaper configuration is preserved.
+- **Palette awareness**: no `colors` file is bundled and no palette RGB values
+  are hardcoded in any SVG. Every SVG contains an empty
+  `current-color-scheme` style element and uses `ColorScheme-*` classes with
+  `fill="currentColor"`/`stroke="currentColor"`; KSvg injects the active
+  (managed Forest) KDE color scheme at load time. Only opaque `#000000` is used
+  for mask geometry and invisible geometry placeholders.
+- **Surfaces**: 157×64 nine-slice frames with 12 px corners (matching Top Bar
+  `popupRadius=12` and refined Aurorae), palette-aware fill, 1 px
+  `ColorScheme-Text` outline, and controlled opacity:
+  - `dialogs/background`: 92% normal / 84% `translucent/` (blur active) / 100%
+    `solid/` and `opaque/`, content hint margins 8 px;
+  - `widgets/panel-background`: 88% / 82% translucent / 100% solid/opaque,
+    hint margins preserved at Breeze-compatible 4 px standard and 8 px `thick`
+    metrics so Top Bar/Dock panel thickness and applet margins do not shift;
+  - `widgets/tooltip`: 92% / 86% translucent / 100% solid/opaque using the
+    palette Tooltip background role, content hint margins 8 px;
+  - `widgets/background` (PlasmaComponents popups/dialogs/drawers): 92% / 86%
+    translucent / 100% solid/opaque, content hint margins 14 px matching Top
+    Bar `popupPadding`;
+  - `widgets/translucentbackground`: matching 84% translucent surface fallback.
+- **Headings**: `widgets/plasmoidheading` is a transparent `header`/`footer`
+  frame with only a 1 px `ColorScheme-Text` separator at 12% opacity, so
+  Kickoff/notifications/system tray/calendar headers share the dialog surface
+  instead of stacking a second opaque band.
+- **Controls**: `widgets/button` (6 px rounded normal/pressed/hover/focus,
+  `toolbutton-hover`, `toolbutton-pressed`, `toolbutton-focus`,
+  `focus-background`, transparent `shadow` placeholder), `widgets/lineedit`
+  (6 px base, hover, focus, focusframe and `hint-focus-over-base`),
+  `widgets/viewitem` (normal, hover, selected, selected+hover with restrained
+  Highlight tint), `widgets/listitem` (normal, hover, pressed, section,
+  separator), `widgets/scrollbar` (6 px `hint-scrollbar-size`, slim slider,
+  hover slider, vertical/horizontal tracks), `widgets/tabbar` (north/south/
+  east/west active-tab rounded chips), `widgets/frame` (plain/raised/sunken),
+  `widgets/bar_meter_horizontal` (6 px active/inactive progress frames),
+  `widgets/slider` (6 px groove/highlight, 18 px handles with hover/focus/
+  disabled shadow placeholder), `widgets/switch` (38×16 pill frames plus
+  handle states), `widgets/actionbutton` (circular normal/hover/pressed/focus
+  with shadow placeholder), `widgets/arrows` (up/down/left/right chevrons),
+  `widgets/checkmarks` (checkbox checkmark plus compatibility radio dot),
+  `widgets/radiobutton` (16 px normal/shadow/checked/hover/focus/symbol),
+  and `widgets/line` (3×1 horizontal, 1×3 vertical separator).
+
+### Real native blur, masks, and fallbacks
+
+- No fake blur image, pre-blurred bitmap, global style injection, or compositor
+  setting change is present. Every `dialogs/background`,
+  `widgets/panel-background`, and `widgets/tooltip` variant (base,
+  `translucent/`, `solid/`, `opaque/`) contains nine opaque black
+  `mask-topleft/top/topright/left/center/right/bottomleft/bottom/bottomright`
+  slices matching the rounded outer silhouette.
+- PlasmaCore `Dialog`/`AppletPopup` (`DialogPrivate::updateTheme`) and
+  `PanelView::updateMask` pass that `FrameSvg::mask()` region to KWin's native
+  Blur effect through `KWindowEffects::enableBlurBehind`, with
+  `DialogBackground` and the `widgets/background` popup layer using the
+  selected surface. When Plasma's Wayland background-effect capability reports
+  blur, KSvg selects `translucent/`; otherwise it uses the base 92%/88%
+  assets. `solid/` and `opaque/` are fully opaque for opaque panel mode and
+  solid popup requests.
+- Covered live surfaces: Meta launcher (`org.kde.plasma.kickoff` AppletPopup
+  and Kickoff controls/tabs/search/list/grid/scrollbar), panel and floating
+  Dock backgrounds, system tray overflow and applet popups, Calendar/Weather
+  Top Bar popups, native calendar/clock popup, notifications/history and
+  popup notifications, widget configuration dialogs (native Dialog and
+  containment overlays), PlasmaExtras/PlasmaComponents menus and context
+  menus, and tooltips.
+- Explicit limitation/fallback: `widgets/background` is used by
+  PlasmaComponents in-window `Popup`/`Dialog`/`Drawer` and containment config
+  overlays; QtQuick Popup windows do not pass a blur region to KWin, so no blur
+  is claimed for that path (it remains a rounded translucent surface). Native
+  `Dialog`/`AppletPopup`/panel windows receive real KWin blur.
+- Unbundled long-tail Plasma Style assets (calendar event glyphs, analog clock,
+  pager/tasks indicators, containment controls, action overlays, media
+  delegates, configuration icons, icon set, etc.) resolve through Plasma's
+  native `default` fallback style. Because DarkForest has no `colors` file,
+  fallback SVGs also receive the active Forest color scheme via KSvg; they are
+  documented as fallback, not claimed as Dark Forest artwork.
+
+### Validation, deployment, and recovery evidence
+
+- Automated validation: manifest and asset inventory (105 files, 76 symlinks,
+  142 repo-only cursor sources, 5 keys), SVG XML validity, empty
+  `current-color-scheme`/`ColorScheme-*` palette contract, no hardcoded palette
+  colors or personal paths/UUIDs, required surface/control elements and
+  prefixes, exact opacity contracts, Breeze-compatible panel/list/button/
+  lineedit/viewitem margins, `mask-*` slices and corner arcs, transparent
+  `shadow-*` placeholders, heading separator-only geometry, package metadata
+  and `plasmarc` flags, and fallback/blur documentation terms
+  (`test_15_darkforest_plasma_style_package_surfaces_palette_and_blur`).
+  Qt/KSvg rendering of every surface/state validated margins, rounded masks,
+  `hasMask` regions, and palette-derived colors (17-rect rounded QRegion for
+  320×200 frames; corner radii 12 px; 6 px controls).
+- Deployment through the Dark Forest theme manager:
+  `./desksetup --theme dark-forest --json` exited `0` with `ok: true`,
+  `status: applied`, transition `20261228T143201Z-28b1076a` at
+  `<state-root>/theme-manager/transitions/20261228T143201Z-28b1076a`
+  (applied `2026-12-28T14:32:02Z`; transition content digest
+  `aaf8201f5c5f8f394536ec95643be88d0f0dbc2f8ffdbfba4f43955832f8ce9f`).
+  `kde-appearance` created exactly 36 Plasma Style files (0 replacements,
+  0 removals, 150 unchanged, 0 conflicts) and verified `105/105` files,
+  `76/76` symlinks and `5/5` keys; package digest
+  `8eead98d762a51e23f0ca00d8fe5a44011c1a606122ffe8a4b9797a421928285`,
+  source manifest SHA-256
+  `e6b7265054cdc5032ee658bbfb2d39ab886fa415a461a4d8f971639b74f80c5f`.
+- Pre-change recovery point: `kde-appearance` backup
+  `20261228T143201Z-theme-pre-change-20261228T143201Z-28b1076a` contains 186
+  entries (105 files + 76 symlink states + 5 key states), content digest
+  `00d891356b53d3059120de99c9f2dbb0488d059faa169e30253bc2d8cc47af00`,
+  previous package digest
+  `f6874d3daf30b4f90048c8d37578f647677891b2ac54053f09f923aefe431a69`.
+  `verify --backup` passed; restore dry-run planned exactly 36 removals, 0
+  replacements, 0 creates, 150 unchanged and state removal, with no target
+  side effects. `kde-plasma` backup
+  `20261228T143201Z-theme-pre-change-20261228T143201Z-28b1076a` passed
+  verification (9/9 key states, content digest
+  `b57bcb9f995ae60e674655f5c14f213873a95bf803ffcc50e04f51327849a536`,
+  previous package digest
+  `4cdcfb7b703619bc9388037166b523d6ab6dda081123a794489cef9a9f8e960c`);
+  restore dry-run planned exactly 1 replacement (`plasmarc [Theme] name`)
+  and 8 unchanged keys.
+- Live verification after deployment: `kde-appearance` `installed` /
+  `managed-ok` with `105/105` files, `76/76` symlinks, `5/5` keys and
+  `updateAvailable: false` after rebuilding the canonical repository stage;
+  `kde-plasma` `installed` / `managed-ok` with `9/9` keys and
+  `updateAvailable: false`; all 36 installed Plasma Style files are
+  byte-identical to the repository. `plasmarc` is
+  `[Theme] name=DarkForest` with personal wallpaper keys preserved;
+  `plasma-apply-desktoptheme --list-themes` reports `DarkForest` as the current
+  theme. KWin's built-in `blur` effect remains loaded/active on OpenGL ES.
+- Runtime activation required no compositor restart, service restart, logout,
+  or shortcut change: Plasma's existing `plasmarc` config watcher picked up the
+  selected style live. `org.kde.plasma.kickoff` was opened for verification via
+  `org.kde.PlasmaShell.activateLauncherMenu` and closed again; its rendered
+  popup showed the DarkForest surface, 12 px rounded corners, search field,
+  active tab chip and list highlights. A temporary full-screen high-frequency
+  striped probe window behind the open Kickoff popup showed uniform dark
+  surface pixels inside the popup (`srgb(43–45,46–49,40–43)`) while the same
+  pixels outside the popup remained extreme sharp stripes
+  (`srgb(21,77,21)` vs `srgb(199,255,199)`), confirming real KWin blur through
+  the native popup path; the probe window and launcher were closed afterward.
+  This is technical verification only; aesthetic acceptance by the user is
+  pending and is not claimed here.
+- Neighboring domains: `topbar` (45/45) and `ghostty` (1/1) were unchanged and
+  verified; `dock` remained applied with only its known non-bit-reproducible
+  generated plugin `.so` transactionally rebuilt. Pre-existing live drift in
+  `dolphin` (missing default-false `dolphinrc [General] LockPanels`) was
+  detected before the transition and repaired by the theme manager
+  (1 create, 0 replaces, 27 unchanged, 24/24 settings verified; effective
+  Dolphin behavior unchanged). `kwinrc`, `kdeglobals`,
+  `kcminputrc`, Aurorae files, Forest colors, Top Bar applets/sources, panel
+  layout/applets, wallpaper configuration, shortcut mapping
+  (`activate application launcher=Meta`), display/GPU, fonts, and Qt/GTK
+  styling domains were not edited by this work (KDE session services may
+  rewrite their own runtime files such as `kglobalshortcutsrc` during normal
+  operation; the Meta mapping remained intact).
 
 ## DarkForest Aurorae window decoration refinement (2026-12-28)
 
@@ -627,7 +813,7 @@ symlink target, origin, license/provenance note, reviewed config key, external
 prerequisite, and repo-only cursor `sources` inputs (hashes/sizes, not staged or
 installed).
 
-### Managed files (69)
+### Managed files (105)
 
 Targets are relative to the user data root (default `~/.local/share`, or
 `--target-root`). The original 10 Dark Forest files are:
@@ -644,6 +830,26 @@ Targets are relative to the user data root (default `~/.local/share`, or
 | `aurorae/DarkForest/metadata.json` | `aurorae/themes/DarkForest/metadata.json` | Aurorae KPlugin metadata |
 | `aurorae/DarkForest/minimize.svg` | `aurorae/themes/DarkForest/minimize.svg` | Minimize button artwork |
 | `aurorae/DarkForest/restore.svg` | `aurorae/themes/DarkForest/restore.svg` | Restore button artwork |
+
+
+The 36 DarkForest Plasma Style regular files map
+`plasma/desktoptheme/DarkForest/<path>` to the same target path:
+`metadata.json`, `plasmarc`, `README.md`, and 33 original SVGs:
+`dialogs/background.svg`, `translucent/dialogs/background.svg`,
+`solid/dialogs/background.svg`, `opaque/dialogs/background.svg`,
+`widgets/panel-background.svg`, `translucent/widgets/panel-background.svg`,
+`solid/widgets/panel-background.svg`, `opaque/widgets/panel-background.svg`,
+`widgets/tooltip.svg`, `translucent/widgets/tooltip.svg`,
+`solid/widgets/tooltip.svg`, `opaque/widgets/tooltip.svg`,
+`widgets/background.svg`, `translucent/widgets/background.svg`,
+`solid/widgets/background.svg`, `opaque/widgets/background.svg`,
+`widgets/translucentbackground.svg`, `widgets/plasmoidheading.svg`,
+`widgets/button.svg`, `widgets/lineedit.svg`, `widgets/viewitem.svg`,
+`widgets/listitem.svg`, `widgets/scrollbar.svg`, `widgets/tabbar.svg`,
+`widgets/frame.svg`, `widgets/bar_meter_horizontal.svg`,
+`widgets/slider.svg`, `widgets/switch.svg`, `widgets/actionbutton.svg`,
+`widgets/arrows.svg`, `widgets/checkmarks.svg`, `widgets/radiobutton.svg`,
+and `widgets/line.svg`.
 
 The 49 imported DarkForest Graphite regular files map
 `cursors/DarkForest-Graphite/<path>` to `icons/DarkForest-Graphite/<path>`:
@@ -699,10 +905,10 @@ Source paths above are relative to
 the user target.
 
 Explicitly owned directories for unmanaged-file reporting are
-`aurorae/themes/DarkForest`, `icons/DarkForest-Colloid`, and
-`icons/DarkForest-Graphite`. Other color schemes, icon themes, and cursor
-themes are unrelated user resources and are not considered part of this
-domain.
+`aurorae/themes/DarkForest`, `icons/DarkForest-Colloid`,
+`icons/DarkForest-Graphite`, and `plasma/desktoptheme/DarkForest`. Other color
+schemes, icon themes, cursor themes, and unmanaged Plasma styles are unrelated
+user resources and are not considered part of this domain.
 
 ### Managed KDE selection keys (5)
 
@@ -750,6 +956,12 @@ Colloid cursor prerequisite or asset is managed by this domain.
   metadata author label is `Neon`; the theme README states the artwork and
   configuration are original with no third-party theme files. Imported files
   are byte-for-byte copies of the owner-supplied local assets.
+- **DarkForest Plasma Style** — original Dark Forest SVG artwork, metadata,
+  `plasmarc`, and README generated from original geometry with no copied
+  Breeze or third-party theme files; package metadata declares `MIT` and the
+  manifest records each file under `original-dark-forest-project-asset` /
+  `MIT`. No `colors` file is bundled; colors derive from the managed Forest KDE
+  color scheme through KSvg `ColorScheme-*` classes.
 - **DarkForest Graphite cursors** — adapted from
   `vinceliuice/Graphite-cursors` (KDE Store content `1651517`; upstream source
   commit `0249b10b36d30746f08fcb925d456fedb3c54b9d`, release tag `2021-11-26`
@@ -914,8 +1126,9 @@ canonical ownership manifest. When multiple domains are selected, an explicit
   performed.
 - Failed deployment attempts rollback from the pre-operation backup. Interrupted
   deployments leave a journal that `status` reports and `recover` can restore.
-- Manifest validation enforces the exact 69-file/76-symlink/5-key scope, the
-  142 repo-only cursor source inputs, the external Colloid base icon
+- Manifest validation enforces the exact 105-file/76-symlink/5-key scope,
+  the 142 repo-only cursor source inputs, the original Plasma Style package
+  and required blur-mask surfaces, the external Colloid base icon
   prerequisite, the DarkForest-Graphite provenance/source/license metadata,
   and the DarkForest-Colloid overlay provenance/license metadata.
 
@@ -934,7 +1147,8 @@ python3 tests/topbar/lifecycle/test_topbar_lifecycle.py
 
 The KDE suite uses isolated temporary target/config/state/stage roots and covers
 manifest/licensing boundaries, DarkForest-Graphite provenance/source/Xcursor/
-alias/hotspot/animation/palette/contrast verification, source/stage tamper
+alias/hotspot/animation/palette/contrast verification, Plasma Style
+palette/mask/control/fallback validation, source/stage tamper
 detection, symlink and file lifecycle,
 status distinction, dry-run/conflict/adoption behavior, settings preservation,
 backup/verify/restore, update/no-op, automatic rollback, interrupted recovery,

@@ -4,10 +4,10 @@
   "domain": "kde-plasma",
   "hashAlgorithm": "sha256",
   "name": "Dark Forest KDE / Plasma Portable Settings",
-  "description": "Narrow reviewed portable subset of exact KWin and Plasma config keys; no files or machine-specific state.",
+  "description": "Narrow reviewed portable subset of exact KWin and Plasma config keys, including selection of the managed DarkForest Plasma Style owned by kde-appearance; no files or machine-specific state.",
   "license": "MIT",
   "provenance": {
-    "summary": "Declarative selection of nine reviewed portable KDE Plasma settings; KWin, Plasma components, and built-in theme/effect metadata remain external LGPL-licensed components and are never bundled.",
+    "summary": "Declarative selection of nine reviewed portable KDE Plasma settings, including the DarkForest Plasma Style selection whose assets are managed by kde-appearance; KWin, Plasma components, and built-in theme/effect metadata remain external LGPL-licensed components and are never bundled.",
     "excluded": [
       "Panel layouts, panel IDs, widget instances, applet configs, and panel runtime state",
       "Activities, activity UUIDs, virtual desktop layouts, tiling state, and screen mappings",
@@ -16,6 +16,7 @@
       "Personal paths, account identifiers, locale, bookmarks, recent files, history, and session state",
       "Window positions/geometry, wallpaper paths/slideshow state, and per-application rules",
       "Fonts, font rendering, global look-and-feel packages, and Qt/Kvantum/qt6ct styling frameworks",
+      "Plasma Style assets and long-tail fallback assets (managed by kde-appearance or supplied externally by the distribution)",
       "Full live KDE configuration files and configuration directories"
     ]
   },
@@ -43,7 +44,7 @@
       "license": "LGPL-2.0-or-later",
       "bundled": false,
       "managedAssets": false,
-      "purpose": "Plasma workspace consumes plasmarc style settings; not bundled or modified."
+      "purpose": "Plasma workspace consumes plasmarc style settings and renders the selected DarkForest Plasma Style; not bundled or modified."
     },
     {
       "id": "libplasma",
@@ -55,7 +56,7 @@
       "license": "LGPL-2.0-or-later",
       "bundled": false,
       "managedAssets": false,
-      "purpose": "Provides the distribution-owned default Plasma desktop theme referenced by plasmarc; theme assets are never bundled."
+      "purpose": "Provides the distribution-owned default Plasma Style fallback assets consumed when DarkForest omits long-tail elements; theme assets are never bundled by kde-plasma."
     }
   ],
   "files": [],
@@ -136,8 +137,8 @@
       "configFile": "plasmarc",
       "group": "Theme",
       "key": "name",
-      "value": "default",
-      "role": "Select the distribution-provided default Plasma desktop style",
+      "value": "DarkForest",
+      "role": "Select the managed DarkForest Plasma Style assets owned by kde-appearance",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     }

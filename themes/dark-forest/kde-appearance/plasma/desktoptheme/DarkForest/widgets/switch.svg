@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="38" height="178" viewBox="0 0 38 178">
+<style id="current-color-scheme" type="text/css"></style>
+<rect id="hint-bar-size" x="44" y="0" width="38" height="16" fill="#000000" fill-opacity="0.001"/>
+<g id="inactive-left"><path d="M 8,0 L 8,0 A 8,8 0 0 0 8,16 L 8,16 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.16"/></g>
+<g id="inactive-center"><rect x="8" y="0" width="22" height="16" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.16"/></g>
+<g id="inactive-right"><path d="M 30,0 L 30,0 A 8,8 0 0 1 30,16 L 30,16 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.16"/></g>
+<g id="active-left"><path d="M 8,24 L 8,24 A 8,8 0 0 0 8,40 L 8,40 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.8"/></g>
+<g id="active-center"><rect x="8" y="24" width="22" height="16" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.8"/></g>
+<g id="active-right"><path d="M 30,24 L 30,24 A 8,8 0 0 1 30,40 L 30,40 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.8"/></g>
+<g id="handle"><circle cx="10" cy="58" r="8" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.92"/><circle cx="10" cy="58" r="7.5" class="ColorScheme-ButtonBackground" style="fill:none;stroke:currentColor;stroke-opacity:0.35;stroke-width:1"/></g>
+<g id="handle-hover"><circle cx="10" cy="84" r="8" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.96"/><circle cx="10" cy="84" r="7.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.75;stroke-width:1"/></g>
+<g id="handle-pressed"><circle cx="10" cy="110" r="8" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.82"/><circle cx="10" cy="110" r="7.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.55;stroke-width:1"/></g>
+<g id="handle-focus"><circle cx="10" cy="136" r="8" fill="none" stroke="none"/><circle cx="10" cy="136" r="7.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.9;stroke-width:1.25"/></g>
+<g id="handle-shadow"><circle cx="10" cy="162" r="8" fill="none" stroke="none"/></g>
+</svg>
