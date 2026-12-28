@@ -61,8 +61,8 @@ class TopbarLicensingTests(unittest.TestCase):
         self.assertTrue(inv["license"]["ownerConfirmed"])
         self.assertTrue(inv["license"]["permissiveDerivativesAllowed"])
         self.assertTrue(inv["thirdPartyPolicy"]["repositoryLicenseDoesNotCoverThirdParty"])
-        self.assertFalse(inv["thirdPartyPolicy"]["thirdPartyMaterialDistributedInRepository"])
-        self.assertFalse(inv["thirdPartyPolicy"]["thirdPartyLicenseTextsCopied"])
+        self.assertTrue(inv["thirdPartyPolicy"]["thirdPartyMaterialDistributedInRepository"])
+        self.assertTrue(inv["thirdPartyPolicy"]["thirdPartyLicenseTextsCopied"])
         history = inv["historicalAudit"]
         self.assertEqual(history["milestone"], "milestone-2.1")
         self.assertEqual(history["commit"], "2042fde298b8730d02b405f577911dd5439b0e76")
@@ -181,7 +181,7 @@ class TopbarLicensingTests(unittest.TestCase):
             {
                 "plasma-runtime", "kde-frameworks", "qt6", "pipewire-stack",
                 "open-meteo", "colloid-icon-theme", "external-font-and-plasma-theme",
-                "python-runtime", "build-tools",
+                "python-runtime", "build-tools", "m3e-graphite-cursors",
             },
         )
         for dep in deps:
@@ -190,7 +190,12 @@ class TopbarLicensingTests(unittest.TestCase):
                 "usage", "distributedInRepository", "attributionObligations",
             ):
                 self.assertIn(key, dep, f"missing {key} in {dep.get('id')}")
-            self.assertFalse(dep["distributedInRepository"])
+            if dep["id"] == "m3e-graphite-cursors":
+                self.assertTrue(dep["distributedInRepository"])
+                self.assertIn("MIT", " ".join(dep["installedLicenseMetadata"]))
+                self.assertIn("M3E Cursor contributors", dep["attributionObligations"])
+            else:
+                self.assertFalse(dep["distributedInRepository"])
             self.assertTrue(dep["installedLicenseMetadata"])
             self.assertTrue(dep["attributionObligations"])
         categories = {dep["category"] for dep in deps}

@@ -44,9 +44,9 @@
   },
   "thirdPartyPolicy": {
     "repositoryLicenseDoesNotCoverThirdParty": true,
-    "thirdPartyMaterialDistributedInRepository": false,
-    "thirdPartyLicenseTextsCopied": false,
-    "notes": "System/runtime, external-service, and build-time dependencies are installed separately or accessed externally. They are not bundled, relicensed, or claimed as MIT-covered. Future binary redistribution requires separate review of upstream notices, source/relinking obligations, and attribution."
+    "thirdPartyMaterialDistributedInRepository": true,
+    "thirdPartyLicenseTextsCopied": true,
+    "notes": "System/runtime, external-service, and build-time dependencies are installed separately or accessed externally and are not bundled, relicensed, or claimed as MIT-covered. The reviewed exception is the M3E-Cursors v1.2.0 Graphite Xcursor theme (MIT, Copyright (c) 2026 M3E Cursor contributors), imported into KDE Appearance with its upstream LICENSE preserved and distributed under its own MIT notice; DeskSetup MIT does not relicense it. Future binary redistribution still requires separate review of upstream notices and dependency obligations."
   },
   "entries": [
     {
@@ -653,6 +653,20 @@
       "attributionObligations": "Build-time tools only; not bundled. Generated DFAudio staging binaries remain local and are not released; tool licenses are separate from repository MIT licensing.",
       "category": "build-time",
       "distributedInRepository": false
+    },
+    {
+      "id": "m3e-graphite-cursors",
+      "name": "M3E Graphite Xcursor theme (XDanfr/M3E-Cursors v1.2.0 release asset)",
+      "packages": [
+        "M3E-Graphite.tar.gz (release v1.2.0; bundled Xcursor resources)"
+      ],
+      "installedLicenseMetadata": [
+        "MIT (upstream LICENSE; Copyright (c) 2026 M3E Cursor contributors)"
+      ],
+      "usage": "Bundled Dark Forest Graphite dark cursor theme managed by kde-appearance (34 Xcursor shapes, 80 alias symlinks, index.theme, upstream LICENSE).",
+      "attributionObligations": "Bundled under upstream MIT License, Copyright (c) 2026 M3E Cursor contributors, with copyright/notice preserved in themes/dark-forest/kde-appearance/cursors/M3E-Graphite/LICENSE and installed as icons/M3E-Graphite/LICENSE. Repository MIT does not relicense upstream material; other M3E variants/platforms excluded.",
+      "category": "bundled-third-party-asset",
+      "distributedInRepository": true
     }
   ],
   "ownerDecisions": [

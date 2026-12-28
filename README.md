@@ -178,9 +178,11 @@ Six domains are genuinely supported today:
 - **Top Bar (`topbar`)** — preserves the existing ownership, checksum, conflict,
   backup, rollback, recovery, and manual-panel-integration safeguards.
 - **KDE Appearance (`kde-appearance`)** — manages a narrow reviewed subset:
-  Forest color scheme, DarkForest Aurorae decoration, and five explicit KDE
-  selection keys, with external Colloid icon/cursor packages kept as
-  non-bundled GPL prerequisites.
+  Forest color scheme, DarkForest Aurorae decoration, the bundled official
+  MIT-licensed M3E Graphite Xcursor theme (v1.2.0, 34 shapes + 80 alias
+  symlinks + upstream LICENSE), and five explicit KDE selection keys. The
+  Colloid Green Everforest Dark icon theme remains a non-bundled
+  `GPL-3.0-or-later` prerequisite; no Colloid cursor assets or defaults remain.
 - **Dolphin (`dolphin`)** — manages the original Dark Forest Dolphin QSS/icon
   assets, a portable QSS wrapper plus user-level desktop activation, and 24
   explicit `dolphinrc` display/view keys; bookmarks, sessions, per-directory
@@ -254,8 +256,13 @@ terms. The Ghostty configuration is a cleaned DeskSetup asset; its inline
 and Ghostty itself, Noto fonts and manually installed Iosevka NF remain
 external dependencies with their own (in Iosevka NF's case, unresolved)
 provenance/licensing. The excluded launcher SVG is not included and is not
-licensed under MIT. Colloid icon/cursor themes are external `GPL-3.0-or-later`
-packages, not repository assets. See [`docs/topbar-licensing.md`](docs/topbar-licensing.md),
+licensed under MIT. The imported M3E Graphite cursor Xcursor resources are
+bundled under their own upstream MIT license, with the upstream `LICENSE`
+preserved in `themes/dark-forest/kde-appearance/cursors/M3E-Graphite/LICENSE`.
+The Colloid Green Everforest Dark icon theme remains an external
+`GPL-3.0-or-later` package, not a repository asset; Colloid cursor management
+has been removed, though Colloid is not yet fully removable until the icon
+theme is handled later. See [`docs/topbar-licensing.md`](docs/topbar-licensing.md),
 [`docs/kde-appearance.md`](docs/kde-appearance.md), [`docs/dolphin.md`](docs/dolphin.md),
 [`docs/dock.md`](docs/dock.md) and [`docs/ghostty.md`](docs/ghostty.md) for scope,
 dependency notes, and remaining caveats.
@@ -273,9 +280,11 @@ dependency notes, and remaining caveats.
     integrated; see [`docs/topbar.md`](docs/topbar.md) and
     [`docs/topbar-lifecycle.md`](docs/topbar-lifecycle.md).
   - KDE Appearance manages the audited Forest color scheme, DarkForest Aurorae
-    decoration, and five explicit selection keys; it was deployed through the
-    global CLI on 2026-12-26 and visually accepted by the user (manual
-    acceptance evidence, current state only). See
+    decoration, bundled M3E Graphite cursor theme, and five explicit selection
+    keys; it was deployed through the global CLI on 2026-12-26 and visually
+    accepted by the user (manual acceptance evidence, current state only). On
+    2026-12-28 the Dark Forest theme manager replaced the cursor selection with
+    M3E Graphite while keeping the icon theme unchanged. See
     [`docs/kde-appearance.md`](docs/kde-appearance.md).
   - Dolphin manages the original Dark Forest QSS/icon assets, portable QSS
     wrapper/user desktop activation, and 24 explicit portable `dolphinrc`

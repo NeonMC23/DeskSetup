@@ -110,6 +110,12 @@ decisions in Milestone 2.2 supersede them as follows:
 - Third-party system assets encountered in the accepted environment (Colloid
   icon theme, system font, Plasma default theme) remain external prerequisites;
   their redistribution terms are not verified or granted by this repository.
+- Note (2026-12-28): the reviewed M3E-Cursors `v1.2.0` Graphite Xcursor theme
+  (MIT, `Copyright (c) 2026 M3E Cursor contributors`) was imported into
+  KDE Appearance for Dark Forest. Its upstream `LICENSE` notice is preserved in
+  the theme tree and installed with the theme. This is the only bundled
+  third-party material in the repository; the repository MIT grant does not
+  relicense it. The Colloid icon theme remains an external GPL prerequisite.
 
 ## 4. Component inventory summary
 
@@ -152,6 +158,7 @@ recorded as evidence, not legal advice.
 | PipeWire / WirePlumber / libpipewire | System/runtime + build-time | `MIT`, `LGPL-2.1-or-later` (`libpipewire` MIT) | DFAudio sink-monitor, SPA DSP headers, runtime linking | Installed separately; upstream notices/obligations apply to those components |
 | Open-Meteo | External service | Documented CC BY 4.0 for weather/place-search data in source | Forecast and geocoding requests | No data bundled; preserve “Weather data and place search by Open-Meteo.com” attribution in UI/docs |
 | Colloid Green Everforest Dark icon theme | System asset prerequisite | `GPL-3.0-or-later` (package metadata) | Accepted environment symbolic icon visuals | Not bundled; separate notice/redistribution review required if ever bundled |
+| M3E Graphite cursors (`M3E-Cursors v1.2.0`) | Bundled third-party asset (KDE Appearance) | `MIT` (`Copyright (c) 2026 M3E Cursor contributors`) | Dark Forest cursor theme; Xcursor shapes, aliases, `index.theme`, upstream `LICENSE` | Bundled with upstream MIT notice preserved; repository MIT does not relicense it; other variants/platforms excluded |
 | System Google Sans font / Plasma `default` theme assets | System asset prerequisite | Not established by repository evidence/package-owner query | Accepted typography and native Plasma popup/theme rendering | External environment state; terms unverified; keep out of repository unless separately reviewed |
 | Python runtime | Test runtime | `PSF-2.0` | Static tests and staging tool (stdlib only) | Tooling-time only; not bundled or required by installed applets |
 | GCC / pkgconf | Build-time | `GPL-3.0-or-later WITH GCC-exception-3.1`, `GFDL-1.3-or-later`, `ISC` | Compile staged DFAudio plugin; pkg-config flags | Build-time tools only; generated staging binaries remain local and are not released |
