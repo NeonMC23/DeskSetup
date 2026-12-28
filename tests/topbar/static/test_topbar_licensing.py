@@ -181,7 +181,7 @@ class TopbarLicensingTests(unittest.TestCase):
             {
                 "plasma-runtime", "kde-frameworks", "qt6", "pipewire-stack",
                 "open-meteo", "colloid-icon-theme", "external-font-and-plasma-theme",
-                "python-runtime", "build-tools", "m3e-graphite-cursors",
+                "python-runtime", "build-tools", "graphite-dark-forest-cursors",
                 "colloid-icon-overlay",
             },
         )
@@ -191,10 +191,11 @@ class TopbarLicensingTests(unittest.TestCase):
                 "usage", "distributedInRepository", "attributionObligations",
             ):
                 self.assertIn(key, dep, f"missing {key} in {dep.get('id')}")
-            if dep["id"] == "m3e-graphite-cursors":
+            if dep["id"] == "graphite-dark-forest-cursors":
                 self.assertTrue(dep["distributedInRepository"])
-                self.assertIn("MIT", " ".join(dep["installedLicenseMetadata"]))
-                self.assertIn("M3E Cursor contributors", dep["attributionObligations"])
+                self.assertIn("GPL-3.0-only", " ".join(dep["installedLicenseMetadata"]))
+                self.assertIn("Graphite-cursors", dep["attributionObligations"])
+                self.assertIn("GPL-3.0-only", dep["attributionObligations"])
             elif dep["id"] == "colloid-icon-overlay":
                 self.assertTrue(dep["distributedInRepository"])
                 self.assertIn("GPL-3.0-or-later", " ".join(dep["installedLicenseMetadata"]))

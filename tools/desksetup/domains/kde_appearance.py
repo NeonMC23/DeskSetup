@@ -4,7 +4,7 @@
 
 Manages a deliberately narrow, reviewed set of Dark Forest KDE appearance
 resources: the Forest color scheme, DarkForest Aurorae decoration files, the
-official MIT-licensed M3E Graphite Xcursor theme, a targeted DarkForest-Colloid
+Dark Forest-adapted Graphite Xcursor theme, a targeted DarkForest-Colloid
 application icon overlay inheriting from Colloid-Green-Everforest-Dark, and five
 explicit KDE config keys. The Colloid Green Everforest Dark base icon theme
 remains an external system prerequisite and is never modified in place.
@@ -48,147 +48,148 @@ KDE_APPEARANCE_DESCRIPTOR = DomainDescriptor(
     name="KDE Appearance",
     description=(
         "Reviewed Dark Forest KDE appearance subset: Forest color scheme, "
-        "DarkForest Aurorae theme, M3E Graphite cursors, and explicit selection keys"
+        "DarkForest Aurorae theme, DarkForest Graphite cursors, and explicit "
+        "selection keys"
     ),
     capabilities=KDE_APPEARANCE_CAPABILITIES,
     expected_environment="Linux + KDE Plasma 6",
 )
 
-M3E_CURSOR_IDENTIFIER = "M3E-Graphite"
-M3E_CURSOR_TARGET_DIR = "icons/M3E-Graphite"
-M3E_CURSOR_UPSTREAM = "https://github.com/XDanfr/M3E-Cursors"
-M3E_CURSOR_RELEASE = "v1.2.0"
-M3E_CURSOR_TAG_COMMIT = "0461b3ebe0381b5b446e14b4d6bef413240963b9"
-M3E_CURSOR_ASSET = "M3E-Graphite.tar.gz"
-M3E_CURSOR_ASSET_SHA256 = "9e5553a9f36185570734f5e7afee92ec66d66d115ea053f326bad41513499384"
-M3E_CURSOR_ORIGIN = "upstream-m3e-cursors-v1.2.0"
-M3E_CURSOR_SHAPES = {
-    'alias',
-    'cell',
-    'col-resize',
-    'context-menu',
-    'copy',
-    'crosshair',
-    'default',
-    'e-resize',
-    'ew-resize',
-    'grab',
-    'grabbing',
-    'help',
-    'move',
-    'n-resize',
-    'ne-resize',
-    'nesw-resize',
-    'not-allowed',
-    'ns-resize',
-    'nw-resize',
-    'nwse-resize',
-    'pencil',
-    'pointer',
-    'progress',
-    'row-resize',
-    's-resize',
-    'se-resize',
-    'sw-resize',
-    'text',
-    'up-arrow',
-    'vertical-text',
-    'w-resize',
-    'wait',
-    'zoom-in',
-    'zoom-out',
+CURSOR_IDENTIFIER = "DarkForest-Graphite"
+CURSOR_TARGET_DIR = "icons/DarkForest-Graphite"
+CURSOR_SOURCE_THEME_DIR = "cursors/DarkForest-Graphite"
+CURSOR_STORE_URL = "https://store.kde.org/p/1651517/"
+CURSOR_STORE_CONTENT_ID = "1651517"
+CURSOR_UPSTREAM = "https://github.com/vinceliuice/Graphite-cursors"
+CURSOR_RELEASE = "2021-11-26"
+CURSOR_TAG_COMMIT = "4d712ade52817b3970ae929f28beaf9301e922ee"
+CURSOR_SOURCE_COMMIT = "0249b10b36d30746f08fcb925d456fedb3c54b9d"
+CURSOR_ASSET = "Graphite-normal.tar.xz"
+CURSOR_ASSET_MD5 = "61812cdfeef32484f6c17f7a4f6c0067"
+CURSOR_ASSET_SHA256 = "4b05fc839066a22c2d1c154e4aa9ace11c0167d51dfc97b79a46ea34d5ad0e3a"
+CURSOR_LICENSE = "GPL-3.0-only"
+CURSOR_LICENSE_SHA256 = "605e9047a563c5c8396ffb18232aa4304ec56586aee537c45064c6fb425e44ad"
+CURSOR_ORIGIN = "adapted-upstream-graphite-cursors-0249b10"
+CURSOR_UPSTREAM_ORIGIN = "upstream-graphite-cursors-0249b10"
+CURSOR_BODY_COLOR = "#3a3f3a"
+CURSOR_OUTLINE_COLOR = "#d5d8cd"
+CURSOR_SHAPES = {
+    'alias', 'all-scroll', 'bottom_left_corner', 'bottom_right_corner', 'bottom_side',
+    'cell', 'center_ptr', 'col-resize', 'color-picker', 'context-menu', 'copy',
+    'crosshair', 'default', 'dnd-move', 'dnd-no-drop', 'down-arrow', 'draft', 'fleur',
+    'help', 'left-arrow', 'left_side', 'no-drop', 'not-allowed', 'openhand', 'pencil',
+    'pirate', 'pointer', 'progress', 'right-arrow', 'right_ptr', 'right_side',
+    'row-resize', 'size_bdiag', 'size_fdiag', 'size_hor', 'size_ver', 'text',
+    'top_left_corner', 'top_right_corner', 'top_side', 'up-arrow', 'vertical-text',
+    'wait', 'wayland-cursor', 'x-cursor', 'zoom-in', 'zoom-out',
 }
-M3E_CURSOR_ALIASES = {
+CURSOR_ANIMATED_SHAPES = {'progress', 'wait'}
+CURSOR_ANIMATION_FRAMES = 23
+CURSOR_SIZE_PIXELS = {24: 32, 30: 40, 36: 48, 48: 64}
+CURSOR_ALIASES = {
     '00000000000000020006000e7e9ffc3f': 'progress',
-    '00008160000006810000408080010102': 'ns-resize',
-    '028006030e0e7ebffc7f7070c0600140': 'ew-resize',
-    '03b6e0fcb3499374a867c041f52298f0': 'not-allowed',
-    '08ffe1cb5fe6fc01f906f1c063814ccf': 'copy',
+    '00008160000006810000408080010102': 'size_ver',
+    '03b6e0fcb3499374a867c041f52298f0': 'circle',
+    '08e8e1c95fe2fc01f976f1e063a24ccd': 'progress',
     '1081e37283d90000800003c07f3ef6bf': 'copy',
-    '14fef782d02440884392942c11205230': 'col-resize',
-    '2870a09082c103050810ffdffffe0204': 'row-resize',
     '3085a0e285430894940527032f8b26df': 'alias',
     '3ecb610c1bf2410f44200f48c40d3599': 'progress',
-    '4498f0e0c1937ffe01fd06f973665830': 'move',
+    '4498f0e0c1937ffe01fd06f973665830': 'dnd-move',
     '5c6cd98b3f3ebcb1f9c7f1c204630408': 'help',
     '6407b0e94181790501fd1e167b474872': 'copy',
     '640fb0e74195791501fd1ed57b41487f': 'alias',
-    '9081237383d90e509aa00f00170e968f': 'move',
+    '9081237383d90e509aa00f00170e968f': 'dnd-move',
     '9d800788f1b08800ae810202380a0822': 'pointer',
     'a2a266d0498c3104214a47bd64ab0fc8': 'alias',
-    'all-scroll': 'move',
     'arrow': 'default',
-    'bd_double_arrow': 'nwse-resize',
-    'bottom_left_corner': 'sw-resize',
-    'bottom_right_corner': 'se-resize',
-    'bottom_side': 's-resize',
-    'c7088f0f3e6c8088236ef8e1e3e70000': 'nwse-resize',
-    'center_ptr': 'up-arrow',
+    'b66166c04f8c3109214a4fbd64a50fc8': 'copy',
     'circle': 'not-allowed',
-    'closedhand': 'grabbing',
+    'closedhand': 'dnd-move',
     'cross': 'crosshair',
-    'cross_reverse': 'crosshair',
     'crossed_circle': 'not-allowed',
-    'd9ce0ab605698f320427677b8b5b0000': 'help',
-    'diamond_cross': 'crosshair',
+    'd9ce0ab605698f320427677b458ad60b': 'help',
     'dnd-copy': 'copy',
-    'dnd-link': 'alias',
-    'dnd-move': 'move',
-    'dnd-no-drop': 'not-allowed',
-    'dnd-none': 'grabbing',
-    'draft': 'pencil',
+    'dnd-none': 'dnd-move',
+    'e-resize': 'size_hor',
     'e29285e634086352946a0e7090d73106': 'pointer',
-    'fcf1c3c7cd4491d801f1e1c78f100000': 'nesw-resize',
-    'fd_double_arrow': 'nesw-resize',
-    'fleur': 'move',
-    'fleur-open': 'grab',
-    'forbidden': 'not-allowed',
-    'h_double_arrow': 'ew-resize',
+    'ew-resize': 'size_hor',
+    'fcf21c00b30f7e3f83fe0dfd12e71cff': 'dnd-move',
+    'forbidden': 'no-drop',
+    'grab': 'openhand',
+    'grabbing': 'dnd-move',
+    'h_double_arrow': 'size_hor',
     'half-busy': 'progress',
-    'hand': 'pointer',
     'hand1': 'pointer',
     'hand2': 'pointer',
     'ibeam': 'text',
-    'left-arrow': 'default',
     'left_ptr': 'default',
     'left_ptr_help': 'help',
     'left_ptr_watch': 'progress',
-    'left_side': 'w-resize',
     'link': 'alias',
-    'no-drop': 'not-allowed',
-    'openhand': 'grab',
+    'll_angle': 'bottom_left_corner',
+    'lr_angle': 'bottom_right_corner',
+    'move': 'dnd-move',
+    'n-resize': 'size_ver',
+    'ne-resize': 'top_right_corner',
+    'nesw-resize': 'size_bdiag',
+    'ns-resize': 'size_ver',
+    'nw-resize': 'top_left_corner',
+    'nwse-resize': 'size_fdiag',
     'plus': 'cell',
     'pointing_hand': 'pointer',
     'question_arrow': 'help',
-    'right_side': 'e-resize',
-    'sb_h_double_arrow': 'col-resize',
-    'sb_v_double_arrow': 'row-resize',
-    'size_all': 'move',
-    'size_bdiag': 'nesw-resize',
-    'size_fdiag': 'nwse-resize',
-    'size_hor': 'ew-resize',
-    'size_ver': 'ns-resize',
+    's-resize': 'size_ver',
+    'sb_h_double_arrow': 'size_hor',
+    'sb_v_double_arrow': 'size_ver',
+    'se-resize': 'bottom_right_corner',
+    'size-bdiag': 'default',
+    'size-fdiag': 'default',
+    'size-hor': 'default',
+    'size-ver': 'default',
+    'size_all': 'fleur',
     'split_h': 'col-resize',
     'split_v': 'row-resize',
-    'tcross': 'crosshair',
+    'sw-resize': 'bottom_left_corner',
     'top_left_arrow': 'default',
-    'top_left_corner': 'nw-resize',
-    'top_right_corner': 'ne-resize',
-    'top_side': 'n-resize',
-    'v_double_arrow': 'ns-resize',
+    'ul_angle': 'top_left_corner',
+    'ur_angle': 'top_right_corner',
+    'v_double_arrow': 'size_ver',
+    'w-resize': 'size_hor',
     'watch': 'wait',
     'whats_this': 'help',
     'xterm': 'text',
 }
 
-M3E_CURSOR_FILE_TARGETS = {
-    f"{M3E_CURSOR_TARGET_DIR}/index.theme",
-    f"{M3E_CURSOR_TARGET_DIR}/LICENSE",
-    *(f"{M3E_CURSOR_TARGET_DIR}/cursors/{name}" for name in M3E_CURSOR_SHAPES),
+CURSOR_FILE_TARGETS = {
+    f"{CURSOR_TARGET_DIR}/index.theme",
+    f"{CURSOR_TARGET_DIR}/LICENSE",
+    *(f"{CURSOR_TARGET_DIR}/cursors/{name}" for name in CURSOR_SHAPES),
 }
-M3E_CURSOR_SYMLINK_TARGETS = {
-    f"{M3E_CURSOR_TARGET_DIR}/cursors/{name}" for name in M3E_CURSOR_ALIASES
+CURSOR_SYMLINK_TARGETS = {
+    f"{CURSOR_TARGET_DIR}/cursors/{name}" for name in CURSOR_ALIASES
 }
+CURSOR_SOURCE_SVG_PATHS = {
+    f"{CURSOR_SOURCE_THEME_DIR}/source/svg/{name}.svg"
+    for name in CURSOR_SHAPES - CURSOR_ANIMATED_SHAPES
+} | {
+    f"{CURSOR_SOURCE_THEME_DIR}/source/svg/{name}.svg"
+    for name in CURSOR_ANIMATED_SHAPES
+} | {
+    f"{CURSOR_SOURCE_THEME_DIR}/source/svg/{shape}-{frame:02d}.svg"
+    for shape in CURSOR_ANIMATED_SHAPES
+    for frame in range(1, CURSOR_ANIMATION_FRAMES + 1)
+}
+CURSOR_SOURCE_CONFIG_PATHS = {
+    f"{CURSOR_SOURCE_THEME_DIR}/source/config/{name}.cursor"
+    for name in CURSOR_SHAPES
+}
+CURSOR_SOURCE_LIST_PATH = f"{CURSOR_SOURCE_THEME_DIR}/source/cursorList"
+CURSOR_BUILDER_PATH = f"{CURSOR_SOURCE_THEME_DIR}/source/build_cursors.py"
+CURSOR_SOURCE_PATHS = (
+    CURSOR_SOURCE_SVG_PATHS
+    | CURSOR_SOURCE_CONFIG_PATHS
+    | {CURSOR_SOURCE_LIST_PATH, CURSOR_BUILDER_PATH}
+)
 
 ICON_OVERLAY_IDENTIFIER = "DarkForest-Colloid"
 ICON_OVERLAY_TARGET_DIR = "icons/DarkForest-Colloid"
@@ -237,16 +238,16 @@ ORIGINAL_TARGETS = {
 EXPECTED_SETTINGS = {
     ("kdeglobals", "General", "ColorScheme"): "Forest",
     ("kdeglobals", "Icons", "Theme"): ICON_OVERLAY_IDENTIFIER,
-    ("kcminputrc", "Mouse", "cursorTheme"): M3E_CURSOR_IDENTIFIER,
+    ("kcminputrc", "Mouse", "cursorTheme"): CURSOR_IDENTIFIER,
     ("kwinrc", "org.kde.kdecoration2", "library"): "org.kde.kwin.aurorae.v2",
     ("kwinrc", "org.kde.kdecoration2", "theme"): "__aurorae__svg__DarkForest",
 }
-EXPECTED_TARGETS = ORIGINAL_TARGETS | M3E_CURSOR_FILE_TARGETS | ICON_OVERLAY_FILE_TARGETS
-EXPECTED_SYMLINK_TARGETS = M3E_CURSOR_SYMLINK_TARGETS | ICON_OVERLAY_SYMLINK_TARGETS
+EXPECTED_TARGETS = ORIGINAL_TARGETS | CURSOR_FILE_TARGETS | ICON_OVERLAY_FILE_TARGETS
+EXPECTED_SYMLINK_TARGETS = CURSOR_SYMLINK_TARGETS | ICON_OVERLAY_SYMLINK_TARGETS
 EXPECTED_OWNED_DIRECTORIES = [
     "aurorae/themes/DarkForest",
     "icons/DarkForest-Colloid",
-    "icons/M3E-Graphite",
+    "icons/DarkForest-Graphite",
 ]
 EXPECTED_PREREQUISITES = {
     "colloid-green-everforest-dark-icons": "Colloid-Green-Everforest-Dark",
@@ -267,23 +268,33 @@ def validate_manifest(manifest: dict) -> None:
     bundled = provenance.get("bundledThirdParty")
     if not isinstance(bundled, list) or len(bundled) != 1 or not isinstance(bundled[0], dict):
         raise resources.ResourceLifecycleError(
-            "KDE appearance manifest must record the bundled M3E Graphite cursor provenance"
+            "KDE appearance manifest must record the bundled DarkForest Graphite cursor provenance"
         )
-    m3e = bundled[0]
+    cursor = bundled[0]
     for key, expected in (
-        ("id", "m3e-graphite-cursors"),
-        ("identifier", M3E_CURSOR_IDENTIFIER),
-        ("upstream", M3E_CURSOR_UPSTREAM),
-        ("release", M3E_CURSOR_RELEASE),
-        ("tagCommit", M3E_CURSOR_TAG_COMMIT),
-        ("asset", M3E_CURSOR_ASSET),
-        ("assetSha256", M3E_CURSOR_ASSET_SHA256),
-        ("license", "MIT"),
-        ("licenseFile", "cursors/M3E-Graphite/LICENSE"),
+        ("id", "graphite-dark-forest-cursors"),
+        ("identifier", CURSOR_IDENTIFIER),
+        ("themeType", "cursor-theme"),
+        ("storeUrl", CURSOR_STORE_URL),
+        ("storeContentId", CURSOR_STORE_CONTENT_ID),
+        ("upstream", CURSOR_UPSTREAM),
+        ("release", CURSOR_RELEASE),
+        ("tagCommit", CURSOR_TAG_COMMIT),
+        ("sourceCommit", CURSOR_SOURCE_COMMIT),
+        ("asset", CURSOR_ASSET),
+        ("assetMd5", CURSOR_ASSET_MD5),
+        ("assetSha256", CURSOR_ASSET_SHA256),
+        ("license", CURSOR_LICENSE),
+        ("licenseFile", f"{CURSOR_SOURCE_THEME_DIR}/LICENSE"),
     ):
-        if m3e.get(key) != expected:
+        if cursor.get(key) != expected:
             raise resources.ResourceLifecycleError(
-                f"KDE appearance bundled M3E cursor provenance mismatch for {key}"
+                f"KDE appearance bundled cursor provenance mismatch for {key}"
+            )
+    for key in ("name", "adaptation", "importedNotices"):
+        if not isinstance(cursor.get(key), str) or not cursor[key]:
+            raise resources.ResourceLifecycleError(
+                f"KDE appearance bundled cursor provenance missing {key}"
             )
     overlay = provenance.get("derivedOverlay")
     if not isinstance(overlay, dict):
@@ -311,7 +322,7 @@ def validate_manifest(manifest: dict) -> None:
         )
     if resources.normalize_owned_directories(manifest.get("ownedDirectories")) != EXPECTED_OWNED_DIRECTORIES:
         raise resources.ResourceLifecycleError(
-            "KDE appearance manifest ownedDirectories must stay limited to DarkForest, DarkForest-Colloid, and M3E-Graphite"
+            "KDE appearance manifest ownedDirectories must stay limited to DarkForest, DarkForest-Colloid, and DarkForest-Graphite"
         )
     files = manifest.get("files", [])
     actual_targets = {entry.get("target") for entry in files if isinstance(entry, dict)}
@@ -330,10 +341,11 @@ def validate_manifest(manifest: dict) -> None:
             name = target.rsplit("/", 1)[1]
             expected_source = f"aurorae/DarkForest/{name}"
             expected_origin = "original-dark-forest-project-asset"
-        elif target in M3E_CURSOR_FILE_TARGETS:
-            relative = target[len(M3E_CURSOR_TARGET_DIR) + 1 :]
-            expected_source = f"cursors/M3E-Graphite/{relative}"
-            expected_origin = M3E_CURSOR_ORIGIN
+        elif target in CURSOR_FILE_TARGETS:
+            relative = target[len(CURSOR_TARGET_DIR) + 1 :]
+            expected_source = f"{CURSOR_SOURCE_THEME_DIR}/{relative}"
+            expected_origin = CURSOR_ORIGIN
+            expected_license = CURSOR_LICENSE
         elif target in ICON_OVERLAY_FILE_TARGETS:
             expected_source = target
             if target.endswith("/index.theme"):
@@ -372,7 +384,7 @@ def validate_manifest(manifest: dict) -> None:
     }
     if actual_symlink_targets != EXPECTED_SYMLINK_TARGETS:
         raise resources.ResourceLifecycleError(
-            "KDE appearance manifest symlink targets differ from the approved M3E and DarkForest-Colloid aliases"
+            "KDE appearance manifest symlink targets differ from the approved cursor and DarkForest-Colloid aliases"
         )
     for entry in symlinks:
         target = entry.get("target")
@@ -383,10 +395,10 @@ def validate_manifest(manifest: dict) -> None:
             expected_origin = "original-dark-forest-project-asset"
             expected_license = "MIT"
         else:
-            expected_source = f"cursors/M3E-Graphite/cursors/{alias}"
-            expected_link_target = M3E_CURSOR_ALIASES[alias]
-            expected_origin = M3E_CURSOR_ORIGIN
-            expected_license = "MIT"
+            expected_source = f"{CURSOR_SOURCE_THEME_DIR}/cursors/{alias}"
+            expected_link_target = CURSOR_ALIASES[alias]
+            expected_origin = CURSOR_ORIGIN
+            expected_license = CURSOR_LICENSE
         if entry.get("source") != expected_source:
             raise resources.ResourceLifecycleError(
                 f"symlink source/target mapping mismatch for {target}: {entry.get('source')}"
@@ -408,6 +420,49 @@ def validate_manifest(manifest: dict) -> None:
             raise resources.ResourceLifecycleError(
                 f"unexpected symlink provenance or license for {target}"
             )
+    sources = manifest.get("sources")
+    if not isinstance(sources, list):
+        raise resources.ResourceLifecycleError(
+            "KDE appearance manifest sources must be a list"
+        )
+    actual_source_paths = set()
+    for entry in sources:
+        if not isinstance(entry, dict):
+            raise resources.ResourceLifecycleError(
+                "KDE appearance manifest source entry must be an object"
+            )
+        path = entry.get("path")
+        if path in actual_source_paths:
+            raise resources.ResourceLifecycleError(
+                f"duplicate KDE appearance source path: {path}"
+            )
+        actual_source_paths.add(path)
+        if path in CURSOR_SOURCE_SVG_PATHS:
+            expected_origin = CURSOR_ORIGIN
+            expected_license = CURSOR_LICENSE
+        elif path in CURSOR_SOURCE_CONFIG_PATHS or path == CURSOR_SOURCE_LIST_PATH:
+            expected_origin = CURSOR_UPSTREAM_ORIGIN
+            expected_license = CURSOR_LICENSE
+        elif path == CURSOR_BUILDER_PATH:
+            expected_origin = "original-dark-forest-project-asset"
+            expected_license = "MIT"
+        else:
+            raise resources.ResourceLifecycleError(
+                f"unexpected KDE appearance source input: {path!r}"
+            )
+        for key in ("role", "origin", "license", "licenseEvidence"):
+            if not isinstance(entry.get(key), str) or not entry[key]:
+                raise resources.ResourceLifecycleError(
+                    f"missing KDE appearance source metadata {key} for {path}"
+                )
+        if entry.get("origin") != expected_origin or entry.get("license") != expected_license:
+            raise resources.ResourceLifecycleError(
+                f"unexpected KDE appearance source provenance or license for {path}"
+            )
+    if actual_source_paths != CURSOR_SOURCE_PATHS:
+        raise resources.ResourceLifecycleError(
+            "KDE appearance manifest source inputs differ from the approved cursor source set"
+        )
     settings = resources.normalize_settings(manifest.get("settings"))
     actual_settings = {
         (entry["configFile"], entry["group"], entry["key"]): entry["value"]

@@ -108,7 +108,7 @@ values; `gtk-font-name` contains two spaces before `10` in the live files.
 | `gtk-button-images` | `true` | absent | GTK 3-only/deprecated; removed for GTK 4 |
 | `gtk-cursor-blink` | `true` | `true` | Shared cursor behavior |
 | `gtk-cursor-blink-time` | `1000` | `1000` | Shared cursor blink timing |
-| `gtk-cursor-theme-name` | `M3E-Graphite` | `M3E-Graphite` | Bundled official M3E Graphite Xcursor theme (MIT) managed by `kde-appearance` |
+| `gtk-cursor-theme-name` | `DarkForest-Graphite` | `DarkForest-Graphite` | Bundled DarkForest-Graphite Xcursor theme (GPL-3.0-only, adapted from Graphite-cursors) managed by `kde-appearance` |
 | `gtk-cursor-theme-size` | `24` | `24` | Shared cursor size |
 | `gtk-decoration-layout` | `:minimize,maximize,close` | `:minimize,maximize,close` | Derived from KWin button order; semantic overlap with `kde-plasma` KWin keys |
 | `gtk-enable-animations` | `true` | `true` | Shared behavior |
@@ -144,7 +144,7 @@ Gtk/ButtonImages 1
 Net/CursorBlinkTime 1000
 Net/CursorBlink 1
 Gtk/CursorThemeSize 24
-Gtk/CursorThemeName "M3E-Graphite"
+Gtk/CursorThemeName "DarkForest-Graphite"
 Net/SoundThemeName "ocean"
 Net/IconThemeName "Colloid-Green-Everforest-Dark"
 Gtk/FontName "Google Sans,  10"
@@ -174,7 +174,7 @@ Appearance-relevant keys observed (`gsettings list-recursively` and
 |---|---|---|
 | `org.gnome.desktop.interface` `/gtk-theme` | `'Breeze'` | GTK theme selection |
 | `org.gnome.desktop.interface` `/icon-theme` | `'Colloid-Green-Everforest-Dark'` | Icon theme selection (external package) |
-| `org.gnome.desktop.interface` `/cursor-theme` | `'M3E-Graphite'` | Cursor theme selection (bundled M3E Graphite, managed by `kde-appearance`) |
+| `org.gnome.desktop.interface` `/cursor-theme` | `'DarkForest-Graphite'` | Cursor theme selection (bundled DarkForest Graphite, managed by `kde-appearance`) |
 | `org.gnome.desktop.interface` `/cursor-size` | `24` | Cursor size |
 | `org.gnome.desktop.interface` `/cursor-blink` | `true` | Cursor behavior |
 | `org.gnome.desktop.interface` `/cursor-blink-time` | `1000` | Cursor timing |
@@ -206,10 +206,10 @@ Read-only GTK probes (no modifications) produced:
 
 | Probe | Theme | Icon theme | Cursor theme | UI font | Dark preference / color scheme | Decoration layout |
 |---|---|---|---|---|---|---|
-| `gtk-query-settings` (Wayland/default backend) | `"Breeze"` | `"Colloid-Green-Everforest-Dark"` | `"M3E-Graphite"` | `"Google Sans  10"` | prefer-dark `TRUE` | `":minimize,maximize,close"` |
-| `gtk4-query-settings` (Wayland/default backend) | `"Breeze"` | `"Colloid-Green-Everforest-Dark"` | `"M3E-Graphite"` | `"Google Sans  10"` | `GTK_INTERFACE_COLOR_SCHEME_DARK`, prefer-dark `TRUE` | `":minimize,maximize,close"` |
-| `GDK_BACKEND=x11 gtk-query-settings` | `"Breeze-Dark"` | `"Colloid-Green-Everforest-Dark"` | `"M3E-Graphite"` | `"Google Sans,  10"` | prefer-dark `TRUE` | `":minimize,maximize,close"` |
-| `GDK_BACKEND=x11 gtk4-query-settings` | `"Breeze-Dark"` | `"Colloid-Green-Everforest-Dark"` | `"M3E-Graphite"` | `"Google Sans,  10"` | `GTK_INTERFACE_COLOR_SCHEME_UNSUPPORTED`, prefer-dark `TRUE` | `":minimize,maximize,close"` |
+| `gtk-query-settings` (Wayland/default backend) | `"Breeze"` | `"DarkForest-Colloid"` | `"DarkForest-Graphite"` | `"Google Sans  10"` | prefer-dark `TRUE` | `":minimize,maximize,close"` |
+| `gtk4-query-settings` (Wayland/default backend) | `"Breeze"` | `"DarkForest-Colloid"` | `"DarkForest-Graphite"` | `"Google Sans  10"` | `GTK_INTERFACE_COLOR_SCHEME_DARK`, prefer-dark `TRUE` | `":minimize,maximize,close"` |
+| `GDK_BACKEND=x11 gtk-query-settings` | `"Breeze-Dark"` | `"DarkForest-Colloid"` | `"DarkForest-Graphite"` | `"Google Sans,  10"` | prefer-dark `TRUE` | `":minimize,maximize,close"` |
+| `GDK_BACKEND=x11 gtk4-query-settings` | `"Breeze-Dark"` | `"DarkForest-Colloid"` | `"DarkForest-Graphite"` | `"Google Sans,  10"` | `GTK_INTERFACE_COLOR_SCHEME_UNSUPPORTED`, prefer-dark `TRUE` | `":minimize,maximize,close"` |
 
 Additional effective details:
 
@@ -294,7 +294,7 @@ No user-installed widget theme directories exist under `$HOME/.themes` or
 | Item | Observed source/package | Version | License metadata | Bundled/managed? | Notes |
 |---|---|---|---|---|---|
 | Colloid icon theme `Colloid-Green-Everforest-Dark` | `colloid-everforest-theme` (`/usr/share/icons/...`, package owner verified) | `2026.08.10-1` | `GPL-3.0-or-later` | No / No | External package; active icon-theme identifier; user-local overlay under `$HOME/.local/share/icons/Colloid-Green-Everforest-Dark` contains a symlinked `index.theme` and unowned `apps/scalable/org.kde.dolphin.svg` (machine-local, excluded) |
-| M3E Graphite cursors `M3E-Graphite` | XDanfr/M3E-Cursors `v1.2.0` release asset, bundled in `themes/dark-forest/kde-appearance/cursors/M3E-Graphite/` | `1.2.0` | `MIT` (`Copyright (c) 2026 M3E Cursor contributors`) | Yes / Yes (managed by `kde-appearance`) | Repository-managed cursor theme (34 Xcursor shapes + 80 alias symlinks + upstream `LICENSE`); other user cursors in `$HOME/.icons` excluded |
+| DarkForest Graphite cursors `DarkForest-Graphite` | Adapted from vinceliuice/Graphite-cursors `0249b10b36d30746f08fcb925d456fedb3c54b9d` (KDE Store `1651517`), bundled in `themes/dark-forest/kde-appearance/cursors/DarkForest-Graphite/` | `2021-11-26` / source commit `0249b10` | `GPL-3.0-only` (upstream GNU GPL v3 `LICENSE`) | Yes / Yes (managed by `kde-appearance`) | Repository-managed cursor theme (47 Xcursor shapes + 71 alias symlinks + `index.theme` + upstream `LICENSE` + 142 repo-only adapted source inputs); other user cursors in `$HOME/.icons` excluded |
 | `Google Sans` font | `/usr/share/fonts/TTF/GoogleSans-VariableFont_GRAD,opsz,wght.ttf` and `GoogleSansFlex.ttf`; no package owner reported | no package version | **Unresolved** (not package-owned; existing topbar licensing inventory records terms unverified) | No / No | Active GTK UI font `Google Sans`; must not be bundled or relicensed; fontconfig may substitute if absent |
 | `Hack` font | `ttf-hack` (`/usr/share/fonts/TTF/Hack-*.ttf`) | `3.003-7` | `custom:ttf-hack` | No / No | Active GSettings monospace font `Hack`; package with its own custom license |
 | `ocean` sound theme | `ocean-sound-theme` (`/usr/share/sounds/ocean`) | `6.8.4-1` | `LGPL-2.0-or-later` | No / No | External Plasma sound theme; non-visual; current GTK setting points to it |
@@ -404,9 +404,9 @@ Google Sans files and `ttf-hack` for Hack.
 
 | Consumer / session | Primary appearance source | Other layers | Observed consequence |
 |---|---|---|---|
-| GTK 3 on Wayland | `org.freedesktop.portal.Settings` → `org.gnome.desktop.*` from GTK portal backend (GSettings/dconf); `org.freedesktop.appearance` from KDE portal backend for dark/accent | settings.ini/theme fallback; application overrides | `Breeze`, `Colloid-Green-Everforest-Dark` icon, `M3E-Graphite` cursor, `Google Sans`; dark via KDE portal; settings.ini is not authoritative for portal-backed keys |
+| GTK 3 on Wayland | `org.freedesktop.portal.Settings` → `org.gnome.desktop.*` from GTK portal backend (GSettings/dconf); `org.freedesktop.appearance` from KDE portal backend for dark/accent | settings.ini/theme fallback; application overrides | `Breeze`, `DarkForest-Colloid` icon (inheriting `Colloid-Green-Everforest-Dark`), `DarkForest-Graphite` cursor, `Google Sans`; dark via KDE portal; settings.ini is not authoritative for portal-backed keys |
 | GTK 4 on Wayland | settings portal (same backend split), with settings.ini fallback if portal absent | theme CSS; application overrides; libadwaita own stylesheet | `Breeze` theme/font/icon/cursor from GSettings; dark/accent from KDE Forest portal; GTK 4 `gtk-theme-name` absent from settings.ini |
-| GTK 3/4 on X11/XWayland | `xsettingsd` XSETTINGS (`xsettingsd.conf`) | settings.ini/theme for keys not in XSettings; application overrides | `Breeze-Dark`, `Google Sans,  10`, Colloid icon, `M3E-Graphite` cursor; values differ literally from Wayland |
+| GTK 3/4 on X11/XWayland | `xsettingsd` XSETTINGS (`xsettingsd.conf`) | settings.ini/theme for keys not in XSettings; application overrides | `Breeze-Dark`, `Google Sans,  10`, `DarkForest-Colloid` icon, `DarkForest-Graphite` cursor; values differ literally from Wayland |
 | Libadwaita/Flatpak/portal-using apps | settings portal; libadwaita Adwaita stylesheet; GSettings/dconf and host portal | app-specific overrides; Flatpak sandbox visibility of host fonts/themes/icons | GTK widget theme selection is not a uniform override for libadwaita apps; portal is decisive on Wayland |
 | `xsettingsd` | reads `xsettingsd.conf`, publishes XSETTINGS selection | reloaded via SIGHUP or restarted by `kde-gtk-config` | Only X11/XWayland GTK consumers see these values |
 | dconf/GSettings | `$HOME/.config/dconf/user` user database | portal-gtk backend reads it; direct `gsettings` clients | Stores both appearance keys and private file-chooser state; must manage keys, never whole DB |
@@ -470,7 +470,7 @@ Consequences for a GTK DeskSetup domain:
 
 | Existing domain | Owned paths/keys relevant to GTK | Overlap / separation finding |
 |---|---|---|
-| `kde-appearance` (`themes/dark-forest/kde-appearance/manifest.json`) | 56 regular files and 85 alias symlinks under data root (`color-schemes/Forest.colors`, `aurorae/themes/DarkForest/...`, `icons/M3E-Graphite/...`, `icons/DarkForest-Colloid/...`) and 5 config keys: `kdeglobals [General] ColorScheme=Forest`, `kdeglobals [Icons] Theme=DarkForest-Colloid` (inheriting `Colloid-Green-Everforest-Dark`), `kcminputrc [Mouse] cursorTheme=M3E-Graphite`, `kwinrc [org.kde.kdecoration2] library/theme` | **No path/key collision** with GTK file paths or dconf paths. **Semantic dependency**: KDE input keys feed `kde-gtk-config` which writes GTK icon/cursor/color/decoration state; the Colloid base icon package is an external prerequisite while the MIT M3E Graphite cursor theme and nine reviewed GPL-derived DarkForest-Colloid overlay SVGs are bundled/managed by KDE Appearance. GTK domain must never edit these KDE keys/files; KDE Appearance remains KDE-side owner. If a separate GTK domain is created, it must reference the same prerequisites without copying GTK-derived assets and report mismatch as informational/explicit drift, not silently synchronize KDE files. |
+| `kde-appearance` (`themes/dark-forest/kde-appearance/manifest.json`) | 69 regular files and 76 alias symlinks under data root (`color-schemes/Forest.colors`, `aurorae/themes/DarkForest/...`, `icons/DarkForest-Graphite/...`, `icons/DarkForest-Colloid/...`) plus 142 repo-only cursor source inputs, and 5 config keys: `kdeglobals [General] ColorScheme=Forest`, `kdeglobals [Icons] Theme=DarkForest-Colloid` (inheriting `Colloid-Green-Everforest-Dark`), `kcminputrc [Mouse] cursorTheme=DarkForest-Graphite`, `kwinrc [org.kde.kdecoration2] library/theme` | **No path/key collision** with GTK file paths or dconf paths. **Semantic dependency**: KDE input keys feed `kde-gtk-config` which writes GTK icon/cursor/color/decoration state; the Colloid base icon package is an external prerequisite while the GPL-3.0-only DarkForest-Graphite cursor theme (with upstream GNU GPL v3 `LICENSE` and complete adapted source) and nine reviewed GPL-derived DarkForest-Colloid overlay SVGs are bundled/managed by KDE Appearance. GTK domain must never edit these KDE keys/files; KDE Appearance remains KDE-side owner. If a separate GTK domain is created, it must reference the same prerequisites without copying GTK-derived assets and report mismatch as informational/explicit drift, not silently synchronize KDE files. |
 | `kde-plasma` (`configurations/kde-plasma/resources/manifest.json`) | 0 files, 9 keys: `kwinrc [Plugins]` effects; `kwinrc [org.kde.kdecoration2] BorderSize`, `BorderSizeAuto`, `ButtonsOnLeft=` (empty), `ButtonsOnRight=IAX`; `plasmarc [Theme] name=default` | **No path collision.** Semantic overlap: KDE Plasma owns KWin button order/decoration keys, which `kde-gtk-config` translates into GTK `gtk-decoration-layout`/`button-layout`/`Gtk/DecorationLayout`. GTK domain must not edit `kwinrc`; if it manages GTK decoration layout it must document independent ownership and potential drift versus KWin. |
 | `dolphin` | 4 files under data root (`applications/org.kde.dolphin.desktop`, launcher, `dolphin/forest.qss`, `icons/hicolor/scalable/apps/dark-forest-dolphin.svg`) and 24 keys in `dolphinrc` | **No path/key collision.** User-local `icons/Colloid-Green-Everforest-Dark/apps/scalable/org.kde.dolphin.svg` is an unowned machine-local overlay, not the Dolphin domain's hicolor asset; GTK/icon-theme domain must exclude it. |
 | `ghostty` | `ghostty/config` (one config-root file), alternate `ghostty/config.ghostty` read-only conflict check, `ghostty/config.backup` preserved | **No path/key collision.** Semantic boundary: `gtk-4.0/gtk.css` currently contains Ghostty compact-tab rules; Ghostty docs explicitly exclude GTK runtime/CSS files. A GTK domain owning `gtk-4.0/gtk.css` would touch Ghostty appearance currently unowned by Ghostty domain; initial proposal excludes it / defers coordination. |
@@ -499,7 +499,7 @@ does not register one.
 | `xdg-desktop-portal-gtk` | `1.15.3-2.1` | `LGPL-2.0-or-later` | flatpak/xdg-desktop-portal-gtk | No / No | Serves `org.gnome.desktop.*` settings from GSettings/dconf |
 | `xdg-desktop-portal-kde` | `6.8.4-1.1` | `LGPL-2.0-or-later` | KDE Plasma desktop | No / No | Serves `org.freedesktop.appearance` from KDE color scheme |
 | `colloid-everforest-theme` | `2026.08.10-1` | `GPL-3.0-or-later` | `https://github.com/vinceliuice/Colloid-icon-theme` | No / No | External icon theme prerequisite; selection identifier only; managed with KDE Appearance; no assets bundled |
-| `m3e-graphite-cursors` | `v1.2.0` | `MIT` | `https://github.com/XDanfr/M3E-Cursors` | Yes / Yes | Bundled official Graphite dark Xcursor resources (34 shapes, 80 aliases, `index.theme`, upstream `LICENSE`) managed by `kde-appearance`; other variants/platforms excluded |
+| `graphite-dark-forest-cursors` | source commit `0249b10` / KDE Store `1651517` | `GPL-3.0-only` (upstream `LICENSE` GNU GPL v3) | `https://github.com/vinceliuice/Graphite-cursors` | Yes / Yes | Bundled Dark Forest-adapted Graphite dark Xcursor resources (47 shapes, 71 aliases, `index.theme`, upstream `LICENSE`, 142 repo-only adapted source inputs) managed by `kde-appearance`; other variants excluded |
 | `adw-gtk-theme` (`adw-gtk3`, `adw-gtk3-dark`) | `6.5-1` | `LGPL-2.1-only` | `https://github.com/lassekongo83/adw-gtk3` | No / No | Installed but inactive optional alternative; not selected; no theme replacement proposed |
 | `ocean-sound-theme` | `6.8.4-1` | `LGPL-2.0-or-later` | KDE Plasma desktop | No / No | External non-visual sound theme; excluded from initial visual scope |
 | `ttf-hack` (Hack) | `3.003-7` | `custom:ttf-hack` | `https://sourcefoundry.org/hack/` | No / No | External monospace font prerequisite; no font files bundled |
@@ -673,7 +673,7 @@ GTK 3 — `<config-root>/gtk-3.0/settings.ini`, group `Settings`:
 | `gtk-theme-name` | `Breeze` | External `breeze-gtk` theme selection; not replaced |
 | `gtk-application-prefer-dark-theme` | `true` | Accepted dark Breeze variant preference |
 | `gtk-icon-theme-name` | `Colloid-Green-Everforest-Dark` | Base Colloid selection (KDE key now points to `DarkForest-Colloid` overlay inheriting it; GTK settings unchanged pending daemon reload) |
-| `gtk-cursor-theme-name` | `M3E-Graphite` | Bundled M3E Graphite selection; managed with KDE Appearance |
+| `gtk-cursor-theme-name` | `DarkForest-Graphite` | Bundled DarkForest Graphite selection; managed with KDE Appearance |
 | `gtk-cursor-theme-size` | `24` | Accepted cursor size |
 | `gtk-cursor-blink` | `true` | Accepted cursor behavior |
 | `gtk-cursor-blink-time` | `1000` | Accepted cursor blink timing |
@@ -693,7 +693,7 @@ GTK 4 — `<config-root>/gtk-4.0/settings.ini`, group `Settings`:
 | `gtk-theme-name` | `Breeze` | Proposed explicit fallback for parity; currently absent in live GTK 4 file (effective theme comes from portal/XSettings) — requires acceptance |
 | `gtk-application-prefer-dark-theme` | `true` | Accepted dark preference (deprecated in GTK 4.20 but observed on 4.24) |
 | `gtk-icon-theme-name` | `Colloid-Green-Everforest-Dark` | External icon theme selection |
-| `gtk-cursor-theme-name` | `M3E-Graphite` | Bundled M3E Graphite cursor selection |
+| `gtk-cursor-theme-name` | `DarkForest-Graphite` | Bundled DarkForest Graphite cursor selection |
 | `gtk-cursor-theme-size` | `24` | Accepted cursor size |
 | `gtk-cursor-blink` | `true` | Accepted cursor behavior |
 | `gtk-cursor-blink-time` | `1000` | Accepted cursor blink timing |
@@ -723,7 +723,7 @@ the domain.
 |---|---|---|
 | `Net/ThemeName` | `"Breeze-Dark"` | Preserve observed X11/XWayland effective value; semantically equivalent to `Breeze` + dark preference on Wayland; decide canonical policy before implementation |
 | `Net/IconThemeName` | `"Colloid-Green-Everforest-Dark"` | External icon package |
-| `Gtk/CursorThemeName` | `"M3E-Graphite"` | Bundled M3E Graphite cursor theme |
+| `Gtk/CursorThemeName` | `"DarkForest-Graphite"` | Bundled DarkForest Graphite cursor theme |
 | `Gtk/CursorThemeSize` | `24` | Accepted size |
 | `Gtk/FontName` | `"Google Sans, 10"` | Canonical value; observed live string has double space `"Google Sans,  10"` |
 | `Gtk/EnableAnimations` | `1` | Accepted behavior |
@@ -750,7 +750,7 @@ Schema values use exact dconf/GSettings string/integer/boolean syntax.
 |---|---|---|
 | `/org/gnome/desktop/interface/gtk-theme` | `'Breeze'` | External Breeze GTK theme |
 | `/org/gnome/desktop/interface/icon-theme` | `'Colloid-Green-Everforest-Dark'` | External Colloid icon theme |
-| `/org/gnome/desktop/interface/cursor-theme` | `'M3E-Graphite'` | Bundled M3E Graphite cursor theme (managed by `kde-appearance`) |
+| `/org/gnome/desktop/interface/cursor-theme` | `'DarkForest-Graphite'` | Bundled DarkForest Graphite cursor theme (managed by `kde-appearance`) |
 | `/org/gnome/desktop/interface/cursor-size` | `24` | Cursor size |
 | `/org/gnome/desktop/interface/cursor-blink` | `true` | Cursor behavior |
 | `/org/gnome/desktop/interface/cursor-blink-time` | `1000` | Cursor timing |
@@ -802,7 +802,7 @@ extension beyond current `files`/`settings` fields; validated strictly):
   "domain": "gtk-appearance",
   "license": "MIT",
   "provenance": {
-    "summary": "Repository-owned declaration only; Breeze GTK, Colloid icon theme, fonts, modules, portals and GTK runtimes are external prerequisites and are never bundled. The reviewed M3E Graphite cursor theme is bundled under its own upstream MIT license.",
+    "summary": "Repository-owned declaration only; Breeze GTK, Colloid icon theme, fonts, modules, portals and GTK runtimes are external prerequisites and are never bundled. The reviewed DarkForest-Graphite cursor theme is bundled under GPL-3.0-only with its upstream GNU GPL v3 LICENSE and complete adapted source.",
     "excluded": [
       "Generated colors.css/window_decorations.css/assets",
       "Legacy serpantinum.css and live gtk.css copies",
@@ -872,7 +872,7 @@ extension beyond current `files`/`settings` fields; validated strictly):
 ```
 
 Full prerequisite list in the implementation manifest would include at least
-`breeze-gtk`, `colloid-everforest-theme`, M3E-Cursors v1.2.0 Graphite (bundled),
+`breeze-gtk`, `colloid-everforest-theme`, DarkForest-Graphite (bundled, GPL-3.0-only),
 `google-sans-font` (required-for-exact-appearance, license unresolved),
 `ttf-hack`, `kde-gtk-config` (GTK 3 modules), `gtk3`, `gtk4`,
 `gsettings-desktop-schemas`, `dconf`, `xsettingsd`, `xdg-desktop-portal`,
@@ -946,7 +946,7 @@ desktop, SPDX headers, paths with spaces):
 1. **Manifest/documentation invariants**: canonical manifest schema validation;
    exact key/values/roles; `files: []`, `ownedDirectories: []`; prerequisites all
    `bundled=false`, `managedAssets=false`, license metadata retained,
-   Google Sans unresolved, Colloid icon GPL, Breeze LGPL; M3E Graphite cursor
+   Google Sans unresolved, Colloid icon GPL, Breeze LGPL; DarkForest Graphite cursor
    MIT assets are bundled with their upstream LICENSE; no fonts/GTK CSS bundle
    in repo; docs/README/CLI domain list and version bump at integration;
    privacy scan for personal paths/UUIDs/private dconf/bookmark content.
@@ -985,7 +985,7 @@ desktop, SPDX headers, paths with spaces):
 |---|---|---|
 | KDE config keys | `kde-appearance`: `kdeglobals [General] ColorScheme`, `[Icons] Theme`, `kcminputrc [Mouse] cursorTheme`, `kwinrc` decoration library/theme; `kde-plasma`: KWin effects/border/button keys, `plasmarc [Theme] name` | Never edits any KDE config file/key, `Forest.colors`, or Aurorae assets |
 | GTK-side selection keys | Not owned by existing domains | Owns only reviewed GTK keys in `gtk-3.0/settings.ini`, `gtk-4.0/settings.ini`, `xsettingsd/xsettingsd.conf`, selected dconf paths |
-| KDE Appearance cursor/icon resources | KDE Appearance declares the Colloid icon package as an external prerequisite and bundles MIT M3E Graphite cursor assets with upstream LICENSE | References the same KDE selection identifiers in GTK selection keys; never copies GTK-derived assets; may report informational drift against KDE values |
+| KDE Appearance cursor/icon resources | KDE Appearance declares the Colloid icon package as an external prerequisite and bundles GPL-3.0-only DarkForest-Graphite cursor assets with upstream GNU GPL v3 LICENSE and complete adapted source | References the same KDE selection identifiers in GTK selection keys; never copies GTK-derived assets; may report informational drift against KDE values |
 | Breeze/GTK theme assets | External `breeze-gtk`; not managed | References `Breeze`/`Breeze-Dark`; no bundle/replacement |
 | Ghostty/Dolphin/Top Bar/Dock | Existing domains unchanged | No path/key overlap; excludes Ghostty tab CSS, Dolphin/icon overlays, Top Bar/dock resources |
 | KDE sync service | `kde-gtk-config` active system KDE service (not owned by existing domains) | Treated as hard external conflict; never disabled/modified by GTK domain; ownership must be resolved before implementation |

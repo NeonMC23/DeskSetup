@@ -178,14 +178,16 @@ Six domains are genuinely supported today:
 - **Top Bar (`topbar`)** — preserves the existing ownership, checksum, conflict,
   backup, rollback, recovery, and manual-panel-integration safeguards.
 - **KDE Appearance (`kde-appearance`)** — manages a narrow reviewed subset:
-  Forest color scheme, DarkForest Aurorae decoration, the bundled official
-  MIT-licensed M3E Graphite Xcursor theme (v1.2.0, 34 shapes + 80 alias
-  symlinks + upstream LICENSE), the targeted `DarkForest-Colloid` application
-  icon overlay (nine GPL-derived SVG overrides + five aliases inheriting the
-  unchanged external `Colloid-Green-Everforest-Dark` base theme), and five
-  explicit KDE selection keys. The Colloid base icon theme remains a
-  non-bundled `GPL-3.0-or-later` prerequisite; no Colloid cursor assets or
-  defaults remain.
+  Forest color scheme, DarkForest Aurorae decoration, the bundled
+  GPL-3.0-only `DarkForest-Graphite` Xcursor theme adapted from
+  `vinceliuice/Graphite-cursors` for Dark Forest surfaces (47 shapes + 71 alias
+  symlinks + `index.theme` + upstream GNU GPL v3 `LICENSE` + complete adapted
+  SVG/config source and original MIT build helper), the targeted
+  `DarkForest-Colloid` application icon overlay (nine GPL-derived SVG overrides
+  + five aliases inheriting the unchanged external
+  `Colloid-Green-Everforest-Dark` base theme), and five explicit KDE selection
+  keys. The Colloid base icon theme remains a non-bundled
+  `GPL-3.0-or-later` prerequisite; no Colloid cursor assets or defaults remain.
 - **Dolphin (`dolphin`)** — manages the original Dark Forest Dolphin QSS/icon
   assets, a portable QSS wrapper plus user-level desktop activation, and 24
   explicit `dolphinrc` display/view keys; bookmarks, sessions, per-directory
@@ -259,12 +261,14 @@ terms. The Ghostty configuration is a cleaned DeskSetup asset; its inline
 and Ghostty itself, Noto fonts and manually installed Iosevka NF remain
 external dependencies with their own (in Iosevka NF's case, unresolved)
 provenance/licensing. The excluded launcher SVG is not included and is not
-licensed under MIT. The imported M3E Graphite cursor Xcursor resources are
-bundled under their own upstream MIT license, with the upstream `LICENSE`
-preserved in `themes/dark-forest/kde-appearance/cursors/M3E-Graphite/LICENSE`.
-The Colloid Green Everforest Dark base icon theme remains an external
-`GPL-3.0-or-later` package; nine derived `DarkForest-Colloid` overlay SVGs are
-bundled with explicit GPL-3.0-or-later provenance and documented in
+licensed under MIT. The imported `DarkForest-Graphite` cursor resources are
+adapted from `vinceliuice/Graphite-cursors` (KDE Store content `1651517`) and
+bundled under `GPL-3.0-only`, with the upstream GNU GPL v3 `LICENSE` preserved
+in `themes/dark-forest/kde-appearance/cursors/DarkForest-Graphite/LICENSE` and
+the complete adapted SVG/config source plus original MIT build helper bundled
+alongside. The Colloid Green Everforest Dark base icon theme remains an
+external `GPL-3.0-or-later` package; nine derived `DarkForest-Colloid` overlay
+SVGs are bundled with explicit GPL-3.0-or-later provenance and documented in
 [`docs/kde-appearance.md`](docs/kde-appearance.md), while the installed Colloid
 package and its upstream files remain unmodified. Colloid cursor management
 has been removed, though Colloid is not yet fully removable until the base icon
@@ -286,14 +290,20 @@ dependency notes, and remaining caveats.
     integrated; see [`docs/topbar.md`](docs/topbar.md) and
     [`docs/topbar-lifecycle.md`](docs/topbar-lifecycle.md).
   - KDE Appearance manages the audited Forest color scheme, DarkForest Aurorae
-    decoration, bundled M3E Graphite cursor theme, and five explicit selection
-    keys; it was deployed through the global CLI on 2026-12-26 and visually
-    accepted by the user (manual acceptance evidence, current state only). On
-    2026-12-28 the Dark Forest theme manager replaced the cursor selection with
-    M3E Graphite and then deployed the targeted `DarkForest-Colloid` application
-    icon overlay (nine reviewed overrides inheriting Colloid, with folder and
-    unrelated icons unchanged). See [`docs/kde-appearance.md`](docs/kde-appearance.md)
-    and the [before/after contact sheet](docs/dark-forest-icon-refinement-contact-sheet.png).
+    decoration, bundled `DarkForest-Graphite` cursor theme, and five explicit
+    selection keys; it was deployed through the global CLI on 2026-12-26 and
+    visually accepted by the user for that earlier state only (manual
+    acceptance evidence). On 2026-12-28 the Dark Forest theme manager deployed
+    the GPL-3.0-only `DarkForest-Graphite` cursor theme for Dark Forest
+    surfaces (with complete adapted source and upstream GNU GPL v3 `LICENSE`)
+    and the targeted `DarkForest-Colloid` application icon overlay (nine
+    reviewed overrides inheriting Colloid, with folder and unrelated icons
+    unchanged). The old cursor selection and managed assets were removed; the
+    earlier visual acceptance does not carry forward, and manual visual
+    acceptance of the new cursor is pending. See
+    [`docs/kde-appearance.md`](docs/kde-appearance.md), the
+    [cursor contact sheet](docs/dark-forest-graphite-cursor-contact-sheet.png),
+    and the [before/after icon sheet](docs/dark-forest-icon-refinement-contact-sheet.png).
   - Dolphin manages the original Dark Forest QSS/icon assets, portable QSS
     wrapper/user desktop activation, and 24 explicit portable `dolphinrc`
     display/view keys; deployed through the global CLI on 2026-12-26 and

@@ -225,18 +225,23 @@ The `kde-appearance` domain is implemented in
 `tools/desksetup/domains/kde_appearance.py` and registered beside `topbar`. It
 uses `tools/desksetup/managed_resources.py` for a narrow managed set:
 
-- 56 managed regular files: the Forest KDE color scheme, the DarkForest Aurorae
-  window decoration files, the official M3E Graphite Xcursor theme
-  (`index.theme`, preserved upstream MIT `LICENSE`, and 34 Xcursor shapes), and
-  the DarkForest-Colloid overlay (`index.theme` + nine reviewed app SVG
-  overrides derived from Colloid under GPL-3.0-or-later provenance);
-- 85 managed alias symlinks: 80 for M3E Graphite cursors and 5 for
+- 69 managed regular files: the Forest KDE color scheme (1), the DarkForest
+  Aurorae window decoration files (9), the DarkForest-Graphite Xcursor theme
+  (`index.theme`, preserved upstream GNU GPL v3 `LICENSE`, and 47 Xcursor
+  shapes = 49), and the DarkForest-Colloid overlay (`index.theme` + nine
+  reviewed app SVG overrides derived from Colloid under GPL-3.0-or-later
+  provenance = 10);
+- 76 managed alias symlinks: 71 for DarkForest-Graphite cursors and 5 for
   DarkForest-Colloid application icon names;
+- 142 repo-only cursor source inputs (93 adapted SVG sources, 47 cursor
+  hotspot/animation configs, upstream alias `cursorList`, and original MIT
+  build helper) bundled for GPL source completeness/reproducibility and not
+  installed to the user data root;
 - 5 reviewed KDE selection keys in `kdeglobals`, `kcminputrc`, and `kwinrc`
   (including `kdeglobals [Icons] Theme=DarkForest-Colloid`, inheriting
   `Colloid-Green-Everforest-Dark`, and `kcminputrc [Mouse]
-  cursorTheme=M3E-Graphite`; cursor size remains unmanaged at the accepted
-  24 px default);
+  cursorTheme=DarkForest-Graphite`; cursor size remains unmanaged at the
+  accepted 24 px default);
 - 1 external, non-bundled Colloid base icon prerequisite
   (`colloid-everforest-theme`, `GPL-3.0-or-later`) inherited by the overlay and
   never modified in place. Colloid cursor defaults/assets were removed.
@@ -437,9 +442,11 @@ Example:
   configuration.
 - External prerequisites (for example the GPL-licensed Colloid base icon
   package) are never modified or relicensed by DeskSetup; only reviewed
-  selection values are written. Bundled M3E Graphite cursor assets retain their
-  upstream MIT license and notice; the nine DarkForest-Colloid overlay SVGs
-  retain their GPL-3.0-or-later provenance from Colloid.
+  selection values are written. Bundled DarkForest-Graphite cursor assets are
+  adapted from vinceliuice/Graphite-cursors under GPL-3.0-only with the
+  upstream GNU GPL v3 `LICENSE` and complete adapted source preserved; the nine
+  DarkForest-Colloid overlay SVGs retain their GPL-3.0-or-later provenance from
+  Colloid.
 
 ## JSON and exit codes
 
@@ -513,10 +520,11 @@ Genuinely supported today:
   backup, verify, restore, and recovery, using the existing audited lifecycle.
 - **KDE Appearance (`kde-appearance`)**: build/validate ownership manifest,
   status, install, update, backup, verify, restore, and recovery for the narrow
-  Forest color scheme, DarkForest Aurorae theme, bundled MIT M3E Graphite
-  cursor theme and alias symlinks, DarkForest-Colloid overlay icons, and five
-  reviewed KDE selection keys; the external Colloid base icon theme remains a
-  prerequisite, not modified in place.
+  Forest color scheme, DarkForest Aurorae theme, bundled GPL-3.0-only
+  DarkForest-Graphite cursor theme and alias symlinks (plus repo-only adapted
+  source inputs), DarkForest-Colloid overlay icons, and five reviewed KDE
+  selection keys; the external Colloid base icon theme remains a prerequisite,
+  not modified in place.
 - **Dolphin (`dolphin`)**: build/validate ownership manifest, status, install,
   update, backup, verify, restore, and recovery for the original Dark Forest
   Dolphin QSS/icon assets, portable QSS wrapper/desktop-entry activation, and

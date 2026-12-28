@@ -2,17 +2,19 @@
 
 Status: **KDE Appearance domain implemented, deployed through the global CLI
 and theme manager, and manually visually accepted for prior states.** The
-latest deployments on 2026-12-28 replaced the previous external dark cursor
-selection with the bundled official MIT-licensed **M3E Graphite** Xcursor
-theme while keeping cursor size at 24 px and then introduced the targeted
-**DarkForest-Colloid** application icon overlay inheriting from the unchanged
-external `Colloid-Green-Everforest-Dark` base icon theme.
+latest deployment on 2026-12-28 replaced the previous dark cursor selection
+with the bundled **DarkForest-Graphite** Xcursor theme (adapted from
+`vinceliuice/Graphite-cursors` under `GPL-3.0-only` for Dark Forest surfaces)
+while keeping cursor size at 24 px. The targeted **DarkForest-Colloid**
+application icon overlay inheriting from the unchanged external
+`Colloid-Green-Everforest-Dark` base icon theme remains active and unchanged.
+Manual visual acceptance of the new cursor theme is pending.
 
 The domain intentionally manages a narrow, reviewed subset of Dark Forest KDE
 appearance resources. It does not manage the whole Plasma desktop, panels,
 widgets, activities, fonts, wallpaper, or private user configuration.
 
-## M3E Graphite cursor replacement and deployment (2026-12-28)
+## DarkForest-Graphite cursor replacement and deployment (2026-12-28)
 
 Deployment was performed through the existing Dark Forest theme manager, not
 by manually copying assets or editing configuration:
@@ -21,88 +23,238 @@ by manually copying assets or editing configuration:
 ./desksetup --theme dark-forest --json
 ```
 
-Upstream provenance and asset review:
+### Upstream provenance, source review, and license
 
-- Upstream repository: `https://github.com/XDanfr/M3E-Cursors` (GitHub
-  repository metadata reports `MIT`).
-- Release: `v1.2.0`, tag commit
-  `0461b3ebe0381b5b446e14b4d6bef413240963b9` (2026-11-15). The release asset
-  `M3E-Graphite.tar.gz` was downloaded from
-  `https://github.com/XDanfr/M3E-Cursors/releases/download/v1.2.0/M3E-Graphite.tar.gz`;
-  GitHub's published digest and the locally computed SHA-256 both equal
-  `9e5553a9f36185570734f5e7afee92ec66d66d115ea053f326bad41513499384`.
-- License: MIT License, `Copyright (c) 2026 M3E Cursor contributors`. The
-  upstream `LICENSE` from the `v1.2.0` tag is preserved verbatim as
-  `themes/dark-forest/kde-appearance/cursors/M3E-Graphite/LICENSE` and installed
-  with the theme as `icons/M3E-Graphite/LICENSE`.
-- Imported scope: only the official Graphite dark Xcursor Linux theme —
-  `index.theme`, the upstream `LICENSE`, 34 regular Xcursor shape files, and 80
-  alias symlinks. The upstream macOS/Windows packages, Hyprcursor
-  `manifest.hl`/`hyprcursors/`, other colour variants, SVG sources, previews,
-  and build tooling were not imported.
-- Theme identifier and metadata: `M3E-Graphite`; `index.theme` declares
-  `Name=M3E Graphite`, `Comment=Material 3 Expressive cursors, graphite palette`,
-  and `Inherits=breeze_cursors,Adwaita`.
-- Supported nominal Xcursor sizes and image dimensions: `24 -> 32 px`,
-  `32 -> 43 px`, `48 -> 64 px`, `64 -> 85 px`, and `96 -> 128 px`.
-- Graphite palette verification: rendered 24 px cursor frames contain the
-  Graphite body `#605D64`, tertiary accent `#F9DBE2`, tertiary glyph `#27171C`,
-  and error badge `#8C1D18`, matching M3E's Graphite variant roles.
-- Every imported Xcursor file was structurally verified: `Xcur` header, valid
-  image chunks, all five nominal sizes, image/hotspot bounds, fixed hotspots
-  per nominal size, static cursors with delay `0`, `copy` with 24 frames
-  (2400 ms loop), and `progress`/`wait` with 140 frames (4665 ms loop).
-- Every imported alias was verified as a direct symlink to a managed regular
-  cursor shape using the upstream Linux alias map (for example `left_ptr ->
-  default`, `xterm -> text`, `watch -> wait`, `hand2 -> pointer`). The raw
-  upstream layout was preserved byte-for-byte.
+- KDE Store content: `https://store.kde.org/p/1651517/` ("Graphite cursors
+  theme", content id `1651517`, author `vinceliuice`). The store HTML is behind
+  an anti-bot challenge; metadata was verified through the KDE Store OCS API
+  (`https://api.kde-look.org/ocs/v1/content/data/1651517`), which links the
+  upstream repository `https://github.com/vinceliuice/Graphite-cursors` and
+  tags `cursor,gplv3,linux,unix,original-product`.
+- Upstream repository and commit: `https://github.com/vinceliuice/Graphite-cursors`
+  (GitHub metadata reports `GPL-3.0`). Upstream release tag `2021-11-26` is
+  initial commit `4d712ade52817b3970ae929f28beaf9301e922ee` (2021-11-26) and
+  has no GitHub release assets. Upstream `main` HEAD reviewed for the adapted
+  build is `0249b10b36d30746f08fcb925d456fedb3c54b9d` (2024-12-13, merge of
+  PR #7 pointer hotspot fix).
+- Official KDE Store download verified: `Graphite-normal.tar.xz` (283740 bytes;
+  MD5 `61812cdfeef32484f6c17f7a4f6c0067`; SHA-256
+  `4b05fc839066a22c2d1c154e4aa9ace11c0167d51dfc97b79a46ea34d5ad0e3a`) matches
+  the OCS `downloadmd5sum`, extracts to `Graphite-dark-cursors/`, and matches
+  upstream tag `2021-11-26` `dist-dark` byte-for-byte. The adapted build uses
+  the newer upstream `0249b10b...` `src/svg-dark` sources, so it also includes
+  the reviewed pointer-hotspot fix and the additional HEAD aliases.
+- License: upstream `LICENSE` is GNU GPL v3 (Version 3, 29 June 2007), SHA-256
+  `605e9047a563c5c8396ffb18232aa4304ec56586aee537c45064c6fb425e44ad`. No
+  "or any later version" grant is stated in upstream source, so the adaptation
+  is recorded as `GPL-3.0-only`. The license text is preserved verbatim as
+  `themes/dark-forest/kde-appearance/cursors/DarkForest-Graphite/LICENSE` and
+  installed as `icons/DarkForest-Graphite/LICENSE`; repository MIT licensing
+  does not relicense the GPL derivative.
+- Complete cursor source set inspected before modification: 93 dark SVGs
+  (`src/svg-dark`), 47 hotspot/animation configs (`src/config/*.cursor`),
+  `src/cursorList` alias map, and the upstream build script. The complete
+  adapted source is bundled as repo-only manifest `sources` (142 source inputs:
+  93 adapted SVGs, 47 configs, upstream `cursorList`, and an original MIT build
+  helper `source/build_cursors.py`) and is not installed to the user data root.
 
-Deployment result and recovery evidence:
+### Restrained dark Forest adaptation
 
-- Command exit: `0`; theme result `ok: true`, `status: applied`,
-  `activeTheme: dark-forest`, `previousActiveTheme: dark-forest`.
-- Transition/recovery point:
-  `20261228T025329Z-ab962d91` at
-  `<state-root>/theme-manager/transitions/20261228T025329Z-ab962d91`;
-  transition status `applied`, content digest
-  `82f925bf4b08b818a27cb04e946e992ec2733b9bcd3120a70934e0cf586d1dcc`.
+The adaptation changes only two neutral palette tokens across the 93 `svg-dark`
+sources; it does not redesign silhouettes or copy any other theme's cursor
+style:
+
+- Graphite body `#333333` -> `#3a3f3a` (neutral graphite lifted above Forest
+  `surfaceStrong` `#2b2f2b`, keeping body/outline separation);
+- outline/detail `#e0e0e0` -> `#d5d8cd` (muted sage-silver between Forest
+  `text` `#c5c6ba` and `textStrong` `#e5e7da`).
+
+Everything else is preserved: `#000000` soft shadow, original colored accents
+(for example `#FFAA07` help, `#FF5555` not-allowed/no-drop, `#4CAF50` copy,
+`#F67400` wayland-cursor), all SVG paths/shapes/transforms/opacities, all
+hotspots and delays from upstream configs, both 23-frame animations, all roles,
+and all aliases. `source/config/*.cursor` and `source/cursorList` are unmodified
+upstream copies; `index.theme` is adapted to display
+`Name=DarkForest Graphite` / `Comment=Dark Forest adapted Graphite dark cursors`
+and intentionally adds no `Inherits=` fallback.
+
+### Imported resources and metadata validation
+
+- Installed theme at `<target-root>/icons/DarkForest-Graphite`: `index.theme`,
+  upstream GNU GPL v3 `LICENSE`, 47 regular Xcursor shape files, and 71 relative
+  alias symlinks (49 installed regular files + 71 aliases for this theme; 120
+  cursor targets total). The manifest's repo-only `sources` hold the 142
+  adapted source inputs.
+- Shapes (47): `alias`, `all-scroll`, `bottom_left_corner`,
+  `bottom_right_corner`, `bottom_side`, `cell`, `center_ptr`, `col-resize`,
+  `color-picker`, `context-menu`, `copy`, `crosshair`, `default`, `dnd-move`,
+  `dnd-no-drop`, `down-arrow`, `draft`, `fleur`, `help`, `left-arrow`,
+  `left_side`, `no-drop`, `not-allowed`, `openhand`, `pencil`, `pirate`,
+  `pointer`, `progress`, `right-arrow`, `right_ptr`, `right_side`,
+  `row-resize`, `size_bdiag`, `size_fdiag`, `size_hor`, `size_ver`, `text`,
+  `top_left_corner`, `top_right_corner`, `top_side`, `up-arrow`,
+  `vertical-text`, `wait`, `wayland-cursor`, `x-cursor`, `zoom-in`,
+  `zoom-out`.
+- Aliases (71): the complete upstream Linux alias map including `left_ptr ->
+  default`, `xterm -> text`, `watch -> wait`, `hand1`/`hand2` -> `pointer`,
+  `ew-resize -> size_hor`, `ns-resize -> size_ver`, `forbidden -> no-drop`,
+  `size-bdiag`/`size-fdiag`/`size-hor`/`size-ver` -> `default`, and
+  `top_left_arrow -> default`; the preserved chain `03b6e0fc... -> circle ->
+  not-allowed` resolves to a regular managed shape.
+- Every imported Xcursor file was structurally verified: `Xcur` header, version
+  `0x10000`, valid image chunks, four nominal sizes with dimensions
+  `24 -> 32 px`, `30 -> 40 px`, `36 -> 48 px`, `48 -> 64 px`, exact file sizes,
+  hotspot bounds, and fixed hotspots per nominal size. Static shapes contain 4
+  chunks (one per nominal size) with delay `50` ms. `wait` and `progress` each
+  contain 23 frames times 4 nominal sizes = 92 chunks with delay `30` ms per
+  frame and 690 ms loop per size.
+- Hotspots match upstream HEAD configs exactly, including the PR #7 pointer fix
+  `24: (15, 4)`, `30: (19, 5)`, `36: (23, 6)`, `48: (31, 9)`; other 24-px
+  checks include `default (4,4)`, `text (16,16)`, `help (4,4)`,
+  `pencil (4,29)`, `not-allowed (16,16)`, `wait (16,16)`,
+  `progress (4,4)`, `color-picker (12,12)`, and `zoom-in (16,16)`.
+- Rendered-pixel checks of the imported Xcursor binaries confirm `#3A3F3A`
+  body and `#D5D8CD` outline in `default`/`text`, original accents `#FFAA07`,
+  `#FF5555`, `#4CAF50`, and `#F67400`, and absence of the old `#333333` /
+  `#E0E0E0` neutral pixels. WCAG contrast of the outline is at least 7:1
+  against all four Forest palette surfaces (`#141514`, `#181a18`, `#1f221f`,
+  `#2b2f2b`) and against the body; body contrast is at least 1.4:1 against
+  background/surface/surfaceRaised.
+
+### Deployment and recovery evidence
+
+- Theme result: exit `0`, `ok: true`, `status: applied`, `activeTheme:
+  dark-forest`, `previousActiveTheme: dark-forest`.
+- First deployment transition: `20261228T035209Z-81d65d73` at
+  `<state-root>/theme-manager/transitions/20261228T035209Z-81d65d73` (applied
+  2026-12-28T03:52:10Z, later restored; current transition record content
+  digest `39e6238d78dab2b64a6d38dba5344551117e8634a8104e59662460c83d0ee320`).
+  `kde-appearance`: `applied verified=true`; 120 creates (49 Graphite regular
+  files + 71 aliases), 1 managed replacement (`kcminputrc [Mouse]
+  cursorTheme`), 116 removals (the old cursor theme's 36 regular files + 80
+  aliases), 29 unchanged, 0 conflicts. Pre-change backup: 266 entries
+  (105 file states + 156 symlink states + 5 key states), content digest
+  `b7c0226f056af5f6f6dc2e925e89fa85cb12f49ce4c781be24775ea53dc69ff4`,
+  package digest `b905c1e7eb47f16906b1db51d93fbcae32025ef71a4a7a696d6a03f835d75c4b`
+  (previous cursor package digest). Live verification: `69/69` files,
+  `76/76` symlinks, `5/5` keys; package digest
+  `16ea8fb12b33174a0a87bf265875166ba49992c6e749b4fe98ca31b197bc0aff`.
+- Other domains on the first deployment: `kde-plasma`, `topbar`, and `ghostty`
+  `unchanged verified=true`; `dock` `applied verified=true` (unchanged-source
+  generated plugin `.so` rebuilt transactionally); `dolphin` applied one
+  managed-file repair to its canonical portable desktop entry (its pre-change
+  live entry was a drifted 482-byte variant captured by the recovery snapshot).
+- KDE selection after deployment: `kcminputrc [Mouse]
+  cursorTheme=DarkForest-Graphite`; `cursorSize` remains unmanaged and
+  absent (KDE default 24 px). `kdeglobals [Icons] Theme=DarkForest-Colloid`,
+  `kdeglobals [General] ColorScheme=Forest`, and the `kwinrc` decoration keys
+  remained unchanged. The previous cursor directory was removed from
+  `<target-root>/icons`; the new `DarkForest-Graphite` theme is installed.
+  Unmanaged/user cursor and icon directories under the data root and
+  `~/.icons` were preserved.
+- Propagation through the existing KDE daemon: the loaded `gtkconfig` kded
+  module did not react to the atomic `kcminputrc` replacement immediately, so
+  only that existing module was reloaded via `org.kde.kded6`
+  (`unloadModule`/`loadModule`). No GTK, GSettings, or XSettings file was
+  edited manually and no service/application was restarted. Verified:
+  - GTK 3 and GTK 4 `settings.ini`: `gtk-cursor-theme-name=DarkForest-Graphite`,
+    `gtk-cursor-theme-size=24`, `gtk-icon-theme-name=DarkForest-Colloid`.
+  - GSettings/dconf `org.gnome.desktop.interface`: `cursor-theme=
+    'DarkForest-Graphite'`, `cursor-size=24`, `icon-theme='DarkForest-Colloid'`.
+  - `xsettingsd.conf` and live `dump_xsettings`: `Gtk/CursorThemeName
+    "DarkForest-Graphite"`, `Gtk/CursorThemeSize 24`, `Net/IconThemeName
+    "DarkForest-Colloid"`.
+  - Runtime GTK 3 and GTK 4 probes on Wayland and `GDK_BACKEND=x11` all report
+    cursor `"DarkForest-Graphite"` size `24`, icon `"DarkForest-Colloid"`,
+    theme `"Breeze"`/`"Breeze-Dark"`, matching the KDE key; GTK 4 Wayland
+    reports `GTK_INTERFACE_COLOR_SCHEME_DARK` and X11 reports
+    `GTK_INTERFACE_COLOR_SCHEME_UNSUPPORTED`.
+- Transactional restore to the exact pre-change cursor state was exercised live
+  with `./desksetup --restore --json`. The first restore attempt exposed a
+  generic restore-verification edge case in the unrelated `dolphin` domain:
+  its pre-change snapshot intentionally captured a drifted managed desktop
+  entry while installation metadata retained the canonical checksum, so the
+  restore completed file restore but failed canonical `verify_installation_report`.
+  `managed_resources.restore_backup`/`selfVerification` was fixed to accept
+  only canonical-metadata mismatches explained by restored backup entries
+  (covered by `test_restore_accepts_drifted_managed_file_captured_in_backup`),
+  while unexpected drift still fails. The retry completed with exit `0`,
+  `status: restored`, `restoreVerified: true`, `restoredAt:
+  2026-12-28T03:57:02Z`; all six domains restored and matched their pre-change
+  statuses (`dolphin` before/after `incomplete`/`managed-degraded`).
+- Exact restore comparison against the pre-change snapshot: the previous cursor
+  theme tree was restored with 36 regular files + 80 alias symlinks and all
+  hashes/link targets identical; `kcminputrc`, `kdeglobals`, and `kwinrc` were
+  byte-identical to pre-change; the new `DarkForest-Graphite` directory was
+  absent; `Forest.colors`, DarkForest Aurorae files, `DarkForest-Colloid`, the
+  user-local `Colloid-Green-Everforest-Dark` directory, and all unmanaged
+  icon/cursor directories (`~/.icons` and data-root icon entries) were
+  unchanged. GTK/GSettings/XSettings are daemon-derived stores and were not
+  manually rewritten during restore; the subsequent re-apply plus `gtkconfig`
+  reload restored the new selection everywhere.
+- First re-application after restore: transition
+  `20261228T035734Z-c2e28a21` at
+  `<state-root>/theme-manager/transitions/20261228T035734Z-c2e28a21` (applied
+  2026-12-28T03:57:35Z, later restored), transition content digest at apply
+  time `e25ed5c69222012fce5e742ad24662c7a03018fecf0495a178f20210e7e13565`.
+  `kde-appearance` again applied verified with the same 120 creates / 1
+  replacement / 116 removals / 29 unchanged / 0 conflicts and live verification
+  `69/69` files, `76/76` symlinks, `5/5` keys (then-current package digest
+  `16ea8fb12b33174a0a87bf265875166ba49992c6e749b4fe98ca31b197bc0aff`). Its
+  pre-change backup had 266 entries (105 file states + 156 symlink states + 5
+  key states), content digest
+  `fa89534c6b3cc3de19da2ee7f4ba28294a29db51a7e6937d96a2b6ef9ee62301` and
+  package digest `b905c1e7eb47f16906b1db51d93fbcae32025ef71a4a7a696d6a03f835d75c4b`.
+  After the required `gtkconfig` module reload, GTK 3/4, GSettings, XSettings,
+  and Wayland/XWayland runtime probes reported `DarkForest-Graphite` at size
+  `24` and `DarkForest-Colloid` icons.
+- Source metadata privacy sanitization and final transition: one upstream
+  Inkscape `export-filename` metadata path in the bundled `color-picker.svg`
+  source was reduced to the relative filename `color-picker.png` to satisfy
+  repository privacy boundaries; no SVG geometry, visual tokens, or compiled
+  Xcursor bytes changed. The manifest source checksum was refreshed (manifest
+  SHA-256 `d8995f094e78124b930a785820168bf110e9205b5885734c1d7e5990790dd53f`,
+  package digest `c8571a95d1b17bedc8f1a45e4cfd6a80e21f789c024afa7e9ce33e5703c82c1c`).
+  To keep the final recovery point pointing at the previous cursor state,
+  transition `20261228T035734Z-c2e28a21` was restored again at
+  `2026-12-28T04:05:07Z` (`ok: true`, `status: restored`,
+  `restoreVerified: true`; `kde-appearance` changes were 116 creates + 1 key
+  replacement + 120 removals + 29 unchanged + 0 conflicts, reinstating the
+  exact previous cursor state), and the theme was re-applied.
+- Final transition: `20261228T040529Z-10ffda01` at
+  `<state-root>/theme-manager/transitions/20261228T040529Z-10ffda01` (applied
+  `2026-12-28T04:05:30Z`, current `restorableTransitionId`), transition content
+  digest `956b024217a77b6743f88f4b4f305af53a697d0f62de2392c0497ed0005e5e75`.
+  `kde-appearance` applied verified with 120 creates / 1 replacement / 116
+  removals / 29 unchanged / 0 conflicts; live verification is `69/69` files,
+  `76/76` symlinks, `5/5` keys with package digest
+  `c8571a95d1b17bedc8f1a45e4cfd6a80e21f789c024afa7e9ce33e5703c82c1c` and source
+  manifest SHA-256
+  `d8995f094e78124b930a785820168bf110e9205b5885734c1d7e5990790dd53f`, and
+  `status` reports `installed` / `managed-ok`, `updateAvailable: false`.
   The one-way previous-state restore remains available from this recovery point.
-- `kde-appearance`: `applied verified=true`; pre-change backup captured 131
-  entries (46 files + 80 symlink states + 5 key states), content digest
-  `32b2a32e7b5b0674325a058e56c0361145c2535b39f8afa406b8d579f3bcfa49`.
-  Desired plan: 116 creates (36 new files + 80 alias symlinks), 1 managed
-  replacement (`kcminputrc [Mouse] cursorTheme`), 14 unchanged, 0 conflicts.
-  Domain verification after deployment: `46/46` files, `80/80` aliases, and
-  `5/5` keys verified.
-- `kde-plasma`, `topbar`, `dolphin`, and `ghostty`: `unchanged verified=true`
-  with no resource changes. `dock`: `applied verified=true`; only its
-  generated `org.kde.plasma.taskmanager.so` was transactionally rebuilt from
-  unchanged source/toolchain (Dock documents that its binary is not
-  bit-reproducible across builds); no Dock source, QML, layout, or config
-  changed.
-- KDE source selection: `kcminputrc [Mouse] cursorTheme=M3E-Graphite`;
-  `kdeglobals [Icons] Theme=Colloid-Green-Everforest-Dark` remained unchanged;
-  `kwinrc` decoration keys remained unchanged. `cursorSize` remains unmanaged
-  and absent (KDE default 24).
-- Propagation through the existing KDE daemon: `kde-gtk-config`'s loaded
-  `gtkconfig` kded module did not react to the atomic `kcminputrc` replacement,
-  so the existing module was reloaded via `org.kde.kded6`
-  (`unloadModule`/`loadModule`) without manually editing GTK, GSettings, or
-  XSettings state. Verified results:
-  - GTK 3 and GTK 4 `settings.ini`: `gtk-cursor-theme-name=M3E-Graphite`,
-    `gtk-cursor-theme-size=24`, `gtk-icon-theme-name=Colloid-Green-Everforest-Dark`.
-  - GSettings `org.gnome.desktop.interface`: `cursor-theme='M3E-Graphite'`,
-    `cursor-size=24`, `icon-theme='Colloid-Green-Everforest-Dark'`.
-  - `xsettingsd.conf` / live GTK runtime probes: `Gtk/CursorThemeName
-    "M3E-Graphite"`, `Gtk/CursorThemeSize 24`, `Net/IconThemeName
-    "Colloid-Green-Everforest-Dark"`.
-- Installed theme at `<target-root>/icons/M3E-Graphite`: `index.theme`,
-  `LICENSE`, 34 regular cursor shapes, and 80 alias symlinks, all managed and
-  verified. The system-wide previous cursor theme under `/usr/share/icons` was
-  not removed or modified; DeskSetup simply no longer selects or manages it.
-- No manual backup copy was created for the previous cursor theme. The
-  existing theme-manager/domain backup, transaction journal, verification, and
-  one-way restore guarantees cover the old cursor key and all new M3E assets.
+  Its pre-change backup has 266 entries (105 file states + 156 symlink states +
+  5 key states), content digest
+  `50c0b778706deede83243ecfeeeb969d39ac408d37640df27beceac95114279a`,
+  package digest `b905c1e7eb47f16906b1db51d93fbcae32025ef71a4a7a696d6a03f835d75c4b`
+  and verifies cleanly. Final live checks show `kcminputrc [Mouse]
+  cursorTheme=DarkForest-Graphite`; GTK 3/4 `settings.ini`,
+  GSettings/dconf, `xsettingsd.conf`/`dump_xsettings`, and Wayland/XWayland
+  GTK 3/4 probes already agree on `DarkForest-Graphite` at size `24` and
+  `DarkForest-Colloid` icons (no manual file edits or additional module reload
+  were required after this final re-application). The old cursor directory is
+  absent from `<target-root>/icons`, `DarkForest-Colloid` and the user-local
+  `Colloid-Green-Everforest-Dark` tree are unchanged, and unmanaged cursor
+  directories remain preserved.
+- No manual backup copy was created. The theme-manager transition and domain
+  pre-change backup provide the verified one-way restore point to the previous
+  cursor state; the final restorable transition is
+  `20261228T040529Z-10ffda01`.
+- Contact sheet rendered from the actual imported Xcursor binaries (all 47
+  shapes plus selected `wait`/`progress` frames):
+  [`docs/dark-forest-graphite-cursor-contact-sheet.png`](dark-forest-graphite-cursor-contact-sheet.png).
+  This is visual evidence only, not automated visual acceptance or user
+  acceptance; user visual acceptance of the new cursor theme is pending.
 
 Colloid dependency status after this update:
 
@@ -111,9 +263,10 @@ Colloid dependency status after this update:
   manifests, tests, or public theme resources.
 - **Still required externally (icon theme only):**
   `Colloid-Green-Everforest-Dark` from `colloid-everforest-theme`
-  (`GPL-3.0-or-later`) remains the selected icon theme and is intentionally
-  unchanged. Colloid is therefore **not yet fully removable**;
-  the icon-theme dependency will be handled in a later milestone.
+  (`GPL-3.0-or-later`) remains the external base inherited by
+  `DarkForest-Colloid`; it is intentionally unchanged. Colloid is therefore
+  **not yet fully removable**; the icon-theme dependency will be handled in a
+  later milestone.
 - The system cursor package previously associated with Colloid was not
   uninstalled or modified (outside this deployment scope).
 
@@ -212,10 +365,11 @@ folder or unrelated icon assets).
   Live verification: `56/56` files, `85/85` symlinks, `5/5` keys.
 - `kde-plasma`, `topbar`, `dolphin`, and `ghostty`: `unchanged verified=true`.
   `dock`: `applied verified=true`; same unchanged-source generated plugin
-  transactional rebuild noted for the M3E deployment.
-- Live KDE config: `kdeglobals [Icons] Theme=DarkForest-Colloid`;
-  `kcminputrc [Mouse] cursorTheme=M3E-Graphite`; `kdeglobals [Icons]` only
-  changed line was `Theme=` (old value `Colloid-Green-Everforest-Dark`).
+  transactional rebuild noted for the earlier cursor deployment.
+- Live KDE config at that milestone: `kdeglobals [Icons] Theme=DarkForest-Colloid`;
+  `kcminputrc [Mouse] cursorTheme` held the earlier cursor selection (later
+  replaced by `DarkForest-Graphite`); `kdeglobals [Icons]` only changed line was
+  `Theme=` (old value `Colloid-Green-Everforest-Dark`).
 - All ten target desktop entries resolved independently via `kiconfinder6` to
   their `DarkForest-Colloid` override (VSCodium and VSCodium Wayland each
   checked independently and both resolved to the shared `vscodium.svg`).
@@ -239,7 +393,8 @@ folder or unrelated icon assets).
   `./desksetup --restore` restores the complete previous state captured before
   transition `20261228T031543Z-a2210889`, including
   `kdeglobals [Icons] Theme=Colloid-Green-Everforest-Dark` and removal of the
-  `DarkForest-Colloid` overlay files while keeping the M3E cursor deployment.
+  `DarkForest-Colloid` overlay files while keeping the cursor deployment then
+  in effect (later replaced by `DarkForest-Graphite`).
 - Icon-only manual revert: select `Colloid-Green-Everforest-Dark` in KDE System
   Settings (or set `kdeglobals [Icons] Theme=Colloid-Green-Everforest-Dark`);
   the overlay can remain installed harmlessly or be removed with
@@ -250,8 +405,8 @@ folder or unrelated icon assets).
 
 This historical record is preserved as evidence for the earlier 10-file /
 5-key deployment. The cursor selection from that acceptance was replaced by
-M3E-Graphite on 2026-12-28; historical references remain deliberately scoped
-to that earlier state only.
+the later `DarkForest-Graphite` selection on 2026-12-28; historical references
+remain deliberately scoped to that earlier state only.
 
 Deployment was performed through the global CLI, not by manually copying files
 or editing KDE configuration:
@@ -330,7 +485,7 @@ Manual visual acceptance (user-confirmed):
 
 GTK 3/GTK 4 appearance is derived from KDE through the external
 `kde-gtk-config` daemon; this domain owns only the reviewed KDE source keys and
-DarkForest/Forest/M3E resources, never GTK-generated files. See
+DarkForest/Forest/DarkForest-Graphite resources, never GTK-generated files. See
 [`docs/kde-gtk-integration.md`](kde-gtk-integration.md) for the Milestone 12
 ownership matrix, runtime behavior, drift risks, and exclusions.
 
@@ -341,10 +496,11 @@ The canonical ownership manifest is:
 `themes/dark-forest/kde-appearance/manifest.json`
 
 It records every managed source path, target path, SHA-256 checksum, byte size,
-symlink target, origin, license/provenance note, reviewed config key, and
-external prerequisite.
+symlink target, origin, license/provenance note, reviewed config key, external
+prerequisite, and repo-only cursor `sources` inputs (hashes/sizes, not staged or
+installed).
 
-### Managed files (56)
+### Managed files (69)
 
 Targets are relative to the user data root (default `~/.local/share`, or
 `--target-root`). The original 10 Dark Forest files are:
@@ -362,17 +518,28 @@ Targets are relative to the user data root (default `~/.local/share`, or
 | `aurorae/DarkForest/minimize.svg` | `aurorae/themes/DarkForest/minimize.svg` | Minimize button artwork |
 | `aurorae/DarkForest/restore.svg` | `aurorae/themes/DarkForest/restore.svg` | Restore button artwork |
 
-The 36 imported M3E Graphite regular files map
-`cursors/M3E-Graphite/<path>` to `icons/M3E-Graphite/<path>`:
+The 49 imported DarkForest Graphite regular files map
+`cursors/DarkForest-Graphite/<path>` to `icons/DarkForest-Graphite/<path>`:
 
-- `index.theme` — M3E Graphite theme metadata;
-- `LICENSE` — upstream MIT license and attribution notice from tag `v1.2.0`;
-- 34 Xcursor shape files — `alias`, `cell`, `col-resize`, `context-menu`,
-  `copy`, `crosshair`, `default`, `e-resize`, `ew-resize`, `grab`, `grabbing`,
-  `help`, `move`, `n-resize`, `ne-resize`, `nesw-resize`, `not-allowed`,
-  `ns-resize`, `nw-resize`, `nwse-resize`, `pencil`, `pointer`, `progress`,
-  `row-resize`, `s-resize`, `se-resize`, `sw-resize`, `text`, `up-arrow`,
-  `vertical-text`, `w-resize`, `wait`, `zoom-in`, `zoom-out`.
+- `index.theme` — DarkForest Graphite theme metadata;
+- `LICENSE` — upstream Graphite-cursors GNU GPL v3 license text and attribution
+  notice (verbatim);
+- 47 Xcursor shape files — `alias`, `all-scroll`, `bottom_left_corner`,
+  `bottom_right_corner`, `bottom_side`, `cell`, `center_ptr`, `col-resize`,
+  `color-picker`, `context-menu`, `copy`, `crosshair`, `default`, `dnd-move`,
+  `dnd-no-drop`, `down-arrow`, `draft`, `fleur`, `help`, `left-arrow`,
+  `left_side`, `no-drop`, `not-allowed`, `openhand`, `pencil`, `pirate`,
+  `pointer`, `progress`, `right-arrow`, `right_ptr`, `right_side`,
+  `row-resize`, `size_bdiag`, `size_fdiag`, `size_hor`, `size_ver`, `text`,
+  `top_left_corner`, `top_right_corner`, `top_side`, `up-arrow`,
+  `vertical-text`, `wait`, `wayland-cursor`, `x-cursor`, `zoom-in`,
+  `zoom-out`.
+
+The 142 repo-only cursor source inputs map under
+`cursors/DarkForest-Graphite/source/` and are not installed: 93 adapted SVGs
+(`source/svg/*.svg`), 47 upstream hotspot/animation configs
+(`source/config/*.cursor`), upstream alias name map (`source/cursorList`), and
+the original MIT build helper (`source/build_cursors.py`).
 
 The 10 DarkForest-Colloid overlay regular files map
 `icons/DarkForest-Colloid/<path>` to `icons/DarkForest-Colloid/<path>`:
@@ -381,15 +548,17 @@ The 10 DarkForest-Colloid overlay regular files map
 `protonvpn-gui.svg`, `rustdesk.svg`, `accessories-screenshot.svg`,
 `multimedia-volume-control.svg`, and `vscodium.svg`.
 
-### Managed alias symlinks (85)
+### Managed alias symlinks (76)
 
-Each alias maps `cursors/M3E-Graphite/cursors/<alias>` to
-`icons/M3E-Graphite/cursors/<alias>` and is installed as a relative symlink to
-its canonical managed shape. The complete reviewed alias map is recorded in
-the manifest and enforced by `validate_manifest`; representative entries
-include `left_ptr -> default`, `xterm -> text`, `watch -> wait`,
-`hand2 -> pointer`, `fleur -> move`, `sb_h_double_arrow -> col-resize`, and
-the hash-named Qt/GTK aliases from the upstream Linux name map.
+Each cursor alias maps `cursors/DarkForest-Graphite/cursors/<alias>` to
+`icons/DarkForest-Graphite/cursors/<alias>` and is installed as a relative
+symlink to its upstream target shape (71 aliases). The complete reviewed alias
+map is recorded in the manifest and enforced by `validate_manifest`;
+representative entries include `left_ptr -> default`, `xterm -> text`,
+`watch -> wait`, `hand1`/`hand2 -> pointer`, `ew-resize -> size_hor`,
+`ns-resize -> size_ver`, `forbidden -> no-drop`, `size_all -> fleur`,
+`split_h -> col-resize`, and the hash-named Qt/GTK aliases from the upstream
+Linux name map (`03b6e0fc... -> circle -> not-allowed`).
 
 The five DarkForest-Colloid alias symlinks are:
 `systemsettings.svg -> preferences-system.svg`,
@@ -404,8 +573,9 @@ the user target.
 
 Explicitly owned directories for unmanaged-file reporting are
 `aurorae/themes/DarkForest`, `icons/DarkForest-Colloid`, and
-`icons/M3E-Graphite`. Other color schemes, icon themes, and cursor themes are
-unrelated user resources and are not considered part of this domain.
+`icons/DarkForest-Graphite`. Other color schemes, icon themes, and cursor
+themes are unrelated user resources and are not considered part of this
+domain.
 
 ### Managed KDE selection keys (5)
 
@@ -417,7 +587,7 @@ sections, keys, comments, and line content in the config files are preserved.
 |---|---|---|---|---|
 | `kdeglobals` | `General` | `ColorScheme` | `Forest` | Select managed Forest color scheme |
 | `kdeglobals` | `Icons` | `Theme` | `DarkForest-Colloid` | Select managed overlay inheriting `Colloid-Green-Everforest-Dark` |
-| `kcminputrc` | `Mouse` | `cursorTheme` | `M3E-Graphite` | Select bundled M3E Graphite cursor theme |
+| `kcminputrc` | `Mouse` | `cursorTheme` | `DarkForest-Graphite` | Select bundled DarkForest Graphite cursor theme |
 | `kwinrc` | `org.kde.kdecoration2` | `library` | `org.kde.kwin.aurorae.v2` | Select Aurorae v2 decoration engine |
 | `kwinrc` | `org.kde.kdecoration2` | `theme` | `__aurorae__svg__DarkForest` | Select managed DarkForest Aurorae theme |
 
@@ -453,12 +623,15 @@ Colloid cursor prerequisite or asset is managed by this domain.
   metadata author label is `Neon`; the theme README states the artwork and
   configuration are original with no third-party theme files. Imported files
   are byte-for-byte copies of the owner-supplied local assets.
-- **M3E Graphite cursors** — official XDanfr/M3E-Cursors `v1.2.0` Linux asset
-  for the Graphite variant, licensed `MIT` (`Copyright (c) 2026 M3E Cursor
-  contributors`). The upstream license text is preserved verbatim in the theme
-  tree and installed with the theme. Only the reviewed Xcursor files,
-  `index.theme`, and alias symlinks were imported; other variants/platforms
-  were excluded.
+- **DarkForest Graphite cursors** — adapted from
+  `vinceliuice/Graphite-cursors` (KDE Store content `1651517`; upstream source
+  commit `0249b10b36d30746f08fcb925d456fedb3c54b9d`, release tag `2021-11-26`
+  commit `4d712ade52817b3970ae929f28beaf9301e922ee`) under `GPL-3.0-only`.
+  The upstream GNU GPL v3 `LICENSE` is preserved verbatim in the theme tree and
+  installed with the theme; the complete adapted SVG/config source and original
+  MIT build helper are bundled. Only the dark variant, reviewed Xcursor files,
+  `index.theme`, and alias symlinks were imported; other variants/previews and
+  unrelated upstream assets were excluded.
 - **DarkForest-Colloid derived app icons** — nine SVG overrides adapted from
   installed `colloid-everforest-theme 2026.08.10-1` (GPL-3.0-or-later). The
   original logos/paths/proportions are preserved; backgrounds/highlights and
@@ -474,9 +647,10 @@ The following were deliberately excluded from this domain:
 
 - Bulk Colloid icon asset trees beyond the nine reviewed overlay derivatives
   (external GPL package; local symlink/partial icon directory is machine state).
-- Other M3E colour variants, macOS/Windows packages, Hyprcursor packages, SVG
-  sources, previews, and build tooling not required for the KDE/GTK Xcursor
-  theme.
+- Other Graphite cursor variants (light, nord, light-nord), previews, and
+  unrelated upstream assets not required for the DarkForest-Graphite Xcursor
+  theme; the complete adapted dark SVG/config source and build helper are
+  bundled as repo-only source inputs.
 - Other installed icon, cursor, color-scheme, Aurorae, look-and-feel, desktop
   theme, and splash assets (Ant-Dark, Layan, WhiteSur, etc.) — provenance and/or
   portability outside the reviewed scope.
@@ -613,9 +787,10 @@ canonical ownership manifest. When multiple domains are selected, an explicit
   performed.
 - Failed deployment attempts rollback from the pre-operation backup. Interrupted
   deployments leave a journal that `status` reports and `recover` can restore.
-- Manifest validation enforces the exact 56-file/85-symlink/5-key scope, the
-  external Colloid base icon prerequisite, the M3E provenance, and the
-  DarkForest-Colloid overlay provenance/license metadata.
+- Manifest validation enforces the exact 69-file/76-symlink/5-key scope, the
+  142 repo-only cursor source inputs, the external Colloid base icon
+  prerequisite, the DarkForest-Graphite provenance/source/license metadata,
+  and the DarkForest-Colloid overlay provenance/license metadata.
 
 ## Tests
 
@@ -631,8 +806,9 @@ python3 tests/topbar/lifecycle/test_topbar_lifecycle.py
 ```
 
 The KDE suite uses isolated temporary target/config/state/stage roots and covers
-manifest/licensing boundaries, M3E provenance/Xcursor/alias/hotspot/palette
-verification, source/stage tamper detection, symlink and file lifecycle,
+manifest/licensing boundaries, DarkForest-Graphite provenance/source/Xcursor/
+alias/hotspot/animation/palette/contrast verification, source/stage tamper
+detection, symlink and file lifecycle,
 status distinction, dry-run/conflict/adoption behavior, settings preservation,
 backup/verify/restore, update/no-op, automatic rollback, interrupted recovery,
 and multi-domain registration/status with Top Bar. It never touches the live

@@ -110,10 +110,12 @@ decisions in Milestone 2.2 supersede them as follows:
 - Third-party system assets encountered in the accepted environment (Colloid
   icon theme, system font, Plasma default theme) remain external prerequisites;
   their redistribution terms are not verified or granted by this repository.
-- Note (2026-12-28): the reviewed M3E-Cursors `v1.2.0` Graphite Xcursor theme
-  (MIT, `Copyright (c) 2026 M3E Cursor contributors`) was imported into
-  KDE Appearance for Dark Forest. Its upstream `LICENSE` notice is preserved in
-  the theme tree and installed with the theme. In the same milestone, nine
+- Note (2026-12-28): the reviewed `DarkForest-Graphite` Xcursor theme (adapted
+  from `vinceliuice/Graphite-cursors`, KDE Store content `1651517`,
+  `GPL-3.0-only`) was imported into KDE Appearance for Dark Forest. Its upstream
+  GNU GPL v3 `LICENSE` is preserved verbatim in the theme tree and installed
+  with the theme, and the complete adapted SVG/config source plus the original
+  MIT build helper are bundled. In the same milestone, nine
   `DarkForest-Colloid` application icon SVG overrides derived from the
   installed `colloid-everforest-theme` (`GPL-3.0-or-later`) package were
   bundled under their own GPL terms while preserving original logo artwork and
@@ -151,9 +153,10 @@ original entries below are `mit-owner-confirmed` unless noted.
 ## 5. Third-party dependencies and attribution obligations
 
 DeskSetup's MIT license **does not cover and does not relicense** these
-dependencies. Except for the reviewed bundled M3E-Cursors MIT package/LICENSE
-and the nine GPL-derived DarkForest-Colloid overlay SVGs, dependencies are not
-bundled in this repository. Observed package-manager license metadata is
+dependencies. Except for the reviewed bundled `DarkForest-Graphite` GPL-3.0-only
+cursor theme (with upstream GNU GPL v3 `LICENSE` and complete adapted source)
+and the nine GPL-3.0-or-later DarkForest-Colloid overlay SVGs, dependencies are
+not bundled in this repository. Observed package-manager license metadata is
 recorded as evidence, not legal advice.
 
 | Dependency group | Category | Observed upstream license metadata | Use | Distribution status / implication |
@@ -164,7 +167,7 @@ recorded as evidence, not legal advice.
 | PipeWire / WirePlumber / libpipewire | System/runtime + build-time | `MIT`, `LGPL-2.1-or-later` (`libpipewire` MIT) | DFAudio sink-monitor, SPA DSP headers, runtime linking | Installed separately; upstream notices/obligations apply to those components |
 | Open-Meteo | External service | Documented CC BY 4.0 for weather/place-search data in source | Forecast and geocoding requests | No data bundled; preserve “Weather data and place search by Open-Meteo.com” attribution in UI/docs |
 | Colloid Green Everforest Dark icon theme | System asset prerequisite | `GPL-3.0-or-later` (package metadata) | Accepted environment symbolic icon visuals | Not bundled; separate notice/redistribution review required if ever bundled |
-| M3E Graphite cursors (`M3E-Cursors v1.2.0`) | Bundled third-party asset (KDE Appearance) | `MIT` (`Copyright (c) 2026 M3E Cursor contributors`) | Dark Forest cursor theme; Xcursor shapes, aliases, `index.theme`, upstream `LICENSE` | Bundled with upstream MIT notice preserved; repository MIT does not relicense it; other variants/platforms excluded |
+| `DarkForest-Graphite` cursors (adapted from `vinceliuice/Graphite-cursors`) | Bundled third-party asset (KDE Appearance) | `GPL-3.0-only` (upstream `LICENSE` GNU GPL v3; KDE Store `1651517` metadata `gplv3`) | Dark Forest cursor theme; 47 Xcursor shapes, 71 alias symlinks, `index.theme`, upstream `LICENSE`, complete adapted SVG/config source + original MIT build helper | Bundled with upstream GNU GPL v3 `LICENSE` and complete adapted source preserved; repository MIT does not relicense the derivative; other Graphite variants excluded |
 | DarkForest-Colloid overlay (`colloid-everforest-theme 2026.08.10-1` derivatives) | Bundled third-party asset (KDE Appearance) | `GPL-3.0-or-later` (package metadata; upstream `vinceliuice/Colloid-icon-theme`) | Nine targeted application icon SVG overrides + five aliases inheriting the external Colloid base theme | Bundled as source SVG derivatives with original logos; installed Colloid package unmodified; repository MIT does not relicense; GPL source/notice obligations remain with the derived files |
 | System Google Sans font / Plasma `default` theme assets | System asset prerequisite | Not established by repository evidence/package-owner query | Accepted typography and native Plasma popup/theme rendering | External environment state; terms unverified; keep out of repository unless separately reviewed |
 | Python runtime | Test runtime | `PSF-2.0` | Static tests and staging tool (stdlib only) | Tooling-time only; not bundled or required by installed applets |

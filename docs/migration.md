@@ -71,8 +71,10 @@ manifests, backups, rollback, and recovery; see `docs/cli.md` and
 - KDE appearance subset — the Forest color scheme
   (`~/.local/share/color-schemes/Forest.colors`), original DarkForest Aurorae
   decoration (`~/.local/share/aurorae/themes/DarkForest/`), the bundled
-  official MIT-licensed M3E Graphite Xcursor theme (`icons/M3E-Graphite/`,
-  v1.2.0 with 34 shapes, 80 alias symlinks, and upstream LICENSE), the targeted
+  GPL-3.0-only DarkForest-Graphite Xcursor theme (`icons/DarkForest-Graphite/`,
+  adapted from vinceliuice/Graphite-cursors with 47 shapes, 71 alias symlinks,
+  `index.theme`, upstream GNU GPL v3 LICENSE, and complete repo-only adapted
+  SVG/config source + original MIT build helper), the targeted
   `DarkForest-Colloid` application icon overlay (nine reviewed GPL-derived SVG
   overrides + five aliases inheriting the external Colloid base theme), and
   five reviewed KDE selection keys (`kdeglobals`, `kcminputrc`, `kwinrc`) are
@@ -148,9 +150,11 @@ manifests, backups, rollback, and recovery; see `docs/cli.md` and
   assets, and the forest wallpaper) — do not migrate until redistribution
   terms, size, and provenance are explicitly reviewed. The Colloid icon theme
   remains an external system prerequisite for the `kde-appearance` domain; its
-  installed files are not modified. The reviewed M3E Graphite Xcursor theme
-  (MIT) and nine derived DarkForest-Colloid overlay SVGs (GPL-3.0-or-later,
-  preserving original Colloid logos) are the reviewed third-party asset sets.
+  installed files are not modified. The reviewed DarkForest-Graphite Xcursor
+  theme (GPL-3.0-only, adapted from Graphite-cursors with complete adapted
+  source and upstream LICENSE) and nine derived DarkForest-Colloid overlay SVGs
+  (GPL-3.0-or-later, preserving original Colloid logos) are the reviewed
+  third-party asset sets.
 
 ## Unresolved decisions
 
@@ -159,9 +163,10 @@ manifests, backups, rollback, and recovery; see `docs/cli.md` and
 - Redistribution/provenance review for third-party assets and modified upstream
   applets remains separate from the repository MIT license; excluded assets such
   as the launcher SVG remain withheld. KDE appearance integration is limited to
-  the reviewed original Forest/DarkForest subset, the bundled MIT M3E Graphite
-  cursor theme, the reviewed GPL-derived DarkForest-Colloid icon overlay, and
-  the remaining external `GPL-3.0-or-later` Colloid base icon prerequisite.
+  the reviewed original Forest/DarkForest subset, the bundled GPL-3.0-only
+  DarkForest-Graphite cursor theme, the reviewed GPL-derived DarkForest-Colloid
+  icon overlay, and the remaining external `GPL-3.0-or-later` Colloid base icon
+  prerequisite.
   Dolphin integration is limited to
   the reviewed original QSS/icon assets and 24 portable keys; Dolphin itself
   remains an external `LGPL-2.0-or-later` application.

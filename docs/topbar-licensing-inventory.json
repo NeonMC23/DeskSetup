@@ -46,7 +46,7 @@
     "repositoryLicenseDoesNotCoverThirdParty": true,
     "thirdPartyMaterialDistributedInRepository": true,
     "thirdPartyLicenseTextsCopied": true,
-    "notes": "System/runtime, external-service, and build-time dependencies are installed separately or accessed externally and are not bundled, relicensed, or claimed as MIT-covered. Reviewed bundled exceptions are the M3E-Cursors v1.2.0 Graphite Xcursor theme (MIT, Copyright (c) 2026 M3E Cursor contributors) with preserved upstream LICENSE, and nine DarkForest-Colloid application icon SVG overrides derived from the installed colloid-everforest-theme 2026.08.10-1 package (GPL-3.0-or-later, upstream https://github.com/vinceliuice/Colloid-icon-theme; original installed package not modified). DeskSetup MIT does not relicense bundled third-party material. Future binary redistribution still requires separate review of upstream notices and dependency obligations."
+    "notes": "System/runtime, external-service, and build-time dependencies are installed separately or accessed externally and are not bundled, relicensed, or claimed as MIT-covered. Reviewed bundled exceptions are the DarkForest-Graphite Xcursor theme adapted from vinceliuice/Graphite-cursors (GPL-3.0-only; KDE Store content 1651517; complete adapted SVG/config source plus original MIT build helper and preserved upstream GNU GPL v3 LICENSE bundled), and nine DarkForest-Colloid application icon SVG overrides derived from the installed colloid-everforest-theme 2026.08.10-1 package (GPL-3.0-or-later, upstream https://github.com/vinceliuice/Colloid-icon-theme; original installed package not modified). DeskSetup MIT does not relicense bundled third-party material. Future binary redistribution still requires separate review of upstream notices and dependency obligations."
   },
   "entries": [
     {
@@ -655,16 +655,17 @@
       "distributedInRepository": false
     },
     {
-      "id": "m3e-graphite-cursors",
-      "name": "M3E Graphite Xcursor theme (XDanfr/M3E-Cursors v1.2.0 release asset)",
+      "id": "graphite-dark-forest-cursors",
+      "name": "DarkForest Graphite Xcursor theme (adapted from vinceliuice/Graphite-cursors)",
       "packages": [
-        "M3E-Graphite.tar.gz (release v1.2.0; bundled Xcursor resources)"
+        "Graphite-normal.tar.xz (KDE Store content 1651517; upstream tag 2021-11-26 archive verified; adapted from upstream commit 0249b10b36d30746f08fcb925d456fedb3c54b9d sources)",
+        "DarkForest-Graphite: 47 Xcursor shapes, 71 alias symlinks, index.theme, upstream GNU GPL v3 LICENSE, 142 repo-only source inputs (93 adapted SVGs, 47 cursor configs, cursorList, original MIT build helper)"
       ],
       "installedLicenseMetadata": [
-        "MIT (upstream LICENSE; Copyright (c) 2026 M3E Cursor contributors)"
+        "GPL-3.0-only (upstream LICENSE is GNU GPL v3; GitHub/OCS metadata reports GPL-3.0/gplv3; no or-later grant stated)"
       ],
-      "usage": "Bundled Dark Forest Graphite dark cursor theme managed by kde-appearance (34 Xcursor shapes, 80 alias symlinks, index.theme, upstream LICENSE).",
-      "attributionObligations": "Bundled under upstream MIT License, Copyright (c) 2026 M3E Cursor contributors, with copyright/notice preserved in themes/dark-forest/kde-appearance/cursors/M3E-Graphite/LICENSE and installed as icons/M3E-Graphite/LICENSE. Repository MIT does not relicense upstream material; other M3E variants/platforms excluded.",
+      "usage": "Bundled Dark Forest-adapted Graphite dark cursor theme managed by kde-appearance (47 Xcursor shapes, 71 alias symlinks, index.theme, upstream LICENSE); selected via kcminputrc [Mouse] cursorTheme=DarkForest-Graphite.",
+      "attributionObligations": "Adapted from vinceliuice/Graphite-cursors (https://github.com/vinceliuice/Graphite-cursors; KDE Store https://store.kde.org/p/1651517/) under GPL-3.0-only. Only body #333333 -> #3a3f3a and outline/details #e0e0e0 -> #d5d8cd were adapted for Dark Forest surfaces; original geometry, silhouettes, hotspots, delays, 23-frame wait/progress animations, colored accents, roles, and aliases are preserved. Upstream GNU GPL v3 LICENSE (sha256 605e9047a563c5c8396ffb18232aa4304ec56586aee537c45064c6fb425e44ad) is preserved verbatim in themes/dark-forest/kde-appearance/cursors/DarkForest-Graphite/LICENSE and installed as icons/DarkForest-Graphite/LICENSE; complete adapted SVG/config source and original MIT build helper are bundled. Repository MIT does not relicense the GPL derivative; other Graphite variants are excluded.",
       "category": "bundled-third-party-asset",
       "distributedInRepository": true
     },
