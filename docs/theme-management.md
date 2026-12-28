@@ -320,6 +320,10 @@ records.
   (or the pending incomplete transition). It does not toggle between two
   states, and older superseded transitions are retained only as evidence, not
   as automatic restore targets.
+- Dock CMake discovery is configured through the explicit toolchain file /
+  environment variables documented in [`docs/dock.md`](dock.md); both
+  `desksetup` preflight and `desksetup-maintenance` resolve the same CMake
+  executable.
 - Prerequisite/toolchain failures (for example missing Ghostty or CMake),
   unavailable adapters, and conflicting unmanaged resources block application
   before target changes. Consent to adopt existing resources must be explicit

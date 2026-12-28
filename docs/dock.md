@@ -108,7 +108,7 @@ distributed as a portable source resource.
 | Plasma (`plasmashell`) | `6.8.4` exactly | `6.8.4` | Embedded QML and C++ are pinned to the plasma-desktop v6.8.4 source; wider ranges require a reviewed rebase. |
 | Qt (`Qt6Core`, `Qt6Qml`) | `6.12.0`–`6.12.99` | `6.12.1` | Built against the Qt 6.12 QML/Quick ABI. |
 | KF6 (`KF6CoreAddons` and required KF6 modules) | `6.33.0`–`6.33.99` | `6.33.0` | Required KF6 development modules for configure/build. |
-| CMake | `>= 3.16` | `3.31.6` (isolated test toolchain) | Build tool only; not bundled. |
+| CMake | `>= 3.16` | `3.31.6` (verified user-local configured toolchain) | Build tool only; not bundled. |
 | C++ compiler | C++17 capable | GCC 16.2.1 | Build tool only; not bundled. |
 | `make` | present | present | CMake Unix Makefiles generator. |
 | `pkg-config` | present | present | Used for version/dependency detection. |
@@ -120,6 +120,49 @@ Plasma Activities/ActivitiesStats, KSysGuard and LibNotificationManager, as
 used by the upstream Task Manager plugin recipe. The build fails clearly before
 compiling when the Plasma/Qt/KF6 compatibility ranges or required tools or
 development packages are missing. Packages are never installed automatically.
+
+## CMake and toolchain discovery
+
+The Dock domain resolves the CMake executable without installing or downloading
+anything automatically. Both the public theme manager (`desksetup`) and
+`desksetup-maintenance` use the same discovery order in
+`tools/desksetup/domains/dock_build.py`:
+
+1. `DESKSETUP_DOCK_CMAKE` — explicit Dock-specific executable path;
+2. `CMAKE_BIN` — existing explicit build-tool override;
+3. an explicit DeskSetup toolchain configuration file:
+   - `DESKSETUP_TOOLCHAIN_CONFIG` when set, otherwise
+   - `<XDG_CONFIG_HOME>/desksetup/toolchain.json` when `XDG_CONFIG_HOME` is
+     absolute, otherwise
+   - `~/.config/desksetup/toolchain.json`;
+4. `cmake` on `PATH`.
+
+The user configuration file is JSON with `schemaVersion` `1` and an absolute
+or `~/`-relative `cmake` executable path, for example:
+
+```json
+{
+  "schemaVersion": 1,
+  "cmake": "~/.local/share/desksetup/toolchains/cmake-3.31.6/bin/cmake"
+}
+```
+
+A malformed configuration, unsupported schema version, or missing/non-executable
+configured path fails clearly before building rather than silently falling back
+to an unverified binary. Environment variables keep precedence for explicit
+per-invocation automation. The configuration file is user-local; no personal
+absolute path or CMake binary is stored in the repository.
+
+The accepted current environment uses a verified Kitware CMake `3.31.6`
+user-local toolchain extracted from the official
+`cmake-3.31.6-linux-x86_64.tar.gz` release at
+`https://cmake.org/files/v3.31/` (official SHA-256
+`5a1133ff103c71eb5120e2cc3de922733e7d8a26a98ae716397e8676adb367bf`), recorded
+through the local `desksetup/toolchain.json` configuration. CMake `3.16+` is
+required by the Dock build recipe and compatibility checks still reject
+unsupported versions. The existing user-local Android SDK CMake `3.22.1` and
+cached package-root CMake `4.5.1` were not selected; the documented explicit
+configuration makes selection reproducible without system package changes.
 
 ## Portable build and staging
 
@@ -295,7 +338,9 @@ A clean machine needs:
 - `plasma-desktop`, `plasma-workspace`, `kwin` and `libplasma` 6.8.4 runtime
   packages;
 - Qt 6.12.x and KF6 6.33.x development packages required by the plugin build;
-- CMake 3.16+, a C++17 compiler, `make` and `pkg-config`;
+- CMake 3.16+ (via `CMAKE_BIN`, `DESKSETUP_DOCK_CMAKE`, or
+  `desksetup/toolchain.json` as documented above), a C++17 compiler, `make` and
+  `pkg-config`;
 - a user systemd session for `plasma-plasmashell.service`.
 
 On such a machine: build the stage, install with explicit user approval,

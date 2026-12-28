@@ -17,6 +17,11 @@ Canonical dock sources live under `resources/`:
   systemd drop-in).
 
 Generated plugin binaries, object files, stage directories and personal paths
-are excluded from canonical sources. See [`docs/dock.md`](../../docs/dock.md)
-for architecture, provenance, compatibility, deployment, lifecycle, safety and
-clean-machine prerequisites.
+are excluded from canonical sources. CMake is discovered through
+`DESKSETUP_DOCK_CMAKE`, `CMAKE_BIN`, or the user-local
+`desksetup/toolchain.json` configuration (see
+[`docs/dock.md`](../../docs/dock.md)). No binary or personal absolute path is
+stored in the repository.
+
+See [`docs/dock.md`](../../docs/dock.md) for architecture, provenance,
+compatibility, deployment, lifecycle, safety and clean-machine prerequisites.
