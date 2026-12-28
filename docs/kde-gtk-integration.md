@@ -83,11 +83,11 @@ or GTK theme selection that `kde-gtk-config` writes.
 
 | Appearance area | Authoritative KDE source key/resource | DeskSetup owner and observed value | `kde-gtk-config` consumption/transformation | Resulting GTK 3/4 representation | Portable / safe to manage? | Coverage finding |
 |---|---|---|---|---|---|---|
-| Base color scheme selection | `kdeglobals [General] ColorScheme` plus installed `color-schemes/Forest.colors` | `kde-appearance`; observed `ColorScheme=Forest`; `Forest.colors` is one of 46 managed regular files plus 80 managed alias symlinks (46/46 files, 80/80 symlinks, 5/5 keys verified, `managed-ok`) | Watches `ColorScheme`/`AccentColor`; `KColorScheme` reads expanded `kdeglobals [Colors:*]` and `[WM]` groups to produce GTK Breeze `*_breeze` named colors; appends `@import 'colors.css';` to both GTK `gtk.css` files; writes both `colors.css` | GTK 3/4 generated `colors.css` (e.g. `theme_bg_color_breeze #141514`, `theme_selected_bg_color_breeze #596650`); KDE portal `org.freedesktop.appearance` accent `#596650` and `color-scheme=prefer-dark` | Selection key + scheme file: yes. Expanded `[Colors:*]`/`ColorSchemeHash`/generated CSS: no (KDE-generated/derived state) | **Owned correctly** for source selection and scheme resource. Generated expanded colors/CSS remain KDE-owned and excluded; see drift note below. |
+| Base color scheme selection | `kdeglobals [General] ColorScheme` plus installed `color-schemes/Forest.colors` | `kde-appearance`; observed `ColorScheme=Forest`; `Forest.colors` is one of 56 managed regular files plus 85 managed alias symlinks (56/56 files, 85/85 symlinks, 5/5 keys verified, `managed-ok`) | Watches `ColorScheme`/`AccentColor`; `KColorScheme` reads expanded `kdeglobals [Colors:*]` and `[WM]` groups to produce GTK Breeze `*_breeze` named colors; appends `@import 'colors.css';` to both GTK `gtk.css` files; writes both `colors.css` | GTK 3/4 generated `colors.css` (e.g. `theme_bg_color_breeze #141514`, `theme_selected_bg_color_breeze #596650`); KDE portal `org.freedesktop.appearance` accent `#596650` and `color-scheme=prefer-dark` | Selection key + scheme file: yes. Expanded `[Colors:*]`/`ColorSchemeHash`/generated CSS: no (KDE-generated/derived state) | **Owned correctly** for source selection and scheme resource. Generated expanded colors/CSS remain KDE-owned and excluded; see drift note below. |
 | Accent color override | `kdeglobals [General] AccentColor` (optional explicit override; currently absent) and KDE color-scheme accent derived from `[Colors:Selection]`/`KColorScheme` | None in DeskSetup; KDE Appearance owns Forest scheme whose selection background is `89,102,80` (`#596650`) | Daemon watches `AccentColor`/`ColorScheme`; KDE portal backend exposes `org.freedesktop.appearance.accent-color` from the KDE color scheme; daemon `setColors()` updates GTK CSS | Wayland GTK 4 accepts `gtk-accent-color`/portal accent `#596650`; GTK 3/X11 have no equivalent portal accent property and use color CSS; dconf `org.gnome.desktop.interface accent-color` remains schema `'blue'` and is not used by KDE portal | No explicit override managed; scheme-derived accent is already KDE-derived | **Unowned optional override; no missing DeskSetup key** while `AccentColor` is absent. If set explicitly, it could override scheme accent and affect GTK CSS/portal; documented drift source, not managed. |
-| Icon theme | `kdeglobals [Icons] Theme` | `kde-appearance`; observed `Colloid-Green-Everforest-Dark`; external `colloid-everforest-theme` prerequisite (`GPL-3.0-or-later`, not bundled) | Daemon writes settings.ini `gtk-icon-theme-name` for GTK 3/4, GSettings `org.gnome.desktop.interface icon-theme`, XSettings `Net/IconThemeName` | Observed GTK 3/4 Wayland and X11: `Colloid-Green-Everforest-Dark`; also portal-gtk `icon-theme` | Yes: selection identifier only; assets external | **Owned correctly**; no duplicate owner, no assets bundled. |
+| Icon theme | `kdeglobals [Icons] Theme` | `kde-appearance`; deployed `DarkForest-Colloid`, a nine-SVG targeted overlay inheriting the external `Colloid-Green-Everforest-Dark` base (`colloid-everforest-theme`, `GPL-3.0-or-later`, not modified) | Daemon writes settings.ini `gtk-icon-theme-name` for GTK 3/4, GSettings `org.gnome.desktop.interface icon-theme`, XSettings `Net/IconThemeName` | KDE key observed `DarkForest-Colloid`; existing GTK settings remain `Colloid-Green-Everforest-Dark` until the daemon reloads (not modified by this step) | Yes: selection key + nine reviewed overlay SVGs (keeping base Colloid external) | **Owned correctly**; no duplicate owner; folder and unrelated icons remain inherited through Colloid. |
 | Cursor theme | `kcminputrc [Mouse] cursorTheme` | `kde-appearance`; managed/bundled `M3E-Graphite` from `icons/M3E-Graphite/` (official MIT XDanfr/M3E-Cursors v1.2.0 Graphite Xcursor theme: `index.theme`, upstream `LICENSE`, 34 shapes, 80 alias symlinks) | Daemon writes settings.ini `gtk-cursor-theme-name`, GSettings `cursor-theme`, XSettings `Gtk/CursorThemeName` | Observed after 2026-12-28 deployment and KDE `gtkconfig` reload: GTK 3/4 Wayland/X11 `M3E-Graphite`, cursor size `24` | Yes: selection key plus bundled managed assets | **Owned correctly**; no duplicate owner. `cursorSize` is intentionally absent/default `24` and remains unowned. |
-| Window decoration theme and GTK button appearance | `kwinrc [org.kde.kdecoration2] library=org.kde.kwin.aurorae.v2`, `theme=__aurorae__svg__DarkForest` | `kde-appearance`; both keys match managed DarkForest Aurorae files (46/46 files + 80/80 symlinks + 5/5 keys verified) | Daemon watches KWin decoration theme/buttons; if GTK widget theme is `Breeze`, uses KWin bridge/DecorationPainter to copy `/usr/share/themes/Breeze/window_decorations.css` and generated titlebutton SVGs into GTK config dirs, adds GTK 3 `window-decorations-gtk-module`; GTK 3/4 settings `gtk-decoration-layout`, GSettings `org.gnome.desktop.wm.preferences button-layout`, XSettings `Gtk/DecorationLayout` come from KWin buttons | Observed GTK layout `:minimize,maximize,close`; `window_decorations.css` hash equals Breeze package copy; GTK 3 assets populated, GTK 4 assets dir empty; generated `gtk.css` imports `colors.css` | Source keys: yes. Generated CSS/assets/module strings: no (daemon-generated) | **Owned correctly** for decoration theme/buttons sources. Generated GTK decorations are KDE-derived and excluded. |
+| Window decoration theme and GTK button appearance | `kwinrc [org.kde.kdecoration2] library=org.kde.kwin.aurorae.v2`, `theme=__aurorae__svg__DarkForest` | `kde-appearance`; both keys match managed DarkForest Aurorae files (56/56 files + 85/85 symlinks + 5/5 keys verified) | Daemon watches KWin decoration theme/buttons; if GTK widget theme is `Breeze`, uses KWin bridge/DecorationPainter to copy `/usr/share/themes/Breeze/window_decorations.css` and generated titlebutton SVGs into GTK config dirs, adds GTK 3 `window-decorations-gtk-module`; GTK 3/4 settings `gtk-decoration-layout`, GSettings `org.gnome.desktop.wm.preferences button-layout`, XSettings `Gtk/DecorationLayout` come from KWin buttons | Observed GTK layout `:minimize,maximize,close`; `window_decorations.css` hash equals Breeze package copy; GTK 3 assets populated, GTK 4 assets dir empty; generated `gtk.css` imports `colors.css` | Source keys: yes. Generated CSS/assets/module strings: no (daemon-generated) | **Owned correctly** for decoration theme/buttons sources. Generated GTK decorations are KDE-derived and excluded. |
 | Decoration button order and border/effects | `kwinrc [org.kde.kdecoration2] ButtonsOnLeft=''`, `ButtonsOnRight='IAX'`, `BorderSize=Tiny`, `BorderSizeAuto=false`; `kwinrc [Plugins]` effect flags; `plasmarc [Theme] name=default` | `kde-plasma`; all 9 keys verified (`managed-ok`), 0 files; buttons/border are non-overlapping with KDE Appearance's `library`/`theme` keys in the same `kwinrc` file | Only `ButtonsOnLeft`/`ButtonsOnRight` are consumed by `kde-gtk-config` for GTK decoration layout; effects, border size, and Plasma style are Plasma-domain concerns not transformed by `kde-gtk-config` | GTK decoration layout `:minimize,maximize,close`; other keys do not alter GTK stores | Yes for the reviewed KDE Plasma keys; KWin/Plasma values portable defaults | **Owned correctly**; no key overlap with KDE Appearance. Border/effect/Plasma-style keys are not GTK sources, but their ownership is consistent and narrow. |
 
 ### B. Unmanaged KDE source keys consumed by `kde-gtk-config` (deliberate exclusions)
@@ -237,26 +237,31 @@ Application-specific limitations:
 
 ### KDE Appearance (`kde-appearance`)
 
-- Manifest: `themes/dark-forest/kde-appearance/manifest.json`; 46 managed
+- Manifest: `themes/dark-forest/kde-appearance/manifest.json`; 56 managed
   regular files (Forest color scheme + DarkForest Aurorae theme files + M3E
-  Graphite `index.theme`, upstream MIT `LICENSE`, and 34 Xcursor shapes), 80
-  managed alias symlinks under `icons/M3E-Graphite/cursors/`, and 5 managed KDE
-  keys; owned directories `aurorae/themes/DarkForest` and `icons/M3E-Graphite`.
-- Observed status after the 2026-12-28 theme-manager deployment: `installed` /
-  `managed-ok`; verification `46/46` files, `80/80` symlinks, and `5/5` keys,
+  Graphite `index.theme`, upstream MIT `LICENSE`, and 34 Xcursor shapes +
+  DarkForest-Colloid `index.theme` and nine derived app SVG overrides), 85
+  managed alias symlinks (80 M3E cursors + 5 overlay aliases), and 5 managed KDE
+  keys; owned directories `aurorae/themes/DarkForest`,
+  `icons/DarkForest-Colloid`, and `icons/M3E-Graphite`.
+- Observed status after the 2026-12-28 theme-manager deployments: `installed` /
+  `managed-ok`; verification `56/56` files, `85/85` symlinks, and `5/5` keys,
   no missing/modified.
 - Keys: `kdeglobals [General] ColorScheme=Forest`,
-  `kdeglobals [Icons] Theme=Colloid-Green-Everforest-Dark`,
-  `kcminputrc [Mouse] cursorTheme=M3E-Graphite`,
+  `kdeglobals [Icons] Theme=DarkForest-Colloid` (inherits
+  `Colloid-Green-Everforest-Dark`), `kcminputrc [Mouse]
+  cursorTheme=M3E-Graphite`,
   `kwinrc [org.kde.kdecoration2] library=org.kde.kwin.aurorae.v2`,
   `kwinrc [org.kde.kdecoration2] theme=__aurorae__svg__DarkForest`.
 - Source ownership assessment: covers all reviewed KDE-owned appearance source
   selections consumed by `kde-gtk-config` (color scheme, icon theme, cursor
   theme, window decoration theme/library). No overbroad keys; no GTK-derived
-  resources declared; the external Colloid icon prerequisite is not bundled,
-  and the reviewed M3E Graphite cursor assets are bundled with their MIT
-  license/notice. Colloid cursor defaults/assets were removed, but Colloid is
-  not yet fully removable until the icon dependency is addressed later.
+  resources declared; the external Colloid base icon theme is not modified,
+  the reviewed M3E Graphite cursor assets are bundled with their MIT
+  license/notice, and nine derived DarkForest-Colloid overlay SVGs are bundled
+  with GPL-3.0-or-later provenance. Colloid cursor defaults/assets were removed,
+  but Colloid is not yet fully removable until the base icon dependency is
+  addressed later.
 
 ### KDE Plasma (`kde-plasma`)
 
@@ -392,7 +397,11 @@ resources or domain backups:
   GTK/portal/xsettingsd/dconf modules, `adw-gtk3`, sound themes, Qt/Kvantum
   styling. Never install, remove, bundle, or relicense external packages.
 
-Runtime update (2026-12-28): the Dark Forest theme manager deployed the
+Runtime update (2026-12-28): the Dark Forest theme manager subsequently
+deployed `DarkForest-Colloid` (nine reviewed app icon overrides inheriting
+`Colloid-Green-Everforest-Dark`) for the KDE icon theme key; GTK 3/4, GSettings,
+and XSettings files were intentionally left unchanged in that targeted step.
+Earlier on the same day, the Dark Forest theme manager deployed the
 bundled M3E-Graphite cursor theme and updated `kcminputrc [Mouse] cursorTheme`.
 Because the loaded `gtkconfig` kded module did not observe the atomic config
 replacement immediately, the existing module was reloaded via

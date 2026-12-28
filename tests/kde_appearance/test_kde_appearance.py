@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -33,6 +34,13 @@ from tools.desksetup.domains.base import (  # noqa: E402
 from tools.desksetup.domains.kde_appearance import (  # noqa: E402
     DOMAIN_ID,
     EXPECTED_OWNED_DIRECTORIES,
+    ICON_OVERLAY_ALIASES,
+    ICON_OVERLAY_FILE_TARGETS,
+    ICON_OVERLAY_IDENTIFIER,
+    ICON_OVERLAY_ORIGIN,
+    ICON_OVERLAY_SVGS,
+    ICON_OVERLAY_SYMLINK_TARGETS,
+    ICON_OVERLAY_TARGET_DIR,
     EXPECTED_SETTINGS,
     EXPECTED_SYMLINK_TARGETS,
     EXPECTED_TARGETS,
@@ -163,8 +171,8 @@ class KdeAppearanceTests(unittest.TestCase):
         self.assertEqual(
             {entry["target"] for entry in manifest["files"]}, EXPECTED_TARGETS
         )
-        self.assertEqual(len(manifest["files"]), 46)
-        self.assertEqual(len(manifest["symlinks"]), 80)
+        self.assertEqual(len(manifest["files"]), 56)
+        self.assertEqual(len(manifest["symlinks"]), 85)
         self.assertEqual(
             {entry["target"] for entry in manifest["symlinks"]},
             EXPECTED_SYMLINK_TARGETS,
@@ -189,6 +197,15 @@ class KdeAppearanceTests(unittest.TestCase):
             ),
             "M3E-Graphite",
         )
+        self.assertEqual(
+            next(
+                entry["value"]
+                for entry in manifest["settings"]
+                if (entry["configFile"], entry["group"], entry["key"])
+                == ("kdeglobals", "Icons", "Theme")
+            ),
+            ICON_OVERLAY_IDENTIFIER,
+        )
         manifest_text = MANIFEST_PATH.read_text(encoding="utf-8")
         self.assertNotIn("Colloid-" + "dark-cursors", manifest_text)
         self.assertNotIn("colloid-" + "cursors", manifest_text)
@@ -211,23 +228,32 @@ class KdeAppearanceTests(unittest.TestCase):
             self.assertFalse(path.is_symlink())
             self.assertEqual(path.stat().st_size, entry["size"])
             self.assertEqual(sha256_file(path), entry["sha256"])
-            expected_origin = (
-                M3E_CURSOR_ORIGIN
-                if entry["target"] in M3E_CURSOR_FILE_TARGETS
-                else "original-dark-forest-project-asset"
-            )
+            if entry["target"] in M3E_CURSOR_FILE_TARGETS:
+                expected_origin, expected_license = M3E_CURSOR_ORIGIN, "MIT"
+            elif entry["target"] in ICON_OVERLAY_FILE_TARGETS:
+                if entry["target"].endswith("/index.theme"):
+                    expected_origin, expected_license = "original-dark-forest-project-asset", "MIT"
+                else:
+                    expected_origin, expected_license = ICON_OVERLAY_ORIGIN, "GPL-3.0-or-later"
+            else:
+                expected_origin, expected_license = "original-dark-forest-project-asset", "MIT"
             self.assertEqual(entry["origin"], expected_origin)
-            self.assertEqual(entry["license"], "MIT")
+            self.assertEqual(entry["license"], expected_license)
             self.assertTrue(entry["licenseEvidence"])
         for entry in manifest["symlinks"]:
             path = SOURCE_DIR / entry["source"]
             self.assertTrue(path.is_symlink())
             self.assertEqual(os.readlink(path), entry["linkTarget"])
-            self.assertEqual(
-                entry["linkTarget"],
-                M3E_CURSOR_ALIASES[entry["target"].rsplit("/", 1)[1]],
-            )
-            self.assertEqual(entry["origin"], M3E_CURSOR_ORIGIN)
+            target = entry["target"]
+            if target in ICON_OVERLAY_SYMLINK_TARGETS:
+                self.assertEqual(entry["linkTarget"], ICON_OVERLAY_ALIASES[target.rsplit("/", 1)[1]])
+                self.assertEqual(entry["origin"], "original-dark-forest-project-asset")
+            else:
+                self.assertEqual(
+                    entry["linkTarget"],
+                    M3E_CURSOR_ALIASES[target.rsplit("/", 1)[1]],
+                )
+                self.assertEqual(entry["origin"], M3E_CURSOR_ORIGIN)
             self.assertEqual(entry["license"], "MIT")
             self.assertTrue(entry["licenseEvidence"])
 
@@ -268,7 +294,13 @@ class KdeAppearanceTests(unittest.TestCase):
                 if path.name != "index.theme":
                     self.assertNotIn(path.name, forbidden_names)
                 else:
-                    self.assertEqual(rel, "cursors/M3E-Graphite/index.theme")
+                    self.assertIn(
+                        rel,
+                        {
+                            "cursors/M3E-Graphite/index.theme",
+                            "icons/DarkForest-Colloid/index.theme",
+                        },
+                    )
                 self.assertNotIn("Colloid", path.name)
                 if not path.is_symlink():
                     self.assertNotIn(path.suffix.lower(), {".png", ".jpg", ".jpeg", ".webp"})
@@ -342,8 +374,8 @@ class KdeAppearanceTests(unittest.TestCase):
         self.assertTrue(build["ok"])
         self.assertEqual(build["command"], "build")
         stage = build["domains"][0]["result"]["stage"]
-        self.assertEqual(stage["fileCount"], 46)
-        self.assertEqual(stage["symlinkCount"], 80)
+        self.assertEqual(stage["fileCount"], 56)
+        self.assertEqual(stage["symlinkCount"], 85)
         self.assertEqual(stage["settingCount"], 5)
         self.assertEqual(stage["packageDigest"], self.stage_digest)
         self.assertEqual(
@@ -583,16 +615,16 @@ class KdeAppearanceTests(unittest.TestCase):
             install_result = installed["domains"][0]["result"]
             self.assertFalse(install_result["alreadyUpToDate"])
             self.assertTrue(install_result["verification"]["ok"])
-            self.assertEqual(install_result["verification"]["checkedFiles"], 46)
-            self.assertEqual(install_result["verification"]["checkedSymlinks"], 80)
+            self.assertEqual(install_result["verification"]["checkedFiles"], 56)
+            self.assertEqual(install_result["verification"]["checkedSymlinks"], 85)
             self.assertEqual(install_result["verification"]["checkedSettings"], 5)
-            self.assertEqual(len(install_result["changes"]["create"]), 131)
+            self.assertEqual(len(install_result["changes"]["create"]), 146)
 
             globals_text = (config / "kdeglobals").read_text(encoding="utf-8")
             self.assertIn("ColorScheme=Forest", globals_text)
             self.assertIn("BrowserApplication=test-browser", globals_text)
             self.assertIn("SingleClick=false", globals_text)
-            self.assertIn("Theme=Colloid-Green-Everforest-Dark", globals_text)
+            self.assertIn("Theme=DarkForest-Colloid", globals_text)
             kwin_text = (config / "kwinrc").read_text(encoding="utf-8")
             self.assertIn("FocusPolicy=ClickToFocus", kwin_text)
             self.assertIn("library=org.kde.kwin.aurorae.v2", kwin_text)
@@ -620,8 +652,8 @@ class KdeAppearanceTests(unittest.TestCase):
             self.assertEqual(domain["status"], "installed")
             details = domain["details"]
             self.assertEqual(details["lifecycleState"], "managed-ok")
-            self.assertEqual(details["managedFiles"], 46)
-            self.assertEqual(details["managedSymlinks"], 80)
+            self.assertEqual(details["managedFiles"], 56)
+            self.assertEqual(details["managedSymlinks"], 85)
             self.assertEqual(details["managedSettings"], 5)
             self.assertTrue(details["verification"]["ok"])
             self.assertEqual(details["externalPrerequisites"][0]["license"], "GPL-3.0-or-later")
@@ -639,9 +671,9 @@ class KdeAppearanceTests(unittest.TestCase):
             self.assertTrue(backup["ok"])
             backup_result = backup["domains"][0]["result"]
             self.assertTrue(backup_result["verified"])
-            self.assertEqual(backup_result["backup"]["entryCount"], 131)
-            self.assertEqual(backup_result["backup"]["fileCount"], 46)
-            self.assertEqual(backup_result["backup"]["symlinkCount"], 80)
+            self.assertEqual(backup_result["backup"]["entryCount"], 146)
+            self.assertEqual(backup_result["backup"]["fileCount"], 56)
+            self.assertEqual(backup_result["backup"]["symlinkCount"], 85)
             self.assertEqual(backup_result["backup"]["settingCount"], 5)
             backup_dir = Path(backup_result["backup"]["destination"])
             self.assertEqual(
@@ -656,8 +688,8 @@ class KdeAppearanceTests(unittest.TestCase):
             verify_b = verified_backup["domains"][0]["result"]
             self.assertEqual(verify_b["kind"], "backup")
             self.assertTrue(verify_b["ok"])
-            self.assertEqual(verify_b["fileCount"], 46)
-            self.assertEqual(verify_b["symlinkCount"], 80)
+            self.assertEqual(verify_b["fileCount"], 56)
+            self.assertEqual(verify_b["symlinkCount"], 85)
             self.assertEqual(verify_b["settingCount"], 5)
 
             forest_target = root / "share/color-schemes/Forest.colors"
@@ -815,6 +847,7 @@ class KdeAppearanceTests(unittest.TestCase):
             self.assertIn("rollback=success", str(caught.exception))
             self.assertFalse((root / "share/color-schemes/Forest.colors").exists())
             self.assertFalse((root / "share/icons/M3E-Graphite").exists())
+            self.assertFalse((root / "share/icons/DarkForest-Colloid").exists())
             self.assertFalse((root / "config/kdeglobals").exists())
             self.assertFalse(
                 (root / "state/kde-appearance/installation.json").exists()
@@ -1033,6 +1066,116 @@ class KdeAppearanceTests(unittest.TestCase):
         self.assertIn("#8C1D18", opaque_colors("not-allowed"))
 
 
+    def test_13_darkforest_colloid_overlay_icons_svg_validity_and_aliases(self):
+        manifest = self.manifest
+        overlay = manifest["provenance"]["derivedOverlay"]
+        self.assertEqual(overlay["identifier"], ICON_OVERLAY_IDENTIFIER)
+        self.assertEqual(overlay["baseTheme"], "Colloid-Green-Everforest-Dark")
+        self.assertEqual(overlay["license"], "GPL-3.0-or-later")
+        self.assertEqual(overlay["overrideSvgCount"], 9)
+        self.assertEqual(overlay["aliasSymlinkCount"], 5)
+        self.assertIn(ICON_OVERLAY_TARGET_DIR, manifest["ownedDirectories"])
+
+        overlay_dir = SOURCE_DIR / ICON_OVERLAY_TARGET_DIR
+        index_text = (overlay_dir / "index.theme").read_text(encoding="utf-8")
+        self.assertIn("Name=DarkForest-Colloid", index_text)
+        self.assertIn("Inherits=Colloid-Green-Everforest-Dark", index_text)
+        self.assertIn("Directories=apps/scalable", index_text)
+        self.assertIn("Type=Scalable", index_text)
+        actual_svgs = {
+            p.name for p in (overlay_dir / "apps/scalable").iterdir()
+            if p.is_file() and not p.is_symlink()
+        }
+        actual_aliases = {
+            p.name: os.readlink(p)
+            for p in (overlay_dir / "apps/scalable").iterdir()
+            if p.is_symlink()
+        }
+        self.assertEqual(actual_svgs, ICON_OVERLAY_SVGS)
+        self.assertEqual(actual_aliases, ICON_OVERLAY_ALIASES)
+        self.assertEqual(len(actual_svgs), 9)
+        self.assertEqual(len(actual_aliases), 5)
+        self.assertEqual((overlay_dir / "index.theme").stat().st_mode & 0o777, 0o644)
+        for name, target in actual_aliases.items():
+            self.assertEqual(os.readlink(overlay_dir / "apps/scalable" / name), target)
+            self.assertFalse(os.path.isabs(target))
+        for name in actual_svgs:
+            path = overlay_dir / "apps/scalable" / name
+            self.assertEqual(path.stat().st_mode & 0o777, 0o644)
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("#f2f2f2", text)
+            self.assertEqual(text.count("#2b2f2b"), 1, name)
+            self.assertNotIn('opacity=".5"', text, name)
+            self.assertTrue(
+                '<svg' in text and 'width="64"' in text and 'height="64"' in text,
+                name,
+            )
+            # XML well-formedness and preserved embedded shadow asset.
+            import xml.etree.ElementTree as ET
+
+            root = ET.fromstring(text)
+            tags = [el.tag.split("}")[-1] for el in root.iter()]
+            self.assertIn("image", tags, name)
+            self.assertIn("path", tags, name)
+            self.assertNotIn("script", tags, name)
+
+        def read(name: str) -> str:
+            return (overlay_dir / "apps/scalable" / name).read_text(encoding="utf-8")
+
+        self.assertIn('fill="gray"', read("preferences-system.svg"))
+        for color in ("#ff3944", "#9a46eb", "#ffcd34", "#fff"):
+            self.assertIn(f'fill="{color}"', read("firefox.svg"))
+        self.assertIn('fill="#ef7527"', read("btrfs-assistant.svg"))
+        self.assertIn('fill="#ffe490"', read("preferences-desktop-emoticons.svg"))
+        self.assertIn('fill="#6d4aff"', read("protonvpn-gui.svg"))
+        self.assertIn('fill="#24ecc6"', read("protonvpn-gui.svg"))
+        self.assertIn('fill="#0192ed"', read("rustdesk.svg"))
+        spectacle = read("accessories-screenshot.svg")
+        self.assertIn('fill="#c5c6ba"', spectacle)
+        self.assertIn('opacity=".8"', spectacle)
+        self.assertNotIn('fill="#363636"', spectacle)
+        volume = read("multimedia-volume-control.svg")
+        self.assertIn('fill="#7a817a"', volume)
+        self.assertIn('fill="#e5e7da"', volume)
+        self.assertNotIn('fill="#4d4d4d"', volume)
+        self.assertNotIn('fill="#ccc"', volume)
+        for color in ("#f4587a", "#7e68fe", "#e5e7da"):
+            self.assertIn(color, volume)
+        self.assertIn('fill="#3e9def"', read("vscodium.svg"))
+        self.assertIn('fill="#2689fd"', read("vscodium.svg"))
+        # Target overrides must remain SVG-only, with no duplicate folder assets.
+        for name in actual_svgs:
+            self.assertTrue(name.endswith(".svg"))
+            self.assertNotIn("folder", name.lower())
+
+        # Render and inspect alpha/dimensions when local SVG tooling is present.
+        rsvg = shutil.which("rsvg-convert")
+        magick = shutil.which("magick")
+        if rsvg and magick:
+            with tempfile.TemporaryDirectory(prefix="desksetup-overlay-render-") as tmp:
+                for name in sorted(actual_svgs):
+                    png = Path(tmp) / f"{name}.png"
+                    subprocess.run(
+                        [rsvg, "-w", "64", "-h", "64", "-o", str(png),
+                         str(overlay_dir / "apps/scalable" / name)],
+                        check=True,
+                        capture_output=True,
+                        text=True,
+                    )
+                    info = subprocess.run(
+                        [magick, str(png), "-format",
+                         "%wx%h|%[pixel:p{0,0}]|%[opaque]|%k", "info:"],
+                        check=True,
+                        capture_output=True,
+                        text=True,
+                    ).stdout
+                    dims, corner, opaque, colors = info.split("|")
+                    self.assertEqual(dims, "64x64", name)
+                    self.assertIn("srgba(0,0,0,0)", corner, name)
+                    self.assertEqual(opaque, "False", name)
+                    self.assertGreater(int(colors), 5, name)
+
+
     def test_11_deployment_acceptance_documentation_invariants(self):
         doc = (REPO / "docs/kde-appearance.md").read_text(encoding="utf-8")
         readme = (REPO / "README.md").read_text(encoding="utf-8")
@@ -1046,7 +1189,17 @@ class KdeAppearanceTests(unittest.TestCase):
             "32b2a32e7b5b0674325a058e56c0361145c2535b39f8afa406b8d579f3bcfa49",
             "46/46",
             "80/80",
+            "56/56",
+            "85/85",
             "5/5",
+            "DarkForest-Colloid targeted application icon overlay (2026-12-28)",
+            "20261228T031543Z-a2210889",
+            "2faa6a77052cfc1be5699ec41e21f335d0a8b057906ee6db6701416fc9e02989",
+            "84174cd3b548d881a4d7a02fd18b19ca381a07d3e6ce848c12d73d8fa41c5741",
+            "DarkForest-Colloid",
+            "docs/dark-forest-icon-refinement-contact-sheet.png",
+            "GPL-3.0-or-later",
+            "Colloid-Green-Everforest-Dark",
             "M3E-Graphite",
             "Colloid-Green-Everforest-Dark",
             "cursor size at 24 px",
@@ -1151,6 +1304,11 @@ class KdeAppearanceTests(unittest.TestCase):
             "purpose": "obsolete",
         }))
         expect_invalid(lambda m: m["provenance"]["bundledThirdParty"][0].__setitem__("assetSha256", "0" * 64))
+        expect_invalid(lambda m: m["provenance"]["derivedOverlay"].__setitem__("license", "MIT"))
+        expect_invalid(lambda m: next(
+            f for f in m["files"] if f["target"] == "icons/DarkForest-Colloid/apps/scalable/firefox.svg"
+        ).__setitem__("license", "MIT"))
+        expect_invalid(lambda m: m["settings"][1].__setitem__("value", "Breeze"))
 
         with tempfile.TemporaryDirectory(prefix="desksetup-kde-source-") as tmp:
             root = Path(tmp)

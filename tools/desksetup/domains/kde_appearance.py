@@ -4,9 +4,10 @@
 
 Manages a deliberately narrow, reviewed set of Dark Forest KDE appearance
 resources: the Forest color scheme, DarkForest Aurorae decoration files, the
-official MIT-licensed M3E Graphite Xcursor theme, and five explicit KDE config
-keys. The Colloid Green Everforest Dark icon theme remains an external system
-prerequisite and is never bundled or modified as an asset.
+official MIT-licensed M3E Graphite Xcursor theme, a targeted DarkForest-Colloid
+application icon overlay inheriting from Colloid-Green-Everforest-Dark, and five
+explicit KDE config keys. The Colloid Green Everforest Dark base icon theme
+remains an external system prerequisite and is never modified in place.
 """
 
 from __future__ import annotations
@@ -188,6 +189,39 @@ M3E_CURSOR_FILE_TARGETS = {
 M3E_CURSOR_SYMLINK_TARGETS = {
     f"{M3E_CURSOR_TARGET_DIR}/cursors/{name}" for name in M3E_CURSOR_ALIASES
 }
+
+ICON_OVERLAY_IDENTIFIER = "DarkForest-Colloid"
+ICON_OVERLAY_TARGET_DIR = "icons/DarkForest-Colloid"
+ICON_OVERLAY_BASE_THEME = "Colloid-Green-Everforest-Dark"
+ICON_OVERLAY_UPSTREAM = "https://github.com/vinceliuice/Colloid-icon-theme"
+ICON_OVERLAY_PACKAGE = "colloid-everforest-theme"
+ICON_OVERLAY_VERSION = "2026.08.10-1"
+ICON_OVERLAY_ORIGIN = "colloid-gpl-derived-overlay"
+ICON_OVERLAY_SVGS = {
+    "preferences-system.svg",
+    "firefox.svg",
+    "btrfs-assistant.svg",
+    "preferences-desktop-emoticons.svg",
+    "protonvpn-gui.svg",
+    "rustdesk.svg",
+    "accessories-screenshot.svg",
+    "multimedia-volume-control.svg",
+    "vscodium.svg",
+}
+ICON_OVERLAY_ALIASES = {
+    "systemsettings.svg": "preferences-system.svg",
+    "proton-vpn-logo.svg": "protonvpn-gui.svg",
+    "spectacle.svg": "accessories-screenshot.svg",
+    "org.kde.spectacle.svg": "accessories-screenshot.svg",
+    "org.pulseaudio.pavucontrol.svg": "multimedia-volume-control.svg",
+}
+ICON_OVERLAY_FILE_TARGETS = {
+    f"{ICON_OVERLAY_TARGET_DIR}/index.theme",
+    *(f"{ICON_OVERLAY_TARGET_DIR}/apps/scalable/{name}" for name in ICON_OVERLAY_SVGS),
+}
+ICON_OVERLAY_SYMLINK_TARGETS = {
+    f"{ICON_OVERLAY_TARGET_DIR}/apps/scalable/{name}" for name in ICON_OVERLAY_ALIASES
+}
 ORIGINAL_TARGETS = {
     "color-schemes/Forest.colors",
     "aurorae/themes/DarkForest/DarkForestrc",
@@ -202,14 +236,18 @@ ORIGINAL_TARGETS = {
 }
 EXPECTED_SETTINGS = {
     ("kdeglobals", "General", "ColorScheme"): "Forest",
-    ("kdeglobals", "Icons", "Theme"): "Colloid-Green-Everforest-Dark",
+    ("kdeglobals", "Icons", "Theme"): ICON_OVERLAY_IDENTIFIER,
     ("kcminputrc", "Mouse", "cursorTheme"): M3E_CURSOR_IDENTIFIER,
     ("kwinrc", "org.kde.kdecoration2", "library"): "org.kde.kwin.aurorae.v2",
     ("kwinrc", "org.kde.kdecoration2", "theme"): "__aurorae__svg__DarkForest",
 }
-EXPECTED_TARGETS = ORIGINAL_TARGETS | M3E_CURSOR_FILE_TARGETS
-EXPECTED_SYMLINK_TARGETS = set(M3E_CURSOR_SYMLINK_TARGETS)
-EXPECTED_OWNED_DIRECTORIES = ["aurorae/themes/DarkForest", "icons/M3E-Graphite"]
+EXPECTED_TARGETS = ORIGINAL_TARGETS | M3E_CURSOR_FILE_TARGETS | ICON_OVERLAY_FILE_TARGETS
+EXPECTED_SYMLINK_TARGETS = M3E_CURSOR_SYMLINK_TARGETS | ICON_OVERLAY_SYMLINK_TARGETS
+EXPECTED_OWNED_DIRECTORIES = [
+    "aurorae/themes/DarkForest",
+    "icons/DarkForest-Colloid",
+    "icons/M3E-Graphite",
+]
 EXPECTED_PREREQUISITES = {
     "colloid-green-everforest-dark-icons": "Colloid-Green-Everforest-Dark",
 }
@@ -247,9 +285,33 @@ def validate_manifest(manifest: dict) -> None:
             raise resources.ResourceLifecycleError(
                 f"KDE appearance bundled M3E cursor provenance mismatch for {key}"
             )
+    overlay = provenance.get("derivedOverlay")
+    if not isinstance(overlay, dict):
+        raise resources.ResourceLifecycleError(
+            "KDE appearance manifest must record the derived DarkForest-Colloid overlay provenance"
+        )
+    for key, expected in (
+        ("id", "colloid-dark-forest-overlay"),
+        ("identifier", ICON_OVERLAY_IDENTIFIER),
+        ("baseTheme", ICON_OVERLAY_BASE_THEME),
+        ("sourcePackage", ICON_OVERLAY_PACKAGE),
+        ("observedVersion", ICON_OVERLAY_VERSION),
+        ("upstream", ICON_OVERLAY_UPSTREAM),
+        ("license", "GPL-3.0-or-later"),
+        ("overrideSvgCount", len(ICON_OVERLAY_SVGS)),
+        ("aliasSymlinkCount", len(ICON_OVERLAY_ALIASES)),
+    ):
+        if overlay.get(key) != expected:
+            raise resources.ResourceLifecycleError(
+                f"KDE appearance derived overlay provenance mismatch for {key}"
+            )
+    if not isinstance(overlay.get("notice"), str) or not overlay["notice"]:
+        raise resources.ResourceLifecycleError(
+            "KDE appearance derived overlay provenance notice is required"
+        )
     if resources.normalize_owned_directories(manifest.get("ownedDirectories")) != EXPECTED_OWNED_DIRECTORIES:
         raise resources.ResourceLifecycleError(
-            "KDE appearance manifest ownedDirectories must stay limited to DarkForest and M3E-Graphite"
+            "KDE appearance manifest ownedDirectories must stay limited to DarkForest, DarkForest-Colloid, and M3E-Graphite"
         )
     files = manifest.get("files", [])
     actual_targets = {entry.get("target") for entry in files if isinstance(entry, dict)}
@@ -260,6 +322,7 @@ def validate_manifest(manifest: dict) -> None:
     for entry in files:
         target = entry.get("target")
         source = entry.get("source")
+        expected_license = "MIT"
         if target == "color-schemes/Forest.colors":
             expected_source = "color-schemes/Forest.colors"
             expected_origin = "original-dark-forest-project-asset"
@@ -271,6 +334,13 @@ def validate_manifest(manifest: dict) -> None:
             relative = target[len(M3E_CURSOR_TARGET_DIR) + 1 :]
             expected_source = f"cursors/M3E-Graphite/{relative}"
             expected_origin = M3E_CURSOR_ORIGIN
+        elif target in ICON_OVERLAY_FILE_TARGETS:
+            expected_source = target
+            if target.endswith("/index.theme"):
+                expected_origin = "original-dark-forest-project-asset"
+            else:
+                expected_origin = ICON_OVERLAY_ORIGIN
+                expected_license = "GPL-3.0-or-later"
         else:
             raise resources.ResourceLifecycleError(
                 f"unexpected KDE appearance file target: {target!r}"
@@ -288,9 +358,9 @@ def validate_manifest(manifest: dict) -> None:
             raise resources.ResourceLifecycleError(
                 f"unexpected origin for {target}: {entry.get('origin')}"
             )
-        if entry.get("license") != "MIT":
+        if entry.get("license") != expected_license:
             raise resources.ResourceLifecycleError(
-                f"repository asset must declare MIT licensing: {target}"
+                f"unexpected license for {target}: {entry.get('license')} (expected {expected_license})"
             )
     symlinks = manifest.get("symlinks", [])
     if not isinstance(symlinks, list):
@@ -302,17 +372,26 @@ def validate_manifest(manifest: dict) -> None:
     }
     if actual_symlink_targets != EXPECTED_SYMLINK_TARGETS:
         raise resources.ResourceLifecycleError(
-            "KDE appearance manifest symlink targets differ from the approved M3E cursor aliases"
+            "KDE appearance manifest symlink targets differ from the approved M3E and DarkForest-Colloid aliases"
         )
     for entry in symlinks:
         target = entry.get("target")
         alias = target.rsplit("/", 1)[1]
-        expected_source = f"cursors/M3E-Graphite/cursors/{alias}"
+        if target in ICON_OVERLAY_SYMLINK_TARGETS:
+            expected_source = target
+            expected_link_target = ICON_OVERLAY_ALIASES[alias]
+            expected_origin = "original-dark-forest-project-asset"
+            expected_license = "MIT"
+        else:
+            expected_source = f"cursors/M3E-Graphite/cursors/{alias}"
+            expected_link_target = M3E_CURSOR_ALIASES[alias]
+            expected_origin = M3E_CURSOR_ORIGIN
+            expected_license = "MIT"
         if entry.get("source") != expected_source:
             raise resources.ResourceLifecycleError(
                 f"symlink source/target mapping mismatch for {target}: {entry.get('source')}"
             )
-        if entry.get("linkTarget") != M3E_CURSOR_ALIASES[alias]:
+        if entry.get("linkTarget") != expected_link_target:
             raise resources.ResourceLifecycleError(
                 f"symlink target mismatch for {target}: {entry.get('linkTarget')}"
             )
@@ -325,7 +404,7 @@ def validate_manifest(manifest: dict) -> None:
                 raise resources.ResourceLifecycleError(
                     f"missing symlink ownership metadata {key} for {target}"
                 )
-        if entry.get("origin") != M3E_CURSOR_ORIGIN or entry.get("license") != "MIT":
+        if entry.get("origin") != expected_origin or entry.get("license") != expected_license:
             raise resources.ResourceLifecycleError(
                 f"unexpected symlink provenance or license for {target}"
             )

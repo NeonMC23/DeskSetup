@@ -153,8 +153,8 @@ class KdeGtkIntegrationTests(unittest.TestCase):
             "Colloid-Green-Everforest-Dark",
             "M3E-Graphite",
             "M3E-Cursors",
-            "46/46",
-            "80/80",
+            "56/56",
+            "85/85",
             "Google Sans",
             "ttf-hack",
             "custom:ttf-hack",
@@ -240,12 +240,12 @@ class KdeGtkIntegrationTests(unittest.TestCase):
             target for target, owner in files_owner.items() if owner == "kde-appearance"
         }
         self.assertEqual(appearance_files, set(EXPECTED_APPEARANCE_TARGETS))
-        self.assertEqual(len(appearance_files), 46)
+        self.assertEqual(len(appearance_files), 56)
         appearance_symlinks = {
             target for target, owner in symlinks_owner.items() if owner == "kde-appearance"
         }
         self.assertEqual(appearance_symlinks, set(EXPECTED_APPEARANCE_SYMLINKS))
-        self.assertEqual(len(appearance_symlinks), 80)
+        self.assertEqual(len(appearance_symlinks), 85)
         self.assertTrue(appearance_files.isdisjoint(appearance_symlinks))
 
         registry = builtin_registry()

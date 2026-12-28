@@ -744,10 +744,10 @@ class ManagedResourcesTests(unittest.TestCase):
             )
             self.assertEqual(
                 stage_manifest["packageDigest"],
-                "443d8c03729f1327e6f4eb7e490a30fb8e8ac18925378d0ec8e14c5070303d8e",
+                "b905c1e7eb47f16906b1db51d93fbcae32025ef71a4a7a696d6a03f835d75c4b",
             )
-            self.assertEqual(len(stage_manifest["files"]), 46)
-            self.assertEqual(len(stage_manifest["symlinks"]), 80)
+            self.assertEqual(len(stage_manifest["files"]), 56)
+            self.assertEqual(len(stage_manifest["symlinks"]), 85)
             self.assertTrue(all("root" not in entry for entry in stage_manifest["files"]))
             self.assertTrue(all("root" not in entry for entry in stage_manifest["symlinks"]))
 

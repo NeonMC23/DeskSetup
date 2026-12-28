@@ -4,10 +4,10 @@
   "domain": "kde-appearance",
   "hashAlgorithm": "sha256",
   "name": "Dark Forest KDE Appearance",
-  "description": "Narrow, reviewed KDE appearance subset: Forest color scheme, DarkForest Aurorae theme, official M3E Graphite Xcursor theme, and appearance selection keys.",
+  "description": "Narrow, reviewed KDE appearance subset: Forest color scheme, DarkForest Aurorae theme, official M3E Graphite Xcursor theme, targeted DarkForest-Colloid application icon overlay, and appearance selection keys.",
   "license": "MIT",
   "provenance": {
-    "summary": "Repository-bundled assets are original Dark Forest project resources plus the official MIT-licensed M3E Graphite Xcursor theme (v1.2.0). Colloid Green Everforest Dark icon theme remains an external GPL-3.0-or-later system prerequisite and is not bundled.",
+    "summary": "Repository-bundled assets are original Dark Forest project resources, the official MIT-licensed M3E Graphite Xcursor theme (v1.2.0), and nine targeted DarkForest-Colloid application icon overrides derived from the GPL-3.0-or-later Colloid Green Everforest base theme. Colloid-Green-Everforest-Dark remains externally installed and inherited; its packages and files are not modified.",
     "bundledThirdParty": [
       {
         "id": "m3e-graphite-cursors",
@@ -26,14 +26,27 @@
       }
     ],
     "excluded": [
-      "Colloid icon theme assets (external GPL-3.0-or-later package colloid-everforest-theme)",
+      "Unmodified bulk Colloid icon asset trees beyond the nine reviewed overlay derivatives",
       "Other M3E cursor colour variants and macOS, Windows, or Hyprcursor packages",
       "Third-party color schemes and Aurorae themes installed locally",
       "Fonts, wallpaper, Plasma panels/widgets/activities, and full KDE configuration files"
-    ]
+    ],
+    "derivedOverlay": {
+      "id": "colloid-dark-forest-overlay",
+      "identifier": "DarkForest-Colloid",
+      "baseTheme": "Colloid-Green-Everforest-Dark",
+      "sourcePackage": "colloid-everforest-theme",
+      "observedVersion": "2026.08.10-1",
+      "upstream": "https://github.com/vinceliuice/Colloid-icon-theme",
+      "license": "GPL-3.0-or-later",
+      "overrideSvgCount": 9,
+      "aliasSymlinkCount": 5,
+      "notice": "Targeted color/background adaptations of nine Colloid-Green-Everforest-Light SVG application icons; logos and geometry preserved; installed Colloid theme and upstream files are not modified; repository MIT does not relicense these GPL-derived files."
+    }
   },
   "ownedDirectories": [
     "aurorae/themes/DarkForest",
+    "icons/DarkForest-Colloid",
     "icons/M3E-Graphite"
   ],
   "prerequisites": [
@@ -48,7 +61,7 @@
       "license": "GPL-3.0-or-later",
       "bundled": false,
       "managedAssets": false,
-      "purpose": "Icon theme selected by kdeglobals [Icons] Theme; package must be installed separately."
+      "purpose": "Base icon theme inherited by the managed DarkForest-Colloid overlay; package must be installed separately and is never modified or bundled."
     }
   ],
   "files": [
@@ -511,6 +524,106 @@
       "licenseEvidence": "Official M3E-Cursors v1.2.0 Graphite release asset M3E-Graphite.tar.gz (sha256 9e5553a9f36185570734f5e7afee92ec66d66d115ea053f326bad41513499384, tag commit 0461b3ebe0381b5b446e14b4d6bef413240963b9); upstream MIT license Copyright (c) 2026 M3E Cursor contributors; imported byte-for-byte.",
       "sha256": "678e7b8c99be33b3ac7a7379edfe03221a396ca75c3c641463aac8858a07b894",
       "size": 122568
+    },
+    {
+      "source": "icons/DarkForest-Colloid/index.theme",
+      "target": "icons/DarkForest-Colloid/index.theme",
+      "role": "DarkForest-Colloid icon-theme overlay metadata inheriting Colloid-Green-Everforest-Dark",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest overlay index.theme; inherits the external Colloid-Green-Everforest-Dark theme without modifying it.",
+      "sha256": "ae381bde5a464438c992364c2152ea9cad71b78815f055c8229d61fa14ad2e50",
+      "size": 347
+    },
+    {
+      "source": "icons/DarkForest-Colloid/apps/scalable/preferences-system.svg",
+      "target": "icons/DarkForest-Colloid/apps/scalable/preferences-system.svg",
+      "role": "DarkForest-Colloid targeted icon override: System Settings",
+      "origin": "colloid-gpl-derived-overlay",
+      "license": "GPL-3.0-or-later",
+      "licenseEvidence": "Derived from installed GPL-3.0-or-later Colloid icon theme package colloid-everforest-theme 2026.08.10-1 (upstream https://github.com/vinceliuice/Colloid-icon-theme; source file Colloid-Green-Everforest-Light/apps/scalable/preferences-system.svg). Original logo paths, proportions, embedded shadow and transparency preserved; only dark tile background/highlight and necessary contrast colors adjusted. Installed Colloid package files were not modified.",
+      "sha256": "ab095f4a5d53eeb0fa8af9b0025e720d39a2cff3d6589757f7622a0097cd89a4",
+      "size": 10773
+    },
+    {
+      "source": "icons/DarkForest-Colloid/apps/scalable/firefox.svg",
+      "target": "icons/DarkForest-Colloid/apps/scalable/firefox.svg",
+      "role": "DarkForest-Colloid targeted icon override: Firefox",
+      "origin": "colloid-gpl-derived-overlay",
+      "license": "GPL-3.0-or-later",
+      "licenseEvidence": "Derived from installed GPL-3.0-or-later Colloid icon theme package colloid-everforest-theme 2026.08.10-1 (upstream https://github.com/vinceliuice/Colloid-icon-theme; source file Colloid-Green-Everforest-Light/apps/scalable/firefox.svg). Original logo paths, proportions, embedded shadow and transparency preserved; only dark tile background/highlight and necessary contrast colors adjusted. Installed Colloid package files were not modified.",
+      "sha256": "7a893a86f55f49e77d799b321922da88010a059afa8f82729e649450e615045d",
+      "size": 9603
+    },
+    {
+      "source": "icons/DarkForest-Colloid/apps/scalable/btrfs-assistant.svg",
+      "target": "icons/DarkForest-Colloid/apps/scalable/btrfs-assistant.svg",
+      "role": "DarkForest-Colloid targeted icon override: BTRFS Assistant",
+      "origin": "colloid-gpl-derived-overlay",
+      "license": "GPL-3.0-or-later",
+      "licenseEvidence": "Derived from installed GPL-3.0-or-later Colloid icon theme package colloid-everforest-theme 2026.08.10-1 (upstream https://github.com/vinceliuice/Colloid-icon-theme; source file Colloid-Green-Everforest-Light/apps/scalable/btrfs-assistant.svg). Original logo paths, proportions, embedded shadow and transparency preserved; only dark tile background/highlight and necessary contrast colors adjusted. Installed Colloid package files were not modified.",
+      "sha256": "9e24515d8a738ecfe1db6a300593315b713d9b98a72b7202c689989abf89136c",
+      "size": 9349
+    },
+    {
+      "source": "icons/DarkForest-Colloid/apps/scalable/preferences-desktop-emoticons.svg",
+      "target": "icons/DarkForest-Colloid/apps/scalable/preferences-desktop-emoticons.svg",
+      "role": "DarkForest-Colloid targeted icon override: Emoji Selector",
+      "origin": "colloid-gpl-derived-overlay",
+      "license": "GPL-3.0-or-later",
+      "licenseEvidence": "Derived from installed GPL-3.0-or-later Colloid icon theme package colloid-everforest-theme 2026.08.10-1 (upstream https://github.com/vinceliuice/Colloid-icon-theme; source file Colloid-Green-Everforest-Light/apps/scalable/preferences-desktop-emoticons.svg). Original logo paths, proportions, embedded shadow and transparency preserved; only dark tile background/highlight and necessary contrast colors adjusted. Installed Colloid package files were not modified.",
+      "sha256": "9d7c26cee5a87d9575a361d09212821fc8f5596ffc44b58474098dc85e0a082e",
+      "size": 7659
+    },
+    {
+      "source": "icons/DarkForest-Colloid/apps/scalable/protonvpn-gui.svg",
+      "target": "icons/DarkForest-Colloid/apps/scalable/protonvpn-gui.svg",
+      "role": "DarkForest-Colloid targeted icon override: ProtonVPN (proton-vpn-logo alias)",
+      "origin": "colloid-gpl-derived-overlay",
+      "license": "GPL-3.0-or-later",
+      "licenseEvidence": "Derived from installed GPL-3.0-or-later Colloid icon theme package colloid-everforest-theme 2026.08.10-1 (upstream https://github.com/vinceliuice/Colloid-icon-theme; source file Colloid-Green-Everforest-Light/apps/scalable/protonvpn-gui.svg). Original logo paths, proportions, embedded shadow and transparency preserved; only dark tile background/highlight and necessary contrast colors adjusted. Installed Colloid package files were not modified.",
+      "sha256": "f8f73a5b9673afeb13ba3e6450775998b74aacfc8648bccd7fe0e4f54e9d4d5b",
+      "size": 7465
+    },
+    {
+      "source": "icons/DarkForest-Colloid/apps/scalable/rustdesk.svg",
+      "target": "icons/DarkForest-Colloid/apps/scalable/rustdesk.svg",
+      "role": "DarkForest-Colloid targeted icon override: RustDesk",
+      "origin": "colloid-gpl-derived-overlay",
+      "license": "GPL-3.0-or-later",
+      "licenseEvidence": "Derived from installed GPL-3.0-or-later Colloid icon theme package colloid-everforest-theme 2026.08.10-1 (upstream https://github.com/vinceliuice/Colloid-icon-theme; source file Colloid-Green-Everforest-Light/apps/scalable/rustdesk.svg). Original logo paths, proportions, embedded shadow and transparency preserved; only dark tile background/highlight and necessary contrast colors adjusted. Installed Colloid package files were not modified.",
+      "sha256": "9ab413a79aad1b9d9b7ae11bd4a342dcb88db743ee2e9b613bc86410f4b615bd",
+      "size": 7387
+    },
+    {
+      "source": "icons/DarkForest-Colloid/apps/scalable/accessories-screenshot.svg",
+      "target": "icons/DarkForest-Colloid/apps/scalable/accessories-screenshot.svg",
+      "role": "DarkForest-Colloid targeted icon override: Spectacle (spectacle/org.kde.spectacle aliases)",
+      "origin": "colloid-gpl-derived-overlay",
+      "license": "GPL-3.0-or-later",
+      "licenseEvidence": "Derived from installed GPL-3.0-or-later Colloid icon theme package colloid-everforest-theme 2026.08.10-1 (upstream https://github.com/vinceliuice/Colloid-icon-theme; source file Colloid-Green-Everforest-Light/apps/scalable/accessories-screenshot.svg). Original logo paths, proportions, embedded shadow and transparency preserved; only dark tile background/highlight and necessary contrast colors adjusted. Installed Colloid package files were not modified.",
+      "sha256": "332e07d384cfb3ac8646b8f775a8c5f9c74074f69fff0fb9583c3d2f4a6d7ad6",
+      "size": 7405
+    },
+    {
+      "source": "icons/DarkForest-Colloid/apps/scalable/multimedia-volume-control.svg",
+      "target": "icons/DarkForest-Colloid/apps/scalable/multimedia-volume-control.svg",
+      "role": "DarkForest-Colloid targeted icon override: Volume Control (org.pulseaudio.pavucontrol alias)",
+      "origin": "colloid-gpl-derived-overlay",
+      "license": "GPL-3.0-or-later",
+      "licenseEvidence": "Derived from installed GPL-3.0-or-later Colloid icon theme package colloid-everforest-theme 2026.08.10-1 (upstream https://github.com/vinceliuice/Colloid-icon-theme; source file Colloid-Green-Everforest-Light/apps/scalable/multimedia-volume-control.svg). Original logo paths, proportions, embedded shadow and transparency preserved; only dark tile background/highlight and necessary contrast colors adjusted. Installed Colloid package files were not modified.",
+      "sha256": "757218db501d4402e9fca2631cb6eafd728e9f103a91009bc0bff1fdd3dfb218",
+      "size": 14873
+    },
+    {
+      "source": "icons/DarkForest-Colloid/apps/scalable/vscodium.svg",
+      "target": "icons/DarkForest-Colloid/apps/scalable/vscodium.svg",
+      "role": "DarkForest-Colloid targeted icon override: VSCodium / VSCodium Wayland",
+      "origin": "colloid-gpl-derived-overlay",
+      "license": "GPL-3.0-or-later",
+      "licenseEvidence": "Derived from installed GPL-3.0-or-later Colloid icon theme package colloid-everforest-theme 2026.08.10-1 (upstream https://github.com/vinceliuice/Colloid-icon-theme; source file Colloid-Green-Everforest-Light/apps/scalable/vscodium.svg). Original logo paths, proportions, embedded shadow and transparency preserved; only dark tile background/highlight and necessary contrast colors adjusted. Installed Colloid package files were not modified.",
+      "sha256": "f16a39302c263cdd828ee3b1becc9b23ef29b574ffc4390a7956d4393f508049",
+      "size": 11363
     }
   ],
   "settings": [
@@ -527,8 +640,8 @@
       "configFile": "kdeglobals",
       "group": "Icons",
       "key": "Theme",
-      "value": "Colloid-Green-Everforest-Dark",
-      "role": "Select the external Colloid Green Everforest Dark icon theme",
+      "value": "DarkForest-Colloid",
+      "role": "Select the DarkForest-Colloid overlay icon theme inheriting from Colloid-Green-Everforest-Dark",
       "origin": "reviewed-portable-kde-appearance-setting",
       "license": "MIT",
       "prerequisite": "colloid-green-everforest-dark-icons"
@@ -1281,6 +1394,51 @@
       "origin": "upstream-m3e-cursors-v1.2.0",
       "license": "MIT",
       "licenseEvidence": "Official M3E-Cursors v1.2.0 Graphite release asset M3E-Graphite.tar.gz (sha256 9e5553a9f36185570734f5e7afee92ec66d66d115ea053f326bad41513499384, tag commit 0461b3ebe0381b5b446e14b4d6bef413240963b9); upstream MIT license Copyright (c) 2026 M3E Cursor contributors; imported byte-for-byte."
+    },
+    {
+      "source": "icons/DarkForest-Colloid/apps/scalable/org.kde.spectacle.svg",
+      "target": "icons/DarkForest-Colloid/apps/scalable/org.kde.spectacle.svg",
+      "linkTarget": "accessories-screenshot.svg",
+      "role": "DarkForest-Colloid alias: org.kde.spectacle.svg -> accessories-screenshot.svg",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest overlay alias mapping matching the Colloid application icon name layout."
+    },
+    {
+      "source": "icons/DarkForest-Colloid/apps/scalable/org.pulseaudio.pavucontrol.svg",
+      "target": "icons/DarkForest-Colloid/apps/scalable/org.pulseaudio.pavucontrol.svg",
+      "linkTarget": "multimedia-volume-control.svg",
+      "role": "DarkForest-Colloid alias: org.pulseaudio.pavucontrol.svg -> multimedia-volume-control.svg",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest overlay alias mapping matching the Colloid application icon name layout."
+    },
+    {
+      "source": "icons/DarkForest-Colloid/apps/scalable/proton-vpn-logo.svg",
+      "target": "icons/DarkForest-Colloid/apps/scalable/proton-vpn-logo.svg",
+      "linkTarget": "protonvpn-gui.svg",
+      "role": "DarkForest-Colloid alias: proton-vpn-logo.svg -> protonvpn-gui.svg",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest overlay alias mapping matching the Colloid application icon name layout."
+    },
+    {
+      "source": "icons/DarkForest-Colloid/apps/scalable/spectacle.svg",
+      "target": "icons/DarkForest-Colloid/apps/scalable/spectacle.svg",
+      "linkTarget": "accessories-screenshot.svg",
+      "role": "DarkForest-Colloid alias: spectacle.svg -> accessories-screenshot.svg",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest overlay alias mapping matching the Colloid application icon name layout."
+    },
+    {
+      "source": "icons/DarkForest-Colloid/apps/scalable/systemsettings.svg",
+      "target": "icons/DarkForest-Colloid/apps/scalable/systemsettings.svg",
+      "linkTarget": "preferences-system.svg",
+      "role": "DarkForest-Colloid alias: systemsettings.svg -> preferences-system.svg",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original Dark Forest overlay alias mapping matching the Colloid application icon name layout."
     }
   ]
 }

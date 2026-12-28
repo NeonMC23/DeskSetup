@@ -1,0 +1,16 @@
+[Icon Theme]
+Name=DarkForest-Colloid
+Comment=Targeted Dark Forest application icon overrides inheriting from Colloid-Green-Everforest-Dark
+Inherits=Colloid-Green-Everforest-Dark
+Example=folder
+FollowsColorScheme=true
+KDE-Extensions=.svg
+
+Directories=apps/scalable
+
+[apps/scalable]
+Size=64
+Context=Applications
+MinSize=16
+MaxSize=512
+Type=Scalable

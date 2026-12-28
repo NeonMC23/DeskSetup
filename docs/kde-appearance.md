@@ -2,10 +2,11 @@
 
 Status: **KDE Appearance domain implemented, deployed through the global CLI
 and theme manager, and manually visually accepted for prior states.** The
-latest deployment on 2026-12-28 replaced the previous external dark cursor
+latest deployments on 2026-12-28 replaced the previous external dark cursor
 selection with the bundled official MIT-licensed **M3E Graphite** Xcursor
-theme while keeping cursor size at 24 px and leaving the external
-`Colloid-Green-Everforest-Dark` icon theme unchanged.
+theme while keeping cursor size at 24 px and then introduced the targeted
+**DarkForest-Colloid** application icon overlay inheriting from the unchanged
+external `Colloid-Green-Everforest-Dark` base icon theme.
 
 The domain intentionally manages a narrow, reviewed subset of Dark Forest KDE
 appearance resources. It does not manage the whole Plasma desktop, panels,
@@ -116,6 +117,135 @@ Colloid dependency status after this update:
 - The system cursor package previously associated with Colloid was not
   uninstalled or modified (outside this deployment scope).
 
+## DarkForest-Colloid targeted application icon overlay (2026-12-28)
+
+A narrow user-local icon-theme overlay named `DarkForest-Colloid` was added
+and deployed through the Dark Forest theme manager:
+
+```sh
+./desksetup --theme dark-forest --json
+```
+
+The overlay inherits the existing external `Colloid-Green-Everforest-Dark`
+theme and contains only reviewed application icon overrides (no duplicate
+folder or unrelated icon assets).
+
+### Resolved desktop entries and original assets
+
+| Target | Desktop entry | Entry `Icon=` name | Original resolved Colloid asset | Overlay override |
+|---|---|---|---|---|
+| System Settings | `/usr/share/applications/systemsettings.desktop` | `preferences-system` | `Colloid-Green-Everforest-Dark/apps/scalable/preferences-system.svg` (Light artwork via package symlink) | `preferences-system.svg` + `systemsettings.svg` alias |
+| Firefox | `/usr/share/applications/firefox.desktop` | `firefox` | `.../apps/scalable/firefox.svg` | `firefox.svg` |
+| BTRFS Assistant | `/usr/share/applications/btrfs-assistant.desktop` | `btrfs-assistant` | `.../apps/scalable/btrfs-assistant.svg` | `btrfs-assistant.svg` |
+| Emoji Selector | `/usr/share/applications/org.kde.plasma.emojier.desktop` | `preferences-desktop-emoticons` | `.../apps/scalable/preferences-desktop-emoticons.svg` | `preferences-desktop-emoticons.svg` |
+| ProtonVPN | `/usr/share/applications/proton.vpn.app.gtk.desktop` | `proton-vpn-logo` | `.../apps/scalable/proton-vpn-logo.svg` -> `protonvpn-gui.svg` | `protonvpn-gui.svg` + `proton-vpn-logo.svg` alias |
+| RustDesk | `/usr/share/applications/rustdesk.desktop` (`rustdesk-link.desktop` is `NoDisplay=true` with same icon) | `rustdesk` | `.../apps/scalable/rustdesk.svg` | `rustdesk.svg` |
+| Spectacle | `/usr/share/applications/org.kde.spectacle.desktop` | `spectacle` | `.../apps/scalable/spectacle.svg` -> `accessories-screenshot.svg` | `accessories-screenshot.svg` + `spectacle.svg` and `org.kde.spectacle.svg` aliases |
+| Volume Control | `/usr/share/applications/org.pulseaudio.pavucontrol.desktop` | `org.pulseaudio.pavucontrol` | `.../apps/scalable/org.pulseaudio.pavucontrol.svg` -> `multimedia-volume-control.svg` | `multimedia-volume-control.svg` + `org.pulseaudio.pavucontrol.svg` alias |
+| VSCodium | `/usr/share/applications/vscodium.desktop` | `vscodium` | `.../apps/scalable/vscodium.svg` | `vscodium.svg` |
+| VSCodium Wayland | `/usr/share/applications/vscodium-wayland.desktop` | `vscodium` (shared icon name, independently verified) | `.../apps/scalable/vscodium.svg` | `vscodium.svg` (same shared icon asset) |
+
+`vscodium-uri-handler.desktop` is `NoDisplay=true` and shares the same
+`vscodium` icon name; it is not a separate target entry.
+
+### Official-variant audit and design changes
+
+- Inspected official KDE `breeze` / `breeze-dark` variants for System Settings,
+  Spectacle, Volume Control, and Emoji Selector, plus `hicolor` application
+  assets for Firefox, BTRFS Assistant, ProtonVPN, RustDesk, Spectacle,
+  pavucontrol, and VSCodium.
+- Breeze/Breeze-Dark use different artwork for System Settings (sliders),
+  Spectacle (monitor/camera scene), and Volume Control (speaker dial), so they
+  cannot be reused without replacing the Colloid logos. `hicolor` app assets
+  are transparent or light-background variants and do not preserve the Colloid
+  tile presentation. No suitable official dark-background asset preserving the
+  same artwork was available; the Colloid artwork was adapted minimally.
+- All nine override SVGs preserve original logo paths, geometry, proportions,
+  embedded shadow, and transparency. The shared changes are:
+  - tile background `#f2f2f2` -> Forest palette neutral `surfaceStrong`
+    `#2b2f2b`;
+  - top tile rim highlight opacity `.5` -> `.18` on the seven files that used
+    `.5` (Firefox, BTRFS Assistant, Emoji Selector, ProtonVPN, RustDesk,
+    Spectacle, VSCodium); System Settings and Volume Control already used
+    `.15`.
+- Two dark-detail contrast adjustments were necessary on the new dark tile:
+  - Spectacle camera/frame glyph fill `#363636` -> `#c5c6ba` (original opacity
+    `.8` and path shape preserved);
+  - Volume Control gear circle `#4d4d4d` -> `#7a817a` and gear detail `#ccc` ->
+    `#e5e7da` (original path shape preserved).
+- Playful logo colours (Firefox, BTRFS Assistant, Emoji Selector, ProtonVPN,
+  RustDesk, VSCodium, System Settings gear, Volume Control music note) were
+  retained unchanged. No new gradients, glows, green backgrounds, or 3D
+  effects were introduced.
+- Original assets reused unchanged: the shared embedded shadow image and all
+  original logo geometry/colors inside the SVGs (apart from the two contrast
+  color adjustments above) are byte-for-byte preserved; no full icon asset was
+  reused unchanged as a replacement.
+
+### Overlay structure and licensing
+
+- `index.theme` (MIT, original Dark Forest overlay metadata):
+  `Name=DarkForest-Colloid`, `Inherits=Colloid-Green-Everforest-Dark`,
+  `Directories=apps/scalable`.
+- Nine regular override SVGs + five alias symlinks (see table above). Files
+  are mode `0644`, directories `0755`; symlinks are relative.
+- The nine derived SVG files carry `GPL-3.0-or-later` provenance from the
+  installed `colloid-everforest-theme 2026.08.10-1` package (upstream
+  `https://github.com/vinceliuice/Colloid-icon-theme`). The installed Colloid
+  package and all its upstream files remain unmodified (`pacman -Qkk`: 367869
+  files, 0 altered). Repository MIT licensing does not relicense the derived
+  GPL files.
+- Overlay source lives under `themes/dark-forest/kde-appearance/icons/DarkForest-Colloid/`
+  and installs to `<target-root>/icons/DarkForest-Colloid/`.
+
+### Deployment, recovery, and validation evidence
+
+- Theme result: `ok: true`, `status: applied`, `activeTheme: dark-forest`;
+  transition/recovery point `20261228T031543Z-a2210889`,
+  content digest `2faa6a77052cfc1be5699ec41e21f335d0a8b057906ee6db6701416fc9e02989`
+  (see repository transition record; one-way restore remains available).
+- `kde-appearance`: `applied verified=true`; 15 creates (10 regular files + 5
+  alias symlinks), 1 managed key replacement (`kdeglobals [Icons] Theme`),
+  130 unchanged, 0 conflicts. Pre-change backup: 146 entries (56 files + 85
+  symlink states + 5 keys), content digest
+  `84174cd3b548d881a4d7a02fd18b19ca381a07d3e6ce848c12d73d8fa41c5741`.
+  Live verification: `56/56` files, `85/85` symlinks, `5/5` keys.
+- `kde-plasma`, `topbar`, `dolphin`, and `ghostty`: `unchanged verified=true`.
+  `dock`: `applied verified=true`; same unchanged-source generated plugin
+  transactional rebuild noted for the M3E deployment.
+- Live KDE config: `kdeglobals [Icons] Theme=DarkForest-Colloid`;
+  `kcminputrc [Mouse] cursorTheme=M3E-Graphite`; `kdeglobals [Icons]` only
+  changed line was `Theme=` (old value `Colloid-Green-Everforest-Dark`).
+- All ten target desktop entries resolved independently via `kiconfinder6` to
+  their `DarkForest-Colloid` override (VSCodium and VSCodium Wayland each
+  checked independently and both resolved to the shared `vscodium.svg`).
+- Non-target probes (`org.kde.dolphin`, `org.kde.konsole`, `org.kde.kwrite`,
+  `system-file-manager`, `utilities-terminal`) resolved through inherited
+  `Colloid-Green-Everforest-Dark`; folder probes (`folder`, `folder-open`,
+  `user-home`, `user-desktop`, `trash-empty`) resolved through Colloid
+  `places/scalable` unchanged.
+- All nine override SVGs parsed as valid XML, rendered at 64×64 with
+  transparent corners (`srgba(0,0,0,0)`), non-opaque RGBA, and expected color
+  counts; file modes verified. Baseline audit of 27 live config/asset/desktop
+  paths changed only `kdeglobals`; GTK 3/4 settings, XSettings, desktop
+  entries, user Dolphin overlay, Colloid assets, and other configs were
+  unchanged.
+- Before/after contact sheet:
+  [`docs/dark-forest-icon-refinement-contact-sheet.png`](dark-forest-icon-refinement-contact-sheet.png).
+
+### Revert to original Colloid icon theme
+
+- Preferred one-way transaction revert:
+  `./desksetup --restore` restores the complete previous state captured before
+  transition `20261228T031543Z-a2210889`, including
+  `kdeglobals [Icons] Theme=Colloid-Green-Everforest-Dark` and removal of the
+  `DarkForest-Colloid` overlay files while keeping the M3E cursor deployment.
+- Icon-only manual revert: select `Colloid-Green-Everforest-Dark` in KDE System
+  Settings (or set `kdeglobals [Icons] Theme=Colloid-Green-Everforest-Dark`);
+  the overlay can remain installed harmlessly or be removed with
+  `rm -rf ~/.local/share/icons/DarkForest-Colloid`. No Colloid package or
+  upstream file needs restoration.
+
 ## Previous deployment and manual acceptance (2026-12-26)
 
 This historical record is preserved as evidence for the earlier 10-file /
@@ -214,7 +344,7 @@ It records every managed source path, target path, SHA-256 checksum, byte size,
 symlink target, origin, license/provenance note, reviewed config key, and
 external prerequisite.
 
-### Managed files (46)
+### Managed files (56)
 
 Targets are relative to the user data root (default `~/.local/share`, or
 `--target-root`). The original 10 Dark Forest files are:
@@ -244,7 +374,14 @@ The 36 imported M3E Graphite regular files map
   `row-resize`, `s-resize`, `se-resize`, `sw-resize`, `text`, `up-arrow`,
   `vertical-text`, `w-resize`, `wait`, `zoom-in`, `zoom-out`.
 
-### Managed alias symlinks (80)
+The 10 DarkForest-Colloid overlay regular files map
+`icons/DarkForest-Colloid/<path>` to `icons/DarkForest-Colloid/<path>`:
+`index.theme`, `apps/scalable/preferences-system.svg`, `firefox.svg`,
+`btrfs-assistant.svg`, `preferences-desktop-emoticons.svg`,
+`protonvpn-gui.svg`, `rustdesk.svg`, `accessories-screenshot.svg`,
+`multimedia-volume-control.svg`, and `vscodium.svg`.
+
+### Managed alias symlinks (85)
 
 Each alias maps `cursors/M3E-Graphite/cursors/<alias>` to
 `icons/M3E-Graphite/cursors/<alias>` and is installed as a relative symlink to
@@ -254,14 +391,21 @@ include `left_ptr -> default`, `xterm -> text`, `watch -> wait`,
 `hand2 -> pointer`, `fleur -> move`, `sb_h_double_arrow -> col-resize`, and
 the hash-named Qt/GTK aliases from the upstream Linux name map.
 
+The five DarkForest-Colloid alias symlinks are:
+`systemsettings.svg -> preferences-system.svg`,
+`proton-vpn-logo.svg -> protonvpn-gui.svg`,
+`spectacle.svg -> accessories-screenshot.svg`,
+`org.kde.spectacle.svg -> accessories-screenshot.svg`, and
+`org.pulseaudio.pavucontrol.svg -> multimedia-volume-control.svg`.
+
 Source paths above are relative to
 `themes/dark-forest/kde-appearance/`; the manifest itself is not installed to
 the user target.
 
 Explicitly owned directories for unmanaged-file reporting are
-`aurorae/themes/DarkForest` and `icons/M3E-Graphite`. Other color schemes,
-icon themes, and cursor themes are unrelated user resources and are not
-considered part of this domain.
+`aurorae/themes/DarkForest`, `icons/DarkForest-Colloid`, and
+`icons/M3E-Graphite`. Other color schemes, icon themes, and cursor themes are
+unrelated user resources and are not considered part of this domain.
 
 ### Managed KDE selection keys (5)
 
@@ -272,7 +416,7 @@ sections, keys, comments, and line content in the config files are preserved.
 | Config file | Group | Key | Value | Purpose |
 |---|---|---|---|---|
 | `kdeglobals` | `General` | `ColorScheme` | `Forest` | Select managed Forest color scheme |
-| `kdeglobals` | `Icons` | `Theme` | `Colloid-Green-Everforest-Dark` | Select external Colloid icon theme |
+| `kdeglobals` | `Icons` | `Theme` | `DarkForest-Colloid` | Select managed overlay inheriting `Colloid-Green-Everforest-Dark` |
 | `kcminputrc` | `Mouse` | `cursorTheme` | `M3E-Graphite` | Select bundled M3E Graphite cursor theme |
 | `kwinrc` | `org.kde.kdecoration2` | `library` | `org.kde.kwin.aurorae.v2` | Select Aurorae v2 decoration engine |
 | `kwinrc` | `org.kde.kdecoration2` | `theme` | `__aurorae__svg__DarkForest` | Select managed DarkForest Aurorae theme |
@@ -292,9 +436,10 @@ reload to observe atomic config replacement immediately.
 |---|---|---|---|---|---|---|
 | `colloid-green-everforest-dark-icons` | `Colloid-Green-Everforest-Dark` | `colloid-everforest-theme` | `2026.08.10-1` | `https://github.com/vinceliuice/Colloid-icon-theme` | `GPL-3.0-or-later` | No / No |
 
-The icon theme remains an external system prerequisite. It is never copied,
-bundled, modified, or relicensed. No Colloid cursor prerequisite or asset is
-managed by this domain.
+The Colloid base icon theme remains an external system prerequisite. Its
+installed files are never modified in place; only the nine reviewed overlay
+derivative SVGs are bundled (under their own GPL-3.0-or-later provenance). No
+Colloid cursor prerequisite or asset is managed by this domain.
 
 ## Licensing and provenance findings
 
@@ -314,17 +459,21 @@ managed by this domain.
   tree and installed with the theme. Only the reviewed Xcursor files,
   `index.theme`, and alias symlinks were imported; other variants/platforms
   were excluded.
-- **Colloid icon theme** — external third-party package with observed package
-  metadata license `GPL-3.0-or-later`. It is not bundled and remains under its
-  own license and distribution obligations. Only its selection identifier is
-  managed.
+- **DarkForest-Colloid derived app icons** — nine SVG overrides adapted from
+  installed `colloid-everforest-theme 2026.08.10-1` (GPL-3.0-or-later). The
+  original logos/paths/proportions are preserved; backgrounds/highlights and
+  two dark-detail contrast colors are adapted. The base Colloid package remains
+  externally installed and unmodified.
+- **Colloid icon theme base** — external third-party package with observed
+  package metadata license `GPL-3.0-or-later`. Its installed files are not
+  modified or relicensed; only the base theme remains inherited by the overlay.
 
 ### Excluded candidates and resources
 
 The following were deliberately excluded from this domain:
 
-- Colloid icon asset trees and local overlays (external GPL package, large
-  asset set; local symlink/partial icon directory is machine state).
+- Bulk Colloid icon asset trees beyond the nine reviewed overlay derivatives
+  (external GPL package; local symlink/partial icon directory is machine state).
 - Other M3E colour variants, macOS/Windows packages, Hyprcursor packages, SVG
   sources, previews, and build tooling not required for the KDE/GTK Xcursor
   theme.
@@ -351,10 +500,12 @@ contract. It is registered in `tools/desksetup/builtin_domains.py` beside
 
 It uses the reusable managed-resource lifecycle in
 `tools/desksetup/managed_resources.py` for static files, static relative
-symlinks, and reviewed single-line KDE-style config keys. Symlink entries are
-validated, staged, installed atomically, verified by link target, backed up and
-restored with their link state, included in pre-change snapshots, and covered
-by rollback/recovery without weakening the Top Bar-specific lifecycle.
+symlinks, and reviewed single-line KDE-style config keys. Static symlink
+entries are validated, staged, installed atomically, verified by link target,
+backed up and restored with their link state, included in pre-change
+snapshots, and covered by rollback/recovery without weakening the
+Top Bar-specific lifecycle. The DarkForest-Colloid overlay uses this same
+mechanism for its app SVGs and alias symlinks.
 
 State layout:
 
@@ -462,9 +613,9 @@ canonical ownership manifest. When multiple domains are selected, an explicit
   performed.
 - Failed deployment attempts rollback from the pre-operation backup. Interrupted
   deployments leave a journal that `status` reports and `recover` can restore.
-- Manifest validation enforces the exact 46-file/80-symlink/5-key scope and the
-  remaining external Colloid icon prerequisite; bundled M3E provenance and
-  license metadata are validated.
+- Manifest validation enforces the exact 56-file/85-symlink/5-key scope, the
+  external Colloid base icon prerequisite, the M3E provenance, and the
+  DarkForest-Colloid overlay provenance/license metadata.
 
 ## Tests
 
@@ -495,6 +646,9 @@ preferences, or system packages. It does not force runtime activation or
 restart Plasma/KWin. GTK/GSettings/XSettings remain KDE-daemon-generated
 derived state; DeskSetup does not take ownership of those files.
 
-The Colloid icon theme remains an external GPL prerequisite. This milestone
-removes Colloid cursor management and defaults only; Colloid is not yet fully
-removable until the icon-theme dependency is addressed in a later milestone.
+The Colloid icon theme remains an external GPL base prerequisite (inherited by
+DarkForest-Colloid) and is intentionally left installed and unmodified.
+Colloid is not yet fully removable until that dependency is handled in a later
+milestone. The overlay is intentionally limited to the nine reviewed
+application icon overrides; folder icons and all unrelated application icons
+remain inherited unchanged from Colloid.
