@@ -13,6 +13,7 @@ import copy
 import hashlib
 import json
 import os
+import posixpath
 import re
 import shutil
 import tempfile
@@ -122,6 +123,14 @@ def file_mode_fields(entry: dict) -> dict:
 def _mode_int(entry: dict) -> int | None:
     mode = validate_file_mode(entry.get("mode"))
     return int(mode, 8) if mode is not None else None
+
+
+def resolve_symlink_target_path(entry_path: str, link_target: str) -> str:
+    """Resolve a relative managed symlink target to a safe managed path."""
+    entry_path = require_safe_relative(entry_path, "symlink path")
+    link_target = require_safe_relative(link_target, "symlink link target")
+    resolved = posixpath.normpath(posixpath.join(posixpath.dirname(entry_path), link_target))
+    return require_safe_relative(resolved, "resolved symlink target")
 
 
 def target_kind(path: Path) -> str:
@@ -256,6 +265,26 @@ def validate_source_manifest(
             raise ResourceLifecycleError(f"invalid size for source file: {source}")
         sources.add(source)
         targets.add(target)
+    raw_symlinks = manifest.get("symlinks", [])
+    if not isinstance(raw_symlinks, list):
+        raise ResourceLifecycleError("source manifest symlinks must be a list")
+    for entry in raw_symlinks:
+        if not isinstance(entry, dict):
+            raise ResourceLifecycleError("source symlink entry must be an object")
+        source = require_safe_relative(entry.get("source"), "symlink source path")
+        target = require_safe_relative(entry.get("target"), "symlink target path")
+        require_safe_relative(entry.get("linkTarget"), "symlink link target")
+        file_root(entry)
+        if entry.get("mode") is not None:
+            raise ResourceLifecycleError(f"symlink entry must not declare a file mode: {source}")
+        if source == "manifest.json":
+            raise ResourceLifecycleError("manifest.json cannot be a managed source entry")
+        if source in sources:
+            raise ResourceLifecycleError(f"duplicate source path: {source}")
+        if target in targets:
+            raise ResourceLifecycleError(f"duplicate target path: {target}")
+        sources.add(source)
+        targets.add(target)
     build_sources = manifest.get("sources", [])
     if not isinstance(build_sources, list):
         raise ResourceLifecycleError("source manifest sources must be a list")
@@ -286,6 +315,14 @@ def validate_source_manifest(
         if target in targets:
             raise ResourceLifecycleError(f"duplicate managed target path: {target}")
         targets.add(target)
+    for entry in raw_symlinks:
+        resolved = resolve_symlink_target_path(entry["target"], entry["linkTarget"])
+        if resolved == entry["target"]:
+            raise ResourceLifecycleError(f"symlink cannot target itself: {entry['source']}")
+        if resolved not in targets:
+            raise ResourceLifecycleError(
+                f"symlink target is not a managed file or symlink: {entry['source']} -> {entry['linkTarget']}"
+            )
     normalize_settings(manifest.get("settings"))
     normalize_owned_directories(manifest.get("ownedDirectories"))
     prerequisites = manifest.get("prerequisites", [])
@@ -334,6 +371,21 @@ def validate_source_tree(
                 f"expected {expected_mode}, got {path.stat().st_mode & 0o777:04o}"
             )
         expected_files.add(entry["source"])
+    for entry in manifest.get("symlinks", []):
+        source = entry["source"]
+        path = source_root / source
+        if target_kind(path) != "symlink":
+            raise ResourceLifecycleError(f"source symlink missing or not a symlink: {source}")
+        try:
+            actual_target = os.readlink(path)
+        except OSError as exc:
+            raise ResourceLifecycleError(f"cannot read source symlink {source}: {exc}") from exc
+        if actual_target != entry["linkTarget"]:
+            raise ResourceLifecycleError(
+                f"source symlink target mismatch for {source}: "
+                f"expected {entry['linkTarget']!r}, got {actual_target!r}"
+            )
+        expected_files.add(source)
     for entry in manifest.get("sources", []):
         path = source_root / entry["path"]
         if target_kind(path) != "file":
@@ -370,6 +422,18 @@ def _static_stage_entries(manifest: dict) -> list[dict]:
         }
         item.update(file_root_fields(entry))
         item.update(file_mode_fields(entry))
+        entries.append(item)
+    return sorted(entries, key=lambda item: item["path"])
+
+
+def _static_symlink_entries(manifest: dict) -> list[dict]:
+    entries = []
+    for entry in manifest.get("symlinks", []):
+        item = {
+            "path": entry["target"],
+            "linkTarget": entry["linkTarget"],
+        }
+        item.update(file_root_fields(entry))
         entries.append(item)
     return sorted(entries, key=lambda item: item["path"])
 
@@ -421,6 +485,8 @@ def package_digest(stage_manifest: dict) -> str:
     }
     if stage_manifest.get("generatedFiles"):
         payload["generatedFiles"] = stage_manifest["generatedFiles"]
+    if stage_manifest.get("symlinks"):
+        payload["symlinks"] = stage_manifest["symlinks"]
     if stage_manifest.get("build") is not None:
         payload["build"] = stage_manifest["build"]
     return sha256_json(payload)
@@ -487,7 +553,13 @@ def validate_stage(
     if stage_manifest.get("sourceManifest") != expected_source:
         raise ResourceLifecycleError("stage manifest source inventory checksum drift")
     static_entries = _static_stage_entries(source_manifest)
+    static_symlink_entries = _static_symlink_entries(source_manifest)
     generated_targets = _generated_target_map(source_manifest)
+    staged_symlinks = stage_manifest.get("symlinks", [])
+    if not isinstance(staged_symlinks, list):
+        raise ResourceLifecycleError("stage manifest symlinks must be a list")
+    if staged_symlinks != static_symlink_entries:
+        raise ResourceLifecycleError("stage manifest symlink resources differ from source manifest")
     staged_files = stage_manifest.get("files")
     if not isinstance(staged_files, list):
         raise ResourceLifecycleError("stage manifest files must be a list")
@@ -536,7 +608,25 @@ def validate_stage(
     if stage_manifest.get("packageDigest") != package_digest(stage_manifest):
         raise ResourceLifecycleError("stage manifest packageDigest mismatch")
     payload_root = stage_root / "payload"
-    expected_paths = {entry["path"] for entry in stage_manifest["files"]}
+    expected_paths = {entry["path"] for entry in stage_manifest["files"]} | {
+        entry["path"] for entry in staged_symlinks
+    }
+    expected_roots = {
+        entry["target"]: file_root(entry)
+        for entry in source_manifest["files"]
+    }
+    expected_roots.update(
+        {
+            entry["target"]: file_root(entry)
+            for entry in source_manifest.get("generatedFiles", [])
+        }
+    )
+    expected_roots.update(
+        {
+            entry["target"]: file_root(entry)
+            for entry in source_manifest.get("symlinks", [])
+        }
+    )
     for entry in stage_manifest["files"]:
         path = payload_root / entry["path"]
         if target_kind(path) != "file":
@@ -546,6 +636,17 @@ def validate_stage(
         expected_mode = _mode_int(entry)
         if expected_mode is not None and (path.stat().st_mode & 0o777) != expected_mode:
             raise ResourceLifecycleError(f"staged payload mode mismatch: {entry['path']}")
+    for entry in staged_symlinks:
+        path = payload_root / entry["path"]
+        if target_kind(path) != "symlink":
+            raise ResourceLifecycleError(f"staged symlink missing or not a symlink: {entry['path']}")
+        if os.readlink(path) != entry["linkTarget"]:
+            raise ResourceLifecycleError(f"staged symlink target mismatch: {entry['path']}")
+        resolved = resolve_symlink_target_path(entry["path"], entry["linkTarget"])
+        if resolved not in expected_roots or expected_roots[resolved] != file_root(entry):
+            raise ResourceLifecycleError(
+                f"staged symlink target is not a staged resource: {entry['path']}"
+            )
     actual_paths = (
         {
             path.relative_to(payload_root).as_posix()
@@ -627,7 +728,21 @@ def prepare_stage(
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(source.read_bytes())
             os.chmod(destination, source.stat().st_mode & 0o777)
+        for entry in source_manifest.get("symlinks", []):
+            source = source_dir.resolve() / entry["source"]
+            if target_kind(source) != "symlink" or os.readlink(source) != entry["linkTarget"]:
+                raise ResourceLifecycleError(
+                    f"source symlink changed before staging: {entry['source']}"
+                )
+            destination = payload_root / entry["target"]
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if destination.exists() or destination.is_symlink():
+                raise ResourceLifecycleError(
+                    f"duplicate staging payload path: {entry['target']}"
+                )
+            os.symlink(entry["linkTarget"], destination)
         stage_files = _static_stage_entries(source_manifest)
+        stage_symlinks = _static_symlink_entries(source_manifest)
         build_metadata = None
         if generated_targets:
             context = {
@@ -683,6 +798,8 @@ def prepare_stage(
         if generated_targets:
             stage_manifest["generatedFiles"] = sorted(generated_targets)
             stage_manifest["build"] = build_metadata
+        if stage_symlinks:
+            stage_manifest["symlinks"] = stage_symlinks
         stage_manifest["packageDigest"] = package_digest(stage_manifest)
         atomic_write_json(temp_root / STAGE_MANIFEST_FILE, stage_manifest, mode=0o644)
         validate_stage(
@@ -710,9 +827,10 @@ def validate_stage_manifest_paths(stage_manifest: dict) -> None:
     if not isinstance(files, list) or not isinstance(settings, list):
         raise ResourceLifecycleError("stage manifest lacks files/settings")
     paths = set()
+    path_roots: dict[str, str] = {}
     for entry in files:
         path = require_safe_relative(entry.get("path"), "managed file path")
-        file_root(entry)
+        root_name = file_root(entry)
         validate_file_mode(entry.get("mode"))
         if path in paths:
             raise ResourceLifecycleError(f"duplicate managed file path: {path}")
@@ -722,6 +840,31 @@ def validate_stage_manifest_paths(stage_manifest: dict) -> None:
         if not isinstance(size, int) or isinstance(size, bool) or size < 0:
             raise ResourceLifecycleError(f"invalid size for managed file: {path}")
         paths.add(path)
+        path_roots[path] = root_name
+    raw_symlinks = stage_manifest.get("symlinks", [])
+    if not isinstance(raw_symlinks, list):
+        raise ResourceLifecycleError("stage manifest symlinks must be a list")
+    for entry in raw_symlinks:
+        if not isinstance(entry, dict):
+            raise ResourceLifecycleError("managed symlink entry must be an object")
+        path = require_safe_relative(entry.get("path"), "managed symlink path")
+        require_safe_relative(entry.get("linkTarget"), "managed symlink target")
+        root_name = file_root(entry)
+        if entry.get("mode") is not None:
+            raise ResourceLifecycleError(f"managed symlink must not declare a file mode: {path}")
+        if path in paths:
+            raise ResourceLifecycleError(f"duplicate managed path: {path}")
+        paths.add(path)
+        path_roots[path] = root_name
+    for entry in raw_symlinks:
+        if not isinstance(entry, dict):
+            continue
+        path = entry.get("path")
+        resolved = resolve_symlink_target_path(path, entry.get("linkTarget"))
+        if resolved == path:
+            raise ResourceLifecycleError(f"managed symlink cannot target itself: {path}")
+        if resolved not in path_roots or path_roots[resolved] != file_root(entry):
+            raise ResourceLifecycleError(f"managed symlink target is not managed: {path}")
     normalize_settings(settings)
     normalize_owned_directories(stage_manifest.get("ownedDirectories"))
     if not isinstance(stage_manifest.get("packageDigest"), str) or not SHA256_RE.fullmatch(
@@ -773,8 +916,37 @@ def validate_installation_data(data: object, domain_id: str) -> dict:
         normalized_entry.update(file_root_fields(entry))
         normalized_entry.update(file_mode_fields(entry))
         normalized_files.append(normalized_entry)
+    raw_symlinks = data.get("symlinks", [])
+    if not isinstance(raw_symlinks, list):
+        raise ResourceLifecycleError("installation symlinks must be a list")
+    normalized_symlinks = []
+    path_roots = {entry["path"]: file_root(entry) for entry in normalized_files}
+    for entry in raw_symlinks:
+        if not isinstance(entry, dict):
+            raise ResourceLifecycleError("installation symlink entry must be an object")
+        rel = require_safe_relative(entry.get("path"), "installed symlink path")
+        require_safe_relative(entry.get("linkTarget"), "installed symlink target")
+        if entry.get("mode") is not None:
+            raise ResourceLifecycleError(f"installed symlink must not declare a file mode: {rel}")
+        if rel in seen_paths:
+            raise ResourceLifecycleError(f"duplicate installed path: {rel}")
+        seen_paths.add(rel)
+        path_roots[rel] = file_root(entry)
+        normalized_entry = {"path": rel, "linkTarget": entry["linkTarget"]}
+        normalized_entry.update(file_root_fields(entry))
+        normalized_symlinks.append(normalized_entry)
+    for entry in normalized_symlinks:
+        resolved = resolve_symlink_target_path(entry["path"], entry["linkTarget"])
+        if resolved == entry["path"]:
+            raise ResourceLifecycleError(f"installed symlink cannot target itself: {entry['path']}")
+        if resolved not in path_roots or path_roots[resolved] != file_root(entry):
+            raise ResourceLifecycleError(f"installed symlink target is not managed: {entry['path']}")
     normalized = copy.deepcopy(data)
     normalized["files"] = sorted(normalized_files, key=lambda item: item["path"])
+    if normalized_symlinks:
+        normalized["symlinks"] = sorted(normalized_symlinks, key=lambda item: item["path"])
+    else:
+        normalized.pop("symlinks", None)
     normalized["settings"] = normalize_settings(data.get("settings"))
     normalized["ownedDirectories"] = normalize_owned_directories(
         data.get("ownedDirectories")
@@ -818,6 +990,8 @@ def make_installation_metadata(stage_manifest: dict) -> dict:
     }
     if stage_manifest.get("generatedFiles"):
         metadata["generatedFiles"] = list(stage_manifest["generatedFiles"])
+    if stage_manifest.get("symlinks"):
+        metadata["symlinks"] = copy.deepcopy(stage_manifest["symlinks"])
     if stage_manifest.get("build") is not None:
         metadata["build"] = copy.deepcopy(stage_manifest["build"])
     return metadata
@@ -988,6 +1162,28 @@ def verify_installation_report(
             modified.append({"path": rel, "reason": "file mode mismatch"})
         else:
             ok_files.append(rel)
+    missing_symlinks: list[str] = []
+    modified_symlinks: list[dict] = []
+    ok_symlinks = []
+    for entry in installation.get("symlinks", []):
+        rel = entry["path"]
+        path = resolve_file_path(target_root, config_root, entry, lib_root)
+        kind = target_kind(path)
+        if kind != "symlink":
+            if kind == "absent":
+                missing_symlinks.append(rel)
+            else:
+                modified_symlinks.append({"path": rel, "reason": f"target is {kind}"})
+            continue
+        try:
+            actual_target = os.readlink(path)
+        except OSError as exc:
+            modified_symlinks.append({"path": rel, "reason": f"cannot read symlink: {exc}"})
+            continue
+        if actual_target != entry["linkTarget"]:
+            modified_symlinks.append({"path": rel, "reason": "symlink target differs"})
+        else:
+            ok_symlinks.append(rel)
     missing_settings: list[str] = []
     modified_settings: list[dict] = []
     ok_settings = []
@@ -1008,18 +1204,23 @@ def verify_installation_report(
             )
         else:
             ok_settings.append(sid)
+    has_symlinks = bool(installation.get("symlinks"))
+    known_paths = {entry["path"] for entry in installation["files"]}
+    known_paths |= {entry["path"] for entry in installation.get("symlinks", [])}
     unmanaged = find_unmanaged_files(
         target_root,
         installation.get("ownedDirectories", []),
-        {entry["path"] for entry in installation["files"]},
+        known_paths,
     )
     ok = (
         not missing
         and not modified
+        and not missing_symlinks
+        and not modified_symlinks
         and not missing_settings
         and not modified_settings
     )
-    return {
+    report = {
         "ok": ok,
         "checkedFiles": len(installation["files"]),
         "okFiles": len(ok_files),
@@ -1038,11 +1239,22 @@ def verify_installation_report(
             else {}
         ),
         **(
+            {
+                "checkedSymlinks": len(installation.get("symlinks", [])),
+                "okSymlinks": len(ok_symlinks),
+                "missingSymlinks": missing_symlinks,
+                "modifiedSymlinks": modified_symlinks,
+            }
+            if has_symlinks
+            else {}
+        ),
+        **(
             {"build": installation["build"]}
             if installation.get("build") is not None
             else {}
         ),
     }
+    return report
 
 
 def verify_installation_or_raise(
@@ -1062,6 +1274,10 @@ def verify_installation_or_raise(
             details.append(f"missing={report['missing']}")
         if report["modified"]:
             details.append(f"modified={report['modified']}")
+        if report.get("missingSymlinks"):
+            details.append(f"missingSymlinks={report['missingSymlinks']}")
+        if report.get("modifiedSymlinks"):
+            details.append(f"modifiedSymlinks={report['modifiedSymlinks']}")
         if report["missingSettings"]:
             details.append(f"missingSettings={report['missingSettings']}")
         if report["modifiedSettings"]:
@@ -1251,6 +1467,14 @@ def plan_install(
         if installation is not None
         else {}
     )
+    staged_symlinks = {
+        entry["path"]: entry for entry in stage_manifest.get("symlinks", [])
+    }
+    previous_symlinks = (
+        {entry["path"]: entry for entry in installation.get("symlinks", [])}
+        if installation is not None
+        else {}
+    )
     actions: list[dict] = []
     conflicts: list[dict] = []
     changes = {"create": [], "replace": [], "remove": [], "unchanged": [], "conflict": []}
@@ -1330,8 +1554,80 @@ def plan_install(
         if action == "conflict":
             conflicts.append({"path": rel, "reason": item["reason"]})
 
+    for rel in sorted(staged_symlinks):
+        entry = staged_symlinks[rel]
+        path = resolve_file_path(target_root, config_root, entry, lib_root)
+        kind = target_kind(path)
+        previous = previous_symlinks.get(rel)
+        item = {
+            "kind": "symlink",
+            "id": rel,
+            "path": rel,
+            "owner": "managed" if previous is not None else "new",
+            "linkTarget": entry["linkTarget"],
+        }
+        item.update(file_root_fields(entry))
+        if previous is not None and file_root(previous) != file_root(entry):
+            action = "conflict"
+            item["owner"] = "managed"
+            item["reason"] = "managed symlink target root changed; refusing ambiguous migration"
+        elif kind == "absent":
+            action = "create"
+            item["reason"] = "target symlink absent; will create"
+        elif kind == "symlink":
+            try:
+                actual_target = os.readlink(path)
+            except OSError as exc:
+                action = "conflict"
+                item["owner"] = "managed" if previous is not None else "unmanaged"
+                item["reason"] = f"cannot inspect existing symlink: {exc}"
+            else:
+                item["currentLinkTarget"] = actual_target
+                if previous is not None:
+                    if actual_target == entry["linkTarget"]:
+                        action = "unchanged"
+                        item["reason"] = "managed symlink already matches staged target"
+                    else:
+                        action = "replace"
+                        item["reason"] = "managed symlink target differs from staged version"
+                elif adopt_existing:
+                    action = "replace"
+                    item["owner"] = "adopted-existing"
+                    item["reason"] = "existing unmanaged symlink explicitly adopted for replacement"
+                else:
+                    action = "conflict"
+                    item["owner"] = "unmanaged"
+                    item["reason"] = (
+                        "unmanaged existing symlink at managed target path; explicit "
+                        "--adopt-existing authorization required"
+                    )
+        elif kind == "file":
+            if previous is not None:
+                action = "replace"
+                item["reason"] = "managed symlink path is now a regular file; will replace"
+            elif adopt_existing:
+                action = "replace"
+                item["owner"] = "adopted-existing"
+                item["reason"] = "existing unmanaged file explicitly adopted for replacement"
+            else:
+                action = "conflict"
+                item["owner"] = "unmanaged"
+                item["reason"] = (
+                    "unmanaged existing file at managed symlink path; explicit "
+                    "--adopt-existing authorization required"
+                )
+        else:
+            action = "conflict"
+            item["owner"] = "unmanaged" if previous is None else "managed"
+            item["reason"] = f"target path is a {kind}; refusing to overwrite"
+        item["action"] = action
+        actions.append(item)
+        changes[action].append(rel)
+        if action == "conflict":
+            conflicts.append({"path": rel, "reason": item["reason"]})
+
     for rel in sorted(previous_by_path):
-        if rel in staged_by_path:
+        if rel in staged_by_path or rel in staged_symlinks:
             continue
         previous_entry = previous_by_path[rel]
         path = resolve_file_path(target_root, config_root, previous_entry, lib_root)
@@ -1368,6 +1664,43 @@ def plan_install(
             changes["conflict"].append(rel)
             conflicts.append({"path": rel, "reason": reason})
 
+    for rel in sorted(previous_symlinks):
+        if rel in staged_symlinks or rel in staged_by_path:
+            continue
+        previous_entry = previous_symlinks[rel]
+        path = resolve_file_path(target_root, config_root, previous_entry, lib_root)
+        kind = target_kind(path)
+        root_fields = file_root_fields(previous_entry)
+        if kind == "symlink":
+            item = {
+                "kind": "symlink",
+                "id": rel,
+                "path": rel,
+                "action": "remove",
+                "owner": "managed",
+                "reason": "obsolete managed symlink no longer present in staged package",
+                "currentLinkTarget": os.readlink(path),
+            }
+            item.update(root_fields)
+            actions.append(item)
+            changes["remove"].append(rel)
+        elif kind == "absent":
+            continue
+        else:
+            reason = f"obsolete managed path is a {kind}; refusing to remove"
+            item = {
+                "kind": "symlink",
+                "id": rel,
+                "path": rel,
+                "action": "conflict",
+                "owner": "managed",
+                "reason": reason,
+            }
+            item.update(root_fields)
+            actions.append(item)
+            changes["conflict"].append(rel)
+            conflicts.append({"path": rel, "reason": reason})
+
     previous_settings = installation["settings"] if installation is not None else []
     _plan_setting_actions(
         config_root,
@@ -1383,7 +1716,12 @@ def plan_install(
         for conflict in extra_conflicts() or []:
             conflicts.append(conflict)
             changes["conflict"].append(conflict["path"])
-    known_paths = set(staged_by_path) | set(previous_by_path)
+    known_paths = (
+        set(staged_by_path)
+        | set(previous_by_path)
+        | set(staged_symlinks)
+        | set(previous_symlinks)
+    )
     preserved = find_unmanaged_files(
         target_root,
         stage_manifest.get("ownedDirectories", []),
@@ -1399,6 +1737,7 @@ def plan_install(
         or installation["packageDigest"] != stage_manifest["packageDigest"]
         or installation["sourceManifest"] != stage_manifest["sourceManifest"]
         or installation["files"] != stage_manifest["files"]
+        or installation.get("symlinks", []) != stage_manifest.get("symlinks", [])
         or installation["settings"] != stage_manifest["settings"]
         or installation.get("ownedDirectories", [])
         != stage_manifest.get("ownedDirectories", [])
@@ -1492,6 +1831,7 @@ def create_backup(
     owned_directories: list[str],
     label: str,
     lib_root: Path | None = None,
+    symlinks: list[dict] | None = None,
 ) -> tuple[dict, Path]:
     target_root = target_root.resolve()
     config_root = config_root.resolve()
@@ -1500,6 +1840,11 @@ def create_backup(
         lib_root = lib_root.resolve()
     previous_files = (
         {entry["path"] for entry in previous_installation["files"]}
+        if previous_installation is not None
+        else set()
+    )
+    previous_symlinks = (
+        {entry["path"] for entry in previous_installation.get("symlinks", [])}
         if previous_installation is not None
         else set()
     )
@@ -1520,6 +1865,7 @@ def create_backup(
     try:
         entries: list[dict] = []
         payload_root = temp_dir / "payload"
+        backed_up_paths: set[str] = set()
         for file_entry in sorted(files, key=lambda item: item["path"]):
             rel = file_entry["path"]
             path = resolve_file_path(target_root, config_root, file_entry, lib_root)
@@ -1543,6 +1889,7 @@ def create_backup(
                 }
                 entry.update(root_fields)
                 entries.append(entry)
+                backed_up_paths.add(rel)
             elif kind == "absent":
                 entry = {
                     "kind": "file",
@@ -1555,9 +1902,74 @@ def create_backup(
                 }
                 entry.update(root_fields)
                 entries.append(entry)
+                backed_up_paths.add(rel)
             else:
                 raise ResourceLifecycleError(
                     f"cannot back up {rel}: target is a {kind}"
+                )
+        for symlink_entry in sorted(symlinks or [], key=lambda item: item["path"]):
+            rel = symlink_entry["path"]
+            if rel in backed_up_paths:
+                continue
+            path = resolve_file_path(target_root, config_root, symlink_entry, lib_root)
+            kind = target_kind(path)
+            origin = (
+                "managed"
+                if rel in previous_files or rel in previous_symlinks
+                else "adopted-existing"
+            )
+            root_fields = file_root_fields(symlink_entry)
+            if kind == "symlink":
+                try:
+                    actual_target = os.readlink(path)
+                except OSError as exc:
+                    raise ResourceLifecycleError(
+                        f"cannot read symlink to back up {rel}: {exc}"
+                    ) from exc
+                entry = {
+                    "kind": "symlink",
+                    "id": rel,
+                    "path": rel,
+                    "existed": True,
+                    "origin": origin,
+                    "linkTarget": actual_target,
+                }
+                entry.update(root_fields)
+                entries.append(entry)
+                backed_up_paths.add(rel)
+            elif kind == "absent":
+                entry = {
+                    "kind": "symlink",
+                    "id": rel,
+                    "path": rel,
+                    "existed": False,
+                    "origin": "absent",
+                    "linkTarget": None,
+                }
+                entry.update(root_fields)
+                entries.append(entry)
+                backed_up_paths.add(rel)
+            elif kind == "file":
+                data = path.read_bytes()
+                payload = payload_root / rel
+                payload.parent.mkdir(parents=True, exist_ok=True)
+                payload.write_bytes(data)
+                entry = {
+                    "kind": "file",
+                    "id": rel,
+                    "path": rel,
+                    "existed": True,
+                    "origin": origin,
+                    "sha256": sha256_bytes(data),
+                    "size": len(data),
+                    "mode": f"{path.stat().st_mode & 0o777:04o}",
+                }
+                entry.update(root_fields)
+                entries.append(entry)
+                backed_up_paths.add(rel)
+            else:
+                raise ResourceLifecycleError(
+                    f"cannot back up symlink path {rel}: target is a {kind}"
                 )
         for entry in sorted(
             settings, key=lambda item: (item["configFile"], item["group"], item["key"])
@@ -1687,6 +2099,7 @@ def verify_backup(backup_path: Path, *, domain_id: str | None = None) -> tuple[d
     expected_payload: set[str] = set()
     seen_ids = set()
     file_count = 0
+    symlink_count = 0
     setting_count = 0
     for entry in entries:
         if not isinstance(entry, dict):
@@ -1723,6 +2136,23 @@ def verify_backup(backup_path: Path, *, domain_id: str | None = None) -> tuple[d
             else:
                 if entry.get("sha256") is not None or entry.get("size") != 0 or entry.get("mode") is not None:
                     raise ResourceLifecycleError(f"absent backup entry has payload metadata: {rel}")
+        elif kind == "symlink":
+            symlink_count += 1
+            rel = require_safe_relative(entry.get("path"), "backup symlink path")
+            file_root(entry)
+            if entry.get("id") != rel:
+                raise ResourceLifecycleError(f"backup symlink entry id mismatch: {rel}")
+            if rel in seen_ids:
+                raise ResourceLifecycleError(f"duplicate backup entry: {rel}")
+            seen_ids.add(rel)
+            if any(key in entry for key in ("sha256", "size", "mode")):
+                raise ResourceLifecycleError(f"backup symlink entry has payload metadata: {rel}")
+            if existed:
+                if not isinstance(entry.get("linkTarget"), str) or not entry["linkTarget"]:
+                    raise ResourceLifecycleError(f"backup symlink target missing: {rel}")
+                require_safe_relative(entry["linkTarget"], "backup symlink target")
+            elif entry.get("linkTarget") is not None:
+                raise ResourceLifecycleError(f"absent backup symlink has target: {rel}")
         elif kind == "setting":
             setting_count += 1
             config_file = require_safe_relative(entry.get("configFile"), "backup config file")
@@ -1791,6 +2221,44 @@ def _atomic_deploy_file(
     if mode is None:
         mode = target.stat().st_mode & 0o7777 if target.is_file() else 0o644
     atomic_write_bytes(target, data, mode)
+
+
+def _atomic_deploy_symlink(link_target: str, target: Path) -> None:
+    link_target = require_safe_relative(link_target, "managed symlink target")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(
+        prefix=f".{target.name}.link-", dir=str(target.parent)
+    )
+    os.close(fd)
+    temp_path = Path(temp_name)
+    try:
+        temp_path.unlink()
+        os.symlink(link_target, temp_path)
+        os.replace(temp_path, target)
+    finally:
+        if temp_path.is_symlink() or temp_path.exists():
+            temp_path.unlink(missing_ok=True)
+
+
+def _resource_target_snapshot(path: Path):
+    kind = target_kind(path)
+    if kind == "file":
+        return ("file", path.read_bytes(), path.stat().st_mode & 0o7777)
+    if kind == "symlink":
+        return ("symlink", os.readlink(path))
+    return None
+
+
+def _restore_resource_target(path: Path, snapshot) -> None:
+    if snapshot is None:
+        kind = target_kind(path)
+        if kind in {"file", "symlink"}:
+            path.unlink()
+            _prune_empty_parents(path.parent, path.parent)
+    elif snapshot[0] == "file":
+        atomic_write_bytes(path, snapshot[1], snapshot[2])
+    elif snapshot[0] == "symlink":
+        _atomic_deploy_symlink(snapshot[1], path)
 
 
 def _prune_empty_parents(directory: Path, root: Path) -> None:
@@ -1864,6 +2332,24 @@ def _file_entries_for_backup(
     return [combined[path] for path in sorted(combined)]
 
 
+def _symlink_entries_for_backup(
+    installation: dict | None, stage_manifest: dict
+) -> list[dict]:
+    combined: dict[str, dict] = {}
+    if installation is not None:
+        for entry in installation.get("symlinks", []):
+            combined[entry["path"]] = {
+                "path": entry["path"],
+                **file_root_fields(entry),
+            }
+    for entry in stage_manifest.get("symlinks", []):
+        combined[entry["path"]] = {
+            "path": entry["path"],
+            **file_root_fields(entry),
+        }
+    return [combined[path] for path in sorted(combined)]
+
+
 def _setting_specs_for_backup(
     installation: dict | None, stage_manifest: dict
 ) -> list[dict]:
@@ -1903,6 +2389,7 @@ def create_prechange_snapshot(
         raise ResourceLifecycleError("stage manifest domain mismatch for pre-change snapshot")
     installation = load_installation(state_dir, domain_id)
     file_entries = _file_entries_for_backup(installation, stage_manifest)
+    symlink_entries = _symlink_entries_for_backup(installation, stage_manifest)
     settings = _setting_specs_for_backup(installation, stage_manifest)
     owned_dirs = sorted(
         set(stage_manifest.get("ownedDirectories", []))
@@ -1915,6 +2402,7 @@ def create_prechange_snapshot(
         domain_id=domain_id,
         previous_installation=installation,
         files=file_entries,
+        symlinks=symlink_entries,
         settings=settings,
         owned_directories=owned_dirs,
         label=label,
@@ -1929,6 +2417,7 @@ def create_prechange_snapshot(
         "contentDigest": backup_manifest.get("contentDigest"),
         "entryCount": len(entries),
         "fileCount": sum(1 for item in entries if item.get("kind") == "file"),
+        "symlinkCount": sum(1 for item in entries if item.get("kind") == "symlink"),
         "settingCount": sum(1 for item in entries if item.get("kind") == "setting"),
         "createdAt": backup_manifest.get("createdAt"),
         "label": backup_manifest.get("label"),
@@ -1965,6 +2454,7 @@ def apply_install_plan(
         return result
 
     file_entries = _file_entries_for_backup(installation, stage_manifest)
+    symlink_entries = _symlink_entries_for_backup(installation, stage_manifest)
     settings = _setting_specs_for_backup(installation, stage_manifest)
     owned_dirs = sorted(
         set(stage_manifest.get("ownedDirectories", []))
@@ -1978,6 +2468,7 @@ def apply_install_plan(
         domain_id=domain_id,
         previous_installation=installation,
         files=file_entries,
+        symlinks=symlink_entries,
         settings=settings,
         owned_directories=owned_dirs,
         label=label,
@@ -2022,7 +2513,15 @@ def apply_install_plan(
                         item["stagedSize"],
                         mode=_mode_int(item),
                     )
-                elif item["action"] == "remove" and target_kind(target) == "file":
+                elif item["action"] == "remove" and target_kind(target) in {"file", "symlink"}:
+                    target.unlink()
+                    _prune_empty_parents(target.parent, root_path)
+            elif item["kind"] == "symlink":
+                target = resolve_file_path(target_root, config_root, item, lib_root)
+                root_path = config_root if file_root(item) == "config" else (lib_root if file_root(item) == "lib" else target_root)
+                if item["action"] in {"create", "replace"}:
+                    _atomic_deploy_symlink(item["linkTarget"], target)
+                elif item["action"] == "remove" and target_kind(target) in {"file", "symlink"}:
                     target.unlink()
                     _prune_empty_parents(target.parent, root_path)
             elif item["kind"] == "setting":
@@ -2075,6 +2574,11 @@ def apply_install_plan(
         "packageDigest": backup_manifest.get("packageDigest"),
         "contentDigest": backup_manifest.get("contentDigest"),
         "entryCount": len(backup_manifest.get("entries", [])),
+        "symlinkCount": sum(
+            1
+            for item in backup_manifest.get("entries", [])
+            if item.get("kind") == "symlink"
+        ),
     }
     result["verification"] = report
     result["journal"] = {"cleared": True, "transactionId": transaction_id}
@@ -2112,42 +2616,77 @@ def restore_backup(
     conflicts: list[dict] = []
     entries = sorted(backup_manifest["entries"], key=lambda item: item["id"])
     for entry in entries:
-        if entry["kind"] == "file":
+        if entry["kind"] in {"file", "symlink"}:
             rel = entry["path"]
             target = resolve_file_path(target_root, config_root, entry, lib_root)
             kind = target_kind(target)
-            item = {"kind": "file", "id": rel, "path": rel}
+            item = {"kind": entry["kind"], "id": rel, "path": rel}
             item.update(file_root_fields(entry))
-            if entry["existed"]:
-                if kind == "absent":
-                    action = "create"
-                    reason = "backup payload restores absent target file"
-                elif kind == "file":
-                    expected_mode = _mode_int(entry)
-                    mode_matches = expected_mode is None or (target.stat().st_mode & 0o777) == expected_mode
-                    if (
-                        target.stat().st_size == entry["size"]
-                        and sha256_file(target) == entry["sha256"]
-                        and mode_matches
-                    ):
-                        action = "unchanged"
-                        reason = "target already matches backup payload"
+            if entry["kind"] == "file":
+                if entry["existed"]:
+                    if kind == "absent":
+                        action = "create"
+                        reason = "backup payload restores absent target file"
+                    elif kind == "file":
+                        expected_mode = _mode_int(entry)
+                        mode_matches = expected_mode is None or (target.stat().st_mode & 0o777) == expected_mode
+                        if (
+                            target.stat().st_size == entry["size"]
+                            and sha256_file(target) == entry["sha256"]
+                            and mode_matches
+                        ):
+                            action = "unchanged"
+                            reason = "target already matches backup payload"
+                        else:
+                            action = "replace"
+                            reason = "target differs from backup payload"
                     else:
-                        action = "replace"
-                        reason = "target differs from backup payload"
+                        action = "conflict"
+                        reason = f"target path is a {kind}; refusing to overwrite"
                 else:
-                    action = "conflict"
-                    reason = f"target path is a {kind}; refusing to overwrite"
+                    if kind == "absent":
+                        action = "unchanged"
+                        reason = "target already absent as in backup previous state"
+                    elif kind in {"file", "symlink"}:
+                        action = "remove"
+                        reason = "target did not exist before backup; remove created file"
+                    else:
+                        action = "conflict"
+                        reason = f"target path is a {kind}; refusing to remove"
             else:
-                if kind == "absent":
-                    action = "unchanged"
-                    reason = "target already absent as in backup previous state"
-                elif kind == "file":
-                    action = "remove"
-                    reason = "target did not exist before backup; remove created file"
+                if entry["existed"]:
+                    if kind == "absent":
+                        action = "create"
+                        reason = "backup manifest restores absent target symlink"
+                    elif kind == "symlink":
+                        try:
+                            actual_target = os.readlink(target)
+                        except OSError as exc:
+                            action = "conflict"
+                            reason = f"cannot inspect target symlink: {exc}"
+                        else:
+                            if actual_target == entry["linkTarget"]:
+                                action = "unchanged"
+                                reason = "target already matches backup symlink"
+                            else:
+                                action = "replace"
+                                reason = "target symlink differs from backup"
+                    elif kind == "file":
+                        action = "replace"
+                        reason = "target differs from backup symlink"
+                    else:
+                        action = "conflict"
+                        reason = f"target path is a {kind}; refusing to overwrite"
                 else:
-                    action = "conflict"
-                    reason = f"target path is a {kind}; refusing to remove"
+                    if kind == "absent":
+                        action = "unchanged"
+                        reason = "target already absent as in backup previous state"
+                    elif kind in {"file", "symlink"}:
+                        action = "remove"
+                        reason = "target did not exist before backup; remove created symlink"
+                    else:
+                        action = "conflict"
+                        reason = f"target path is a {kind}; refusing to remove"
         else:
             sid = entry["id"]
             item = {
@@ -2209,7 +2748,7 @@ def restore_backup(
     preserved = find_unmanaged_files(
         target_root,
         backup_manifest.get("ownedDirectories", []),
-        {entry["path"] for entry in entries if entry["kind"] == "file"},
+        {entry["path"] for entry in entries if entry["kind"] in {"file", "symlink"}},
     )
     result = {
         "command": "restore",
@@ -2240,14 +2779,11 @@ def restore_backup(
         details = "; ".join(f"{item['path']}: {item['reason']}" for item in conflicts)
         raise ResourceLifecycleError("restore blocked by conflicts: " + details)
 
-    safety_files: dict[Path, tuple[bytes, int] | None] = {}
+    safety_resources: dict[Path, object] = {}
     for item in actions:
-        if item["kind"] == "file" and item["action"] in {"create", "replace", "remove"}:
+        if item["kind"] in {"file", "symlink"} and item["action"] in {"create", "replace", "remove"}:
             target = resolve_file_path(target_root, config_root, item, lib_root)
-            if target_kind(target) == "file":
-                safety_files[target] = (target.read_bytes(), target.stat().st_mode & 0o7777)
-            else:
-                safety_files[target] = None
+            safety_resources[target] = _resource_target_snapshot(target)
     touched_configs = {
         item["configFile"]
         for item in actions
@@ -2266,26 +2802,36 @@ def restore_backup(
 
     try:
         for item in actions:
-            if item["kind"] != "file":
+            if item["kind"] not in {"file", "symlink"}:
                 continue
             rel = item["path"]
             target = resolve_file_path(target_root, config_root, item, lib_root)
             root_path = config_root if file_root(item) == "config" else (lib_root if file_root(item) == "lib" else target_root)
-            if item["action"] in {"create", "replace"}:
-                entry = next(
-                    e for e in entries if e["kind"] == "file" and e["path"] == rel
-                )
-                payload = backup_dir / "payload" / rel
-                _atomic_deploy_file(
-                    payload,
-                    target,
-                    entry["sha256"],
-                    entry["size"],
-                    mode=_mode_int(entry),
-                )
-            elif item["action"] == "remove" and target_kind(target) == "file":
-                target.unlink()
-                _prune_empty_parents(target.parent, root_path)
+            if item["kind"] == "file":
+                if item["action"] in {"create", "replace"}:
+                    entry = next(
+                        e for e in entries if e["kind"] == "file" and e["path"] == rel
+                    )
+                    payload = backup_dir / "payload" / rel
+                    _atomic_deploy_file(
+                        payload,
+                        target,
+                        entry["sha256"],
+                        entry["size"],
+                        mode=_mode_int(entry),
+                    )
+                elif item["action"] == "remove" and target_kind(target) in {"file", "symlink"}:
+                    target.unlink()
+                    _prune_empty_parents(target.parent, root_path)
+            else:
+                if item["action"] in {"create", "replace"}:
+                    entry = next(
+                        e for e in entries if e["kind"] == "symlink" and e["path"] == rel
+                    )
+                    _atomic_deploy_symlink(entry["linkTarget"], target)
+                elif item["action"] == "remove" and target_kind(target) in {"file", "symlink"}:
+                    target.unlink()
+                    _prune_empty_parents(target.parent, root_path)
         setting_actions = [item for item in actions if item["kind"] == "setting"]
         apply_setting_actions(config_root, setting_actions)
         for config_state in backup_manifest.get("configFiles", []):
@@ -2326,6 +2872,28 @@ def restore_backup(
                     raise ResourceLifecycleError(
                         f"restore verification failed: path should be absent: {rel}"
                     )
+            elif entry["kind"] == "symlink":
+                rel = entry["path"]
+                target = resolve_file_path(target_root, config_root, entry, lib_root)
+                if entry["existed"]:
+                    if target_kind(target) != "symlink":
+                        raise ResourceLifecycleError(
+                            f"restore verification failed for restored symlink: {rel}"
+                        )
+                    try:
+                        actual_target = os.readlink(target)
+                    except OSError as exc:
+                        raise ResourceLifecycleError(
+                            f"restore verification failed for restored symlink: {rel}: {exc}"
+                        ) from exc
+                    if actual_target != entry["linkTarget"]:
+                        raise ResourceLifecycleError(
+                            f"restore verification failed for restored symlink: {rel}"
+                        )
+                elif target_kind(target) != "absent":
+                    raise ResourceLifecycleError(
+                        f"restore verification failed: path should be absent: {rel}"
+                    )
             else:
                 state = config_key_state(
                     config_root, entry["configFile"], entry["group"], entry["key"]
@@ -2356,9 +2924,9 @@ def restore_backup(
             )
     except Exception as exc:
         rollback_errors = []
-        for target, snapshot in safety_files.items():
+        for target, snapshot in safety_resources.items():
             try:
-                _restore_safety_bytes(target, snapshot)
+                _restore_resource_target(target, snapshot)
             except Exception as rollback_exc:
                 rollback_errors.append(f"{target}: {rollback_exc}")
         for path, snapshot in safety_configs.items():
@@ -2380,6 +2948,7 @@ def restore_backup(
         ) from exc
 
     _clear_transactions_for_backup(state_dir, backup_dir)
+    symlink_entries = [entry for entry in entries if entry["kind"] == "symlink"]
     result["verification"] = {
         "ok": True,
         "checkedFiles": sum(1 for e in entries if e["kind"] == "file"),
@@ -2387,6 +2956,24 @@ def restore_backup(
         "removedFiles": changes["remove"],
         "checkedSettings": sum(1 for e in entries if e["kind"] == "setting"),
         "stateChange": state_action,
+        **(
+            {
+                "checkedSymlinks": len(symlink_entries),
+                "restoredSymlinks": [
+                    item["id"]
+                    for item in actions
+                    if item["kind"] == "symlink"
+                    and item["action"] in {"create", "replace"}
+                ],
+                "removedSymlinks": [
+                    item["id"]
+                    for item in actions
+                    if item["kind"] == "symlink" and item["action"] == "remove"
+                ],
+            }
+            if symlink_entries
+            else {}
+        ),
     }
     result["selfVerification"] = (
         verify_installation_report(target_root, config_root, state_dir, domain_id, lib_root=lib_root)
@@ -2463,13 +3050,16 @@ def recover_pending(
 
 
 def stage_summary(stage_manifest: dict) -> dict:
-    return {
+    summary = {
         "fileCount": len(stage_manifest.get("files", [])),
         "generatedCount": len(stage_manifest.get("generatedFiles", [])),
         "settingCount": len(stage_manifest.get("settings", [])),
         "packageDigest": stage_manifest.get("packageDigest"),
         "sourceManifest": stage_manifest.get("sourceManifest"),
     }
+    if stage_manifest.get("symlinks"):
+        summary["symlinkCount"] = len(stage_manifest["symlinks"])
+    return summary
 
 
 def status_report(
@@ -2516,6 +3106,11 @@ def status_report(
                     "fileCount": len(candidate.get("files", [])),
                     "generatedCount": len(candidate.get("generatedFiles", [])),
                     "settingCount": len(candidate.get("settings", [])),
+                    **(
+                        {"symlinkCount": len(candidate["symlinks"])}
+                        if candidate.get("symlinks")
+                        else {}
+                    ),
                 }
             else:
                 staged = {
@@ -2533,6 +3128,11 @@ def status_report(
         if expected_manifest is not None
         else (stage_candidate.get("files", []) if stage_candidate else [])
     )
+    expected_symlinks = (
+        expected_manifest.get("symlinks", [])
+        if expected_manifest is not None
+        else (stage_candidate.get("symlinks", []) if stage_candidate else [])
+    )
     expected_settings = (
         expected_manifest.get("settings", [])
         if expected_manifest is not None
@@ -2547,7 +3147,7 @@ def status_report(
     )
 
     existing_resource_files: list[str] = []
-    for entry in expected_files:
+    for entry in list(expected_files) + list(expected_symlinks):
         if not isinstance(entry, dict):
             continue
         rel = entry.get("path")
@@ -2588,6 +3188,7 @@ def status_report(
 
     managed_files = (
         {entry["path"] for entry in installation["files"]}
+        | {entry["path"] for entry in installation.get("symlinks", [])}
         if installation is not None
         else set()
     )
@@ -2634,6 +3235,7 @@ def status_report(
                 "installedAt": installation.get("installedAt"),
                 "fileCount": len(installation["files"]),
                 "generatedCount": len(installation.get("generatedFiles", [])),
+                "symlinkCount": len(installation.get("symlinks", [])),
                 "settingCount": len(installation["settings"]),
                 "build": installation.get("build"),
             }

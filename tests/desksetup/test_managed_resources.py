@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -745,6 +747,233 @@ class ManagedResourcesTests(unittest.TestCase):
                 "2803c0e6816b8c48224aeb8f226cd3a981230d66264a6e27904ce9b0834d533c",
             )
             self.assertTrue(all("root" not in entry for entry in stage_manifest["files"]))
+
+    def test_static_symlink_staging_install_verify_backup_restore_and_rollback(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-managed-symlink-") as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            (source / "theme/cursors").mkdir(parents=True)
+            shape = source / "theme/cursors/shape"
+            shape.write_bytes(b"xcursor-fixture\n")
+            alias = source / "theme/cursors/alias"
+            alias.symlink_to("shape")
+            manifest = {
+                "schemaVersion": 1,
+                "id": "test-symlink-resources",
+                "domain": "sample",
+                "hashAlgorithm": "sha256",
+                "files": [
+                    {
+                        "source": "theme/cursors/shape",
+                        "target": "icons/Sample/cursors/shape",
+                        "role": "regular fixture shape",
+                        "origin": "test",
+                        "license": "MIT",
+                        "licenseEvidence": "test fixture",
+                        "sha256": sha256_file(shape),
+                        "size": shape.stat().st_size,
+                    }
+                ],
+                "symlinks": [
+                    {
+                        "source": "theme/cursors/alias",
+                        "target": "icons/Sample/cursors/alias",
+                        "linkTarget": "shape",
+                        "role": "fixture alias",
+                        "origin": "test",
+                        "license": "MIT",
+                        "licenseEvidence": "test fixture",
+                    }
+                ],
+                "settings": [],
+                "ownedDirectories": ["icons/Sample"],
+                "prerequisites": [],
+            }
+            manifest_path = source / "manifest.json"
+            manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+            # Invalid symlink mappings are rejected before staging.
+            for mutate in (
+                lambda m: m["symlinks"][0].__setitem__("linkTarget", "missing"),
+                lambda m: m["symlinks"][0].__setitem__("linkTarget", "../escape"),
+                lambda m: m["symlinks"][0].__setitem__("target", "icons/Sample/cursors/shape"),
+                lambda m: m["symlinks"][0].__setitem__("mode", "0644"),
+            ):
+                bad = json.loads(manifest_path.read_text(encoding="utf-8"))
+                mutate(bad)
+                with self.assertRaises(resources.ResourceLifecycleError):
+                    resources.validate_source_manifest(bad, "sample")
+
+            stage_dir = root / "stage"
+            stage_manifest, stage_manifest_path = resources.prepare_stage(
+                source,
+                manifest_path,
+                stage_dir,
+                "sample",
+                repo_root=REPO,
+                use_existing=False,
+            )
+            self.assertEqual(
+                stage_manifest["symlinks"],
+                [{"path": "icons/Sample/cursors/alias", "linkTarget": "shape"}],
+            )
+            staged_alias = stage_dir / "payload/icons/Sample/cursors/alias"
+            self.assertTrue(staged_alias.is_symlink())
+            self.assertEqual(staged_alias.readlink().as_posix(), "shape")
+            validated = resources.validate_stage(
+                stage_dir,
+                source,
+                manifest_path,
+                "sample",
+                repo_root=REPO,
+            )
+            self.assertEqual(validated["packageDigest"], stage_manifest["packageDigest"])
+
+            # Tampered staged symlink target is rejected.
+            tampered_stage = root / "tampered-stage"
+            shutil.copytree(stage_dir, tampered_stage, symlinks=True)
+            tampered_alias = tampered_stage / "payload/icons/Sample/cursors/alias"
+            tampered_alias.unlink()
+            tampered_alias.symlink_to("other")
+            with self.assertRaises(resources.ResourceLifecycleError):
+                resources.validate_stage(
+                    tampered_stage,
+                    source,
+                    manifest_path,
+                    "sample",
+                    repo_root=REPO,
+                )
+
+            target_root = root / "share"
+            config_root = root / "config"
+            state_dir = root / "state/sample"
+            plan = resources.plan_install(
+                target_root,
+                config_root,
+                state_dir,
+                stage_dir,
+                stage_manifest,
+                domain_id="sample",
+                mode="install",
+                adopt_existing=False,
+                dry_run=False,
+            )
+            self.assertEqual(
+                plan["changes"]["create"],
+                ["icons/Sample/cursors/shape", "icons/Sample/cursors/alias"],
+            )
+            self.assertEqual(
+                sum(1 for item in plan["actions"] if item["kind"] == "symlink"), 1
+            )
+            installed = resources.apply_install_plan(plan, stage_manifest, domain_id="sample")
+            self.assertTrue(installed["verification"]["ok"])
+            self.assertEqual(installed["verification"]["checkedFiles"], 1)
+            self.assertEqual(installed["verification"]["checkedSymlinks"], 1)
+            self.assertEqual(installed["backup"]["symlinkCount"], 1)
+            target_alias = target_root / "icons/Sample/cursors/alias"
+            target_shape = target_root / "icons/Sample/cursors/shape"
+            self.assertTrue(target_alias.is_symlink())
+            self.assertEqual(os.readlink(target_alias), "shape")
+
+            # Drifted symlink target is detected and repaired by update.
+            target_alias.unlink()
+            target_alias.symlink_to("wrong")
+            drifted = resources.verify_installation_report(
+                target_root, config_root, state_dir, "sample"
+            )
+            self.assertFalse(drifted["ok"])
+            self.assertEqual(
+                [item["path"] for item in drifted["modifiedSymlinks"]],
+                ["icons/Sample/cursors/alias"],
+            )
+            update_plan = resources.plan_install(
+                target_root,
+                config_root,
+                state_dir,
+                stage_dir,
+                stage_manifest,
+                domain_id="sample",
+                mode="update",
+                adopt_existing=False,
+                dry_run=False,
+            )
+            self.assertEqual(
+                update_plan["changes"]["replace"], ["icons/Sample/cursors/alias"]
+            )
+            updated = resources.apply_install_plan(
+                update_plan, stage_manifest, domain_id="sample"
+            )
+            self.assertTrue(updated["verification"]["ok"])
+            self.assertEqual(os.readlink(target_alias), "shape")
+
+            # Managed backup/restore preserves symlink state; pre-install
+            # restore removes the entire created theme tree.
+            installation = resources.load_installation(state_dir, "sample")
+            backup_manifest, backup_dir = resources.create_backup(
+                target_root,
+                config_root,
+                state_dir,
+                domain_id="sample",
+                previous_installation=installation,
+                files=installation["files"],
+                symlinks=installation["symlinks"],
+                settings=installation["settings"],
+                owned_directories=installation["ownedDirectories"],
+                label="symlink-backup",
+            )
+            symlink_entry = next(
+                entry for entry in backup_manifest["entries"] if entry["kind"] == "symlink"
+            )
+            self.assertEqual(symlink_entry["linkTarget"], "shape")
+            target_alias.unlink()
+            target_alias.symlink_to("broken")
+            restored_managed = resources.restore_backup(
+                backup_dir,
+                target_root,
+                config_root,
+                state_dir,
+                dry_run=False,
+                domain_id="sample",
+            )
+            self.assertTrue(restored_managed["verification"]["ok"])
+            self.assertEqual(os.readlink(target_alias), "shape")
+            preinstall_backup = Path(installed["backup"]["destination"])
+            restored_absence = resources.restore_backup(
+                preinstall_backup,
+                target_root,
+                config_root,
+                state_dir,
+                dry_run=False,
+                domain_id="sample",
+            )
+            self.assertTrue(restored_absence["verification"]["ok"])
+            self.assertFalse(target_alias.exists() or target_alias.is_symlink())
+            self.assertFalse(target_shape.exists())
+            self.assertFalse((state_dir / "installation.json").exists())
+
+            # Deployment failure after symlink creation rolls back fully.
+            failed_plan = resources.plan_install(
+                target_root,
+                config_root,
+                state_dir,
+                stage_dir,
+                stage_manifest,
+                domain_id="sample",
+                mode="install",
+                adopt_existing=False,
+                dry_run=False,
+            )
+            with mock.patch.object(
+                resources,
+                "verify_installation_or_raise",
+                side_effect=resources.ResourceLifecycleError("simulated symlink deploy failure"),
+            ):
+                with self.assertRaises(resources.ResourceLifecycleError) as caught:
+                    resources.apply_install_plan(failed_plan, stage_manifest, domain_id="sample")
+            self.assertIn("rollback=success", str(caught.exception))
+            self.assertFalse(target_alias.exists() or target_alias.is_symlink())
+            self.assertFalse(target_shape.exists())
+            self.assertFalse((state_dir / "installation.json").exists())
 
 
 if __name__ == "__main__":
