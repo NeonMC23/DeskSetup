@@ -2595,6 +2595,98 @@ def _restore_safety_bytes(path: Path, snapshot: tuple[bytes, int] | None) -> Non
         atomic_write_bytes(path, data, mode)
 
 
+def _unexpected_restore_mismatches(
+    report: dict,
+    expected_installation: dict,
+    entries: list[dict],
+) -> list[str]:
+    """Return canonical-metadata mismatches not explained by restored backup entries.
+
+    A pre-change snapshot can intentionally capture drift inside a managed path
+    (for example an externally rewritten desktop entry). Restoring that snapshot
+    must reproduce the captured bytes and leave the original installation
+    metadata intact, even though the restored state no longer verifies as
+    canonical. Mismatches explained by a restored backup entry are accepted;
+    unexpected drift still fails.
+    """
+    backup_entries = {entry["id"]: entry for entry in entries}
+    metadata_files = {
+        entry["path"]: entry for entry in expected_installation.get("files", [])
+    }
+    metadata_symlinks = {
+        entry["path"]: entry for entry in expected_installation.get("symlinks", [])
+    }
+    metadata_settings = {
+        setting_id(entry["configFile"], entry["group"], entry["key"]): entry
+        for entry in expected_installation.get("settings", [])
+    }
+
+    def file_mismatch_allowed(rel: str) -> bool:
+        entry = backup_entries.get(rel)
+        metadata = metadata_files.get(rel)
+        if entry is None or metadata is None or entry.get("kind") != "file":
+            return False
+        if not entry.get("existed"):
+            return True
+        return any(
+            entry.get(key) != metadata.get(key)
+            for key in ("sha256", "size", "mode", "root")
+        )
+
+    def symlink_mismatch_allowed(rel: str) -> bool:
+        entry = backup_entries.get(rel)
+        metadata = metadata_symlinks.get(rel)
+        if entry is None or metadata is None:
+            return False
+        if entry.get("kind") == "file":
+            return True
+        if entry.get("kind") != "symlink":
+            return False
+        if not entry.get("existed"):
+            return True
+        return entry.get("linkTarget") != metadata.get("linkTarget")
+
+    def setting_mismatch_allowed(sid: str) -> bool:
+        entry = backup_entries.get(sid)
+        metadata = metadata_settings.get(sid)
+        if entry is None or metadata is None or entry.get("kind") != "setting":
+            return False
+        if not entry.get("existed"):
+            return True
+        return entry.get("value") != metadata.get("value")
+
+    unexpected: list[str] = []
+    unexpected.extend(
+        f"missing:{rel}" for rel in report["missing"] if not file_mismatch_allowed(rel)
+    )
+    unexpected.extend(
+        f"modified:{item['path']}"
+        for item in report["modified"]
+        if not file_mismatch_allowed(item["path"])
+    )
+    unexpected.extend(
+        f"missingSymlink:{rel}"
+        for rel in report.get("missingSymlinks", [])
+        if not symlink_mismatch_allowed(rel)
+    )
+    unexpected.extend(
+        f"modifiedSymlink:{item['path']}"
+        for item in report.get("modifiedSymlinks", [])
+        if not symlink_mismatch_allowed(item["path"])
+    )
+    unexpected.extend(
+        f"missingSetting:{sid}"
+        for sid in report["missingSettings"]
+        if not setting_mismatch_allowed(sid)
+    )
+    unexpected.extend(
+        f"modifiedSetting:{item['setting']}"
+        for item in report["modifiedSettings"]
+        if not setting_mismatch_allowed(item["setting"])
+    )
+    return unexpected
+
+
 def restore_backup(
     backup_path: Path,
     target_root: Path,
@@ -2914,10 +3006,18 @@ def restore_backup(
                 raise ResourceLifecycleError(
                     "restore verification failed: installation metadata does not match backup"
                 )
-            if not verify_installation_report(target_root, config_root, state_dir, domain_id, lib_root=lib_root)["ok"]:
-                raise ResourceLifecycleError(
-                    "restore verification failed: installed resources do not match restored metadata"
+            report = verify_installation_report(
+                target_root, config_root, state_dir, domain_id, lib_root=lib_root
+            )
+            if not report["ok"]:
+                unexpected = _unexpected_restore_mismatches(
+                    report, expected_installation, entries
                 )
+                if unexpected:
+                    raise ResourceLifecycleError(
+                        "restore verification failed: installed resources do not match "
+                        "restored metadata: " + ", ".join(unexpected)
+                    )
         elif current_state_path.exists():
             raise ResourceLifecycleError(
                 "restore verification failed: installation metadata should be absent"
@@ -2975,14 +3075,23 @@ def restore_backup(
             else {}
         ),
     }
-    result["selfVerification"] = (
-        verify_installation_report(target_root, config_root, state_dir, domain_id, lib_root=lib_root)
-        if expected_installation is not None
-        else {
+    if expected_installation is not None:
+        self_verification = verify_installation_report(
+            target_root, config_root, state_dir, domain_id, lib_root=lib_root
+        )
+        if not self_verification["ok"]:
+            unexpected = _unexpected_restore_mismatches(
+                self_verification, expected_installation, entries
+            )
+            if not unexpected:
+                self_verification["ok"] = True
+                self_verification["restoredSnapshotMatches"] = True
+        result["selfVerification"] = self_verification
+    else:
+        result["selfVerification"] = {
             "ok": not current_state_path.exists(),
             "trackedInstallationPresent": False,
         }
-    )
     return result
 
 

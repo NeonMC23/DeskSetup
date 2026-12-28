@@ -744,10 +744,10 @@ class ManagedResourcesTests(unittest.TestCase):
             )
             self.assertEqual(
                 stage_manifest["packageDigest"],
-                "b905c1e7eb47f16906b1db51d93fbcae32025ef71a4a7a696d6a03f835d75c4b",
+                "c8571a95d1b17bedc8f1a45e4cfd6a80e21f789c024afa7e9ce33e5703c82c1c",
             )
-            self.assertEqual(len(stage_manifest["files"]), 56)
-            self.assertEqual(len(stage_manifest["symlinks"]), 85)
+            self.assertEqual(len(stage_manifest["files"]), 69)
+            self.assertEqual(len(stage_manifest["symlinks"]), 76)
             self.assertTrue(all("root" not in entry for entry in stage_manifest["files"]))
             self.assertTrue(all("root" not in entry for entry in stage_manifest["symlinks"]))
 
@@ -977,6 +977,88 @@ class ManagedResourcesTests(unittest.TestCase):
             self.assertFalse(target_alias.exists() or target_alias.is_symlink())
             self.assertFalse(target_shape.exists())
             self.assertFalse((state_dir / "installation.json").exists())
+
+    def test_restore_accepts_drifted_managed_file_captured_in_backup(self):
+        with tempfile.TemporaryDirectory(prefix="desksetup-managed-drift-") as tmp:
+            root = Path(tmp)
+            source, manifest_path = self._make_sample(root)
+            target_root = root / "target"
+            config_root = root / "config"
+            state_dir = root / "state"
+            stage_dir = root / "stage"
+            stage_manifest, _ = resources.prepare_stage(
+                source,
+                manifest_path,
+                stage_dir,
+                "sample",
+                repo_root=REPO,
+                use_existing=False,
+            )
+            plan = resources.plan_install(
+                target_root,
+                config_root,
+                state_dir,
+                stage_dir,
+                stage_manifest,
+                domain_id="sample",
+                mode="install",
+                adopt_existing=False,
+                dry_run=False,
+            )
+            resources.apply_install_plan(plan, stage_manifest, domain_id="sample")
+            installation = resources.load_installation(state_dir, "sample")
+            data_target = target_root / "icons/sample.svg"
+            drifted = b"<svg>externally rewritten managed content</svg>\n"
+            data_target.write_bytes(drifted)
+            backup_manifest, backup_dir = resources.create_backup(
+                target_root,
+                config_root,
+                state_dir,
+                domain_id="sample",
+                previous_installation=installation,
+                files=installation["files"],
+                settings=installation["settings"],
+                owned_directories=installation["ownedDirectories"],
+                label="drifted-managed",
+            )
+            entry = next(
+                item
+                for item in backup_manifest["entries"]
+                if item["kind"] == "file" and item["path"] == "icons/sample.svg"
+            )
+            self.assertEqual(entry["origin"], "managed")
+            self.assertEqual(entry["sha256"], sha256_file(data_target))
+            self.assertNotEqual(
+                entry["sha256"],
+                next(
+                    item["sha256"]
+                    for item in installation["files"]
+                    if item["path"] == "icons/sample.svg"
+                ),
+            )
+
+            data_target.write_bytes(b"<svg>later replacement</svg>\n")
+            restored = resources.restore_backup(
+                backup_dir,
+                target_root,
+                config_root,
+                state_dir,
+                dry_run=False,
+                domain_id="sample",
+            )
+            self.assertTrue(restored["verification"]["ok"])
+            self.assertEqual(data_target.read_bytes(), drifted)
+            self.assertEqual(
+                resources.load_installation(state_dir, "sample"), installation
+            )
+            report = resources.verify_installation_report(
+                target_root, config_root, state_dir, "sample"
+            )
+            self.assertFalse(report["ok"])
+            self.assertEqual(
+                [item["path"] for item in report["modified"]],
+                ["icons/sample.svg"],
+            )
 
 
 if __name__ == "__main__":
