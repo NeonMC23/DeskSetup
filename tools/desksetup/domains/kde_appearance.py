@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 NeonMC23
-"""KDE Appearance management domain (Milestone 4).
+"""KDE Appearance management domain.
 
 Manages a deliberately narrow, reviewed set of Dark Forest KDE appearance
-resources: the Forest color scheme, DarkForest Aurorae decoration files, and
-five explicit KDE config keys. Colloid icon/cursor themes are external system
-prerequisites and are never bundled or modified as assets.
+resources: the Forest color scheme, DarkForest Aurorae decoration files, the
+official MIT-licensed M3E Graphite Xcursor theme, and five explicit KDE config
+keys. The Colloid Green Everforest Dark icon theme remains an external system
+prerequisite and is never bundled or modified as an asset.
 """
 
 from __future__ import annotations
@@ -46,20 +47,148 @@ KDE_APPEARANCE_DESCRIPTOR = DomainDescriptor(
     name="KDE Appearance",
     description=(
         "Reviewed Dark Forest KDE appearance subset: Forest color scheme, "
-        "DarkForest Aurorae theme, and explicit selection keys"
+        "DarkForest Aurorae theme, M3E Graphite cursors, and explicit selection keys"
     ),
     capabilities=KDE_APPEARANCE_CAPABILITIES,
     expected_environment="Linux + KDE Plasma 6",
 )
 
-EXPECTED_SETTINGS = {
-    ("kdeglobals", "General", "ColorScheme"): "Forest",
-    ("kdeglobals", "Icons", "Theme"): "Colloid-Green-Everforest-Dark",
-    ("kcminputrc", "Mouse", "cursorTheme"): "Colloid-dark-cursors",
-    ("kwinrc", "org.kde.kdecoration2", "library"): "org.kde.kwin.aurorae.v2",
-    ("kwinrc", "org.kde.kdecoration2", "theme"): "__aurorae__svg__DarkForest",
+M3E_CURSOR_IDENTIFIER = "M3E-Graphite"
+M3E_CURSOR_TARGET_DIR = "icons/M3E-Graphite"
+M3E_CURSOR_UPSTREAM = "https://github.com/XDanfr/M3E-Cursors"
+M3E_CURSOR_RELEASE = "v1.2.0"
+M3E_CURSOR_TAG_COMMIT = "0461b3ebe0381b5b446e14b4d6bef413240963b9"
+M3E_CURSOR_ASSET = "M3E-Graphite.tar.gz"
+M3E_CURSOR_ASSET_SHA256 = "9e5553a9f36185570734f5e7afee92ec66d66d115ea053f326bad41513499384"
+M3E_CURSOR_ORIGIN = "upstream-m3e-cursors-v1.2.0"
+M3E_CURSOR_SHAPES = {
+    'alias',
+    'cell',
+    'col-resize',
+    'context-menu',
+    'copy',
+    'crosshair',
+    'default',
+    'e-resize',
+    'ew-resize',
+    'grab',
+    'grabbing',
+    'help',
+    'move',
+    'n-resize',
+    'ne-resize',
+    'nesw-resize',
+    'not-allowed',
+    'ns-resize',
+    'nw-resize',
+    'nwse-resize',
+    'pencil',
+    'pointer',
+    'progress',
+    'row-resize',
+    's-resize',
+    'se-resize',
+    'sw-resize',
+    'text',
+    'up-arrow',
+    'vertical-text',
+    'w-resize',
+    'wait',
+    'zoom-in',
+    'zoom-out',
 }
-EXPECTED_TARGETS = {
+M3E_CURSOR_ALIASES = {
+    '00000000000000020006000e7e9ffc3f': 'progress',
+    '00008160000006810000408080010102': 'ns-resize',
+    '028006030e0e7ebffc7f7070c0600140': 'ew-resize',
+    '03b6e0fcb3499374a867c041f52298f0': 'not-allowed',
+    '08ffe1cb5fe6fc01f906f1c063814ccf': 'copy',
+    '1081e37283d90000800003c07f3ef6bf': 'copy',
+    '14fef782d02440884392942c11205230': 'col-resize',
+    '2870a09082c103050810ffdffffe0204': 'row-resize',
+    '3085a0e285430894940527032f8b26df': 'alias',
+    '3ecb610c1bf2410f44200f48c40d3599': 'progress',
+    '4498f0e0c1937ffe01fd06f973665830': 'move',
+    '5c6cd98b3f3ebcb1f9c7f1c204630408': 'help',
+    '6407b0e94181790501fd1e167b474872': 'copy',
+    '640fb0e74195791501fd1ed57b41487f': 'alias',
+    '9081237383d90e509aa00f00170e968f': 'move',
+    '9d800788f1b08800ae810202380a0822': 'pointer',
+    'a2a266d0498c3104214a47bd64ab0fc8': 'alias',
+    'all-scroll': 'move',
+    'arrow': 'default',
+    'bd_double_arrow': 'nwse-resize',
+    'bottom_left_corner': 'sw-resize',
+    'bottom_right_corner': 'se-resize',
+    'bottom_side': 's-resize',
+    'c7088f0f3e6c8088236ef8e1e3e70000': 'nwse-resize',
+    'center_ptr': 'up-arrow',
+    'circle': 'not-allowed',
+    'closedhand': 'grabbing',
+    'cross': 'crosshair',
+    'cross_reverse': 'crosshair',
+    'crossed_circle': 'not-allowed',
+    'd9ce0ab605698f320427677b8b5b0000': 'help',
+    'diamond_cross': 'crosshair',
+    'dnd-copy': 'copy',
+    'dnd-link': 'alias',
+    'dnd-move': 'move',
+    'dnd-no-drop': 'not-allowed',
+    'dnd-none': 'grabbing',
+    'draft': 'pencil',
+    'e29285e634086352946a0e7090d73106': 'pointer',
+    'fcf1c3c7cd4491d801f1e1c78f100000': 'nesw-resize',
+    'fd_double_arrow': 'nesw-resize',
+    'fleur': 'move',
+    'fleur-open': 'grab',
+    'forbidden': 'not-allowed',
+    'h_double_arrow': 'ew-resize',
+    'half-busy': 'progress',
+    'hand': 'pointer',
+    'hand1': 'pointer',
+    'hand2': 'pointer',
+    'ibeam': 'text',
+    'left-arrow': 'default',
+    'left_ptr': 'default',
+    'left_ptr_help': 'help',
+    'left_ptr_watch': 'progress',
+    'left_side': 'w-resize',
+    'link': 'alias',
+    'no-drop': 'not-allowed',
+    'openhand': 'grab',
+    'plus': 'cell',
+    'pointing_hand': 'pointer',
+    'question_arrow': 'help',
+    'right_side': 'e-resize',
+    'sb_h_double_arrow': 'col-resize',
+    'sb_v_double_arrow': 'row-resize',
+    'size_all': 'move',
+    'size_bdiag': 'nesw-resize',
+    'size_fdiag': 'nwse-resize',
+    'size_hor': 'ew-resize',
+    'size_ver': 'ns-resize',
+    'split_h': 'col-resize',
+    'split_v': 'row-resize',
+    'tcross': 'crosshair',
+    'top_left_arrow': 'default',
+    'top_left_corner': 'nw-resize',
+    'top_right_corner': 'ne-resize',
+    'top_side': 'n-resize',
+    'v_double_arrow': 'ns-resize',
+    'watch': 'wait',
+    'whats_this': 'help',
+    'xterm': 'text',
+}
+
+M3E_CURSOR_FILE_TARGETS = {
+    f"{M3E_CURSOR_TARGET_DIR}/index.theme",
+    f"{M3E_CURSOR_TARGET_DIR}/LICENSE",
+    *(f"{M3E_CURSOR_TARGET_DIR}/cursors/{name}" for name in M3E_CURSOR_SHAPES),
+}
+M3E_CURSOR_SYMLINK_TARGETS = {
+    f"{M3E_CURSOR_TARGET_DIR}/cursors/{name}" for name in M3E_CURSOR_ALIASES
+}
+ORIGINAL_TARGETS = {
     "color-schemes/Forest.colors",
     "aurorae/themes/DarkForest/DarkForestrc",
     "aurorae/themes/DarkForest/README.md",
@@ -71,10 +200,18 @@ EXPECTED_TARGETS = {
     "aurorae/themes/DarkForest/minimize.svg",
     "aurorae/themes/DarkForest/restore.svg",
 }
-EXPECTED_OWNED_DIRECTORIES = ["aurorae/themes/DarkForest"]
+EXPECTED_SETTINGS = {
+    ("kdeglobals", "General", "ColorScheme"): "Forest",
+    ("kdeglobals", "Icons", "Theme"): "Colloid-Green-Everforest-Dark",
+    ("kcminputrc", "Mouse", "cursorTheme"): M3E_CURSOR_IDENTIFIER,
+    ("kwinrc", "org.kde.kdecoration2", "library"): "org.kde.kwin.aurorae.v2",
+    ("kwinrc", "org.kde.kdecoration2", "theme"): "__aurorae__svg__DarkForest",
+}
+EXPECTED_TARGETS = ORIGINAL_TARGETS | M3E_CURSOR_FILE_TARGETS
+EXPECTED_SYMLINK_TARGETS = set(M3E_CURSOR_SYMLINK_TARGETS)
+EXPECTED_OWNED_DIRECTORIES = ["aurorae/themes/DarkForest", "icons/M3E-Graphite"]
 EXPECTED_PREREQUISITES = {
     "colloid-green-everforest-dark-icons": "Colloid-Green-Everforest-Dark",
-    "colloid-dark-cursors": "Colloid-dark-cursors",
 }
 ALLOWED_CONFIG_FILES = {"kdeglobals", "kwinrc", "kcminputrc"}
 
@@ -89,9 +226,30 @@ def validate_manifest(manifest: dict) -> None:
         raise resources.ResourceLifecycleError(
             "KDE appearance manifest provenance summary is required"
         )
+    bundled = provenance.get("bundledThirdParty")
+    if not isinstance(bundled, list) or len(bundled) != 1 or not isinstance(bundled[0], dict):
+        raise resources.ResourceLifecycleError(
+            "KDE appearance manifest must record the bundled M3E Graphite cursor provenance"
+        )
+    m3e = bundled[0]
+    for key, expected in (
+        ("id", "m3e-graphite-cursors"),
+        ("identifier", M3E_CURSOR_IDENTIFIER),
+        ("upstream", M3E_CURSOR_UPSTREAM),
+        ("release", M3E_CURSOR_RELEASE),
+        ("tagCommit", M3E_CURSOR_TAG_COMMIT),
+        ("asset", M3E_CURSOR_ASSET),
+        ("assetSha256", M3E_CURSOR_ASSET_SHA256),
+        ("license", "MIT"),
+        ("licenseFile", "cursors/M3E-Graphite/LICENSE"),
+    ):
+        if m3e.get(key) != expected:
+            raise resources.ResourceLifecycleError(
+                f"KDE appearance bundled M3E cursor provenance mismatch for {key}"
+            )
     if resources.normalize_owned_directories(manifest.get("ownedDirectories")) != EXPECTED_OWNED_DIRECTORIES:
         raise resources.ResourceLifecycleError(
-            "KDE appearance manifest ownedDirectories must stay limited to the DarkForest theme directory"
+            "KDE appearance manifest ownedDirectories must stay limited to DarkForest and M3E-Graphite"
         )
     files = manifest.get("files", [])
     actual_targets = {entry.get("target") for entry in files if isinstance(entry, dict)}
@@ -104,13 +262,19 @@ def validate_manifest(manifest: dict) -> None:
         source = entry.get("source")
         if target == "color-schemes/Forest.colors":
             expected_source = "color-schemes/Forest.colors"
-        else:
-            if not isinstance(target, str) or not target.startswith("aurorae/themes/DarkForest/"):
-                raise resources.ResourceLifecycleError(
-                    f"unexpected KDE appearance file target: {target!r}"
-                )
+            expected_origin = "original-dark-forest-project-asset"
+        elif isinstance(target, str) and target.startswith("aurorae/themes/DarkForest/"):
             name = target.rsplit("/", 1)[1]
             expected_source = f"aurorae/DarkForest/{name}"
+            expected_origin = "original-dark-forest-project-asset"
+        elif target in M3E_CURSOR_FILE_TARGETS:
+            relative = target[len(M3E_CURSOR_TARGET_DIR) + 1 :]
+            expected_source = f"cursors/M3E-Graphite/{relative}"
+            expected_origin = M3E_CURSOR_ORIGIN
+        else:
+            raise resources.ResourceLifecycleError(
+                f"unexpected KDE appearance file target: {target!r}"
+            )
         if source != expected_source:
             raise resources.ResourceLifecycleError(
                 f"source/target mapping mismatch for {target}: {source}"
@@ -120,9 +284,50 @@ def validate_manifest(manifest: dict) -> None:
                 raise resources.ResourceLifecycleError(
                     f"missing ownership metadata {key} for {target}"
                 )
+        if entry.get("origin") != expected_origin:
+            raise resources.ResourceLifecycleError(
+                f"unexpected origin for {target}: {entry.get('origin')}"
+            )
         if entry.get("license") != "MIT":
             raise resources.ResourceLifecycleError(
                 f"repository asset must declare MIT licensing: {target}"
+            )
+    symlinks = manifest.get("symlinks", [])
+    if not isinstance(symlinks, list):
+        raise resources.ResourceLifecycleError(
+            "KDE appearance manifest symlinks must be a list"
+        )
+    actual_symlink_targets = {
+        entry.get("target") for entry in symlinks if isinstance(entry, dict)
+    }
+    if actual_symlink_targets != EXPECTED_SYMLINK_TARGETS:
+        raise resources.ResourceLifecycleError(
+            "KDE appearance manifest symlink targets differ from the approved M3E cursor aliases"
+        )
+    for entry in symlinks:
+        target = entry.get("target")
+        alias = target.rsplit("/", 1)[1]
+        expected_source = f"cursors/M3E-Graphite/cursors/{alias}"
+        if entry.get("source") != expected_source:
+            raise resources.ResourceLifecycleError(
+                f"symlink source/target mapping mismatch for {target}: {entry.get('source')}"
+            )
+        if entry.get("linkTarget") != M3E_CURSOR_ALIASES[alias]:
+            raise resources.ResourceLifecycleError(
+                f"symlink target mismatch for {target}: {entry.get('linkTarget')}"
+            )
+        if any(key in entry for key in ("sha256", "size", "mode")):
+            raise resources.ResourceLifecycleError(
+                f"symlink entry must not carry file payload metadata: {target}"
+            )
+        for key in ("role", "origin", "license", "licenseEvidence"):
+            if not isinstance(entry.get(key), str) or not entry[key]:
+                raise resources.ResourceLifecycleError(
+                    f"missing symlink ownership metadata {key} for {target}"
+                )
+        if entry.get("origin") != M3E_CURSOR_ORIGIN or entry.get("license") != "MIT":
+            raise resources.ResourceLifecycleError(
+                f"unexpected symlink provenance or license for {target}"
             )
     settings = resources.normalize_settings(manifest.get("settings"))
     actual_settings = {
@@ -146,7 +351,7 @@ def validate_manifest(manifest: dict) -> None:
     }
     if actual_prerequisites != EXPECTED_PREREQUISITES:
         raise resources.ResourceLifecycleError(
-            "KDE appearance prerequisites must match the reviewed external Colloid selections"
+            "KDE appearance prerequisites must match the reviewed external Colloid icon selection"
         )
     for item in prerequisites:
         for key in ("kind", "package", "upstream", "license", "purpose"):
@@ -168,7 +373,7 @@ def _expected_manifest_brief(source_dir: Path = SOURCE_DIR) -> dict:
     manifest, _ = resources.load_source_manifest(
         source_dir / "manifest.json", DOMAIN_ID, validator=validate_manifest
     )
-    return {
+    brief = {
         "files": [
             {"path": entry["target"], "sha256": entry["sha256"], "size": entry["size"]}
             for entry in sorted(manifest["files"], key=lambda item: item["target"])
@@ -179,6 +384,20 @@ def _expected_manifest_brief(source_dir: Path = SOURCE_DIR) -> dict:
         ),
         "prerequisites": manifest.get("prerequisites", []),
     }
+    if manifest.get("symlinks"):
+        brief["symlinks"] = [
+            {
+                "path": entry["target"],
+                "linkTarget": entry["linkTarget"],
+                **(
+                    {"root": entry["root"]}
+                    if entry.get("root", "data") != "data"
+                    else {}
+                ),
+            }
+            for entry in sorted(manifest["symlinks"], key=lambda item: item["target"])
+        ]
+    return brief
 
 
 def _prerequisites_summary(source_dir: Path = SOURCE_DIR) -> list[dict]:
@@ -285,6 +504,10 @@ class KdeAppearanceDomain(DomainAdapter):
                     "okFiles",
                     "missing",
                     "modified",
+                    "checkedSymlinks",
+                    "okSymlinks",
+                    "missingSymlinks",
+                    "modifiedSymlinks",
                     "checkedSettings",
                     "okSettings",
                     "missingSettings",
@@ -299,6 +522,7 @@ class KdeAppearanceDomain(DomainAdapter):
             "stageDir": raw.get("stageDir"),
             "managed": bool(installation.get("managed")),
             "managedFiles": installation.get("fileCount", 0),
+            "managedSymlinks": installation.get("symlinkCount", 0),
             "managedSettings": installation.get("settingCount", 0),
             "packageDigest": installation.get("packageDigest"),
             "verification": verification_summary,
@@ -354,6 +578,7 @@ class KdeAppearanceDomain(DomainAdapter):
                         "manifestSha256": resources.sha256_file(manifest_file),
                         "packageDigest": stage_manifest["packageDigest"],
                         "fileCount": len(stage_manifest["files"]),
+                        "symlinkCount": len(stage_manifest.get("symlinks", [])),
                         "settingCount": len(stage_manifest["settings"]),
                         "sourceManifest": stage_manifest["sourceManifest"],
                     },
@@ -410,6 +635,7 @@ class KdeAppearanceDomain(DomainAdapter):
                     domain_id=DOMAIN_ID,
                     previous_installation=installation,
                     files=installation["files"],
+                    symlinks=installation.get("symlinks", []),
                     settings=installation["settings"],
                     owned_directories=installation.get("ownedDirectories", []),
                     label=label,
@@ -426,6 +652,7 @@ class KdeAppearanceDomain(DomainAdapter):
                         "created": True,
                         "entryCount": len(backup_manifest.get("entries", [])),
                         "fileCount": len(installation["files"]),
+                        "symlinkCount": len(installation.get("symlinks", [])),
                         "settingCount": len(installation["settings"]),
                         "packageDigest": backup_manifest.get("packageDigest"),
                         "contentDigest": backup_manifest.get("contentDigest"),
@@ -462,6 +689,9 @@ class KdeAppearanceDomain(DomainAdapter):
                         "entryCount": len(entries),
                         "fileCount": sum(
                             1 for item in entries if item.get("kind") == "file"
+                        ),
+                        "symlinkCount": sum(
+                            1 for item in entries if item.get("kind") == "symlink"
                         ),
                         "settingCount": sum(
                             1 for item in entries if item.get("kind") == "setting"
@@ -537,6 +767,7 @@ class KdeAppearanceDomain(DomainAdapter):
                 (
                     f"STAGE path={stage.get('stageDir')} "
                     f"files={stage.get('fileCount')} "
+                    f"symlinks={stage.get('symlinkCount')} "
                     f"settings={stage.get('settingCount')} "
                     f"packageDigest={stage.get('packageDigest')}"
                 ),
@@ -549,6 +780,7 @@ class KdeAppearanceDomain(DomainAdapter):
                     f"BACKUP destination={backup.get('destination')} "
                     f"entries={backup.get('entryCount')} "
                     f"files={backup.get('fileCount')} "
+                    f"symlinks={backup.get('symlinkCount')} "
                     f"settings={backup.get('settingCount')} "
                     f"packageDigest={backup.get('packageDigest')} "
                     f"verified={result.get('verified')}"
@@ -564,12 +796,17 @@ class KdeAppearanceDomain(DomainAdapter):
                 "okFiles",
                 "missing",
                 "modified",
+                "checkedSymlinks",
+                "okSymlinks",
+                "missingSymlinks",
+                "modifiedSymlinks",
                 "checkedSettings",
                 "okSettings",
                 "missingSettings",
                 "modifiedSettings",
                 "backupDir",
                 "entryCount",
+                "symlinkCount",
                 "contentDigest",
             ):
                 if key in result:

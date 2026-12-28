@@ -1,0 +1,4 @@
+[Icon Theme]
+Name=M3E Graphite
+Comment=Material 3 Expressive cursors, graphite palette
+Inherits=breeze_cursors,Adwaita

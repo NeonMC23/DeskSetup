@@ -731,7 +731,7 @@ class ManagedResourcesTests(unittest.TestCase):
             with self.assertRaises(resources.ResourceLifecycleError):
                 resources.validate_source_manifest(manifest, "sample")
 
-    def test_existing_kde_appearance_package_digest_is_unchanged(self):
+    def test_kde_appearance_package_digest_and_symlink_inventory(self):
         with tempfile.TemporaryDirectory(prefix="desksetup-managed-kde-digest-") as tmp:
             stage_manifest, _ = resources.prepare_stage(
                 KDE_SOURCE_DIR,
@@ -744,9 +744,12 @@ class ManagedResourcesTests(unittest.TestCase):
             )
             self.assertEqual(
                 stage_manifest["packageDigest"],
-                "2803c0e6816b8c48224aeb8f226cd3a981230d66264a6e27904ce9b0834d533c",
+                "443d8c03729f1327e6f4eb7e490a30fb8e8ac18925378d0ec8e14c5070303d8e",
             )
+            self.assertEqual(len(stage_manifest["files"]), 46)
+            self.assertEqual(len(stage_manifest["symlinks"]), 80)
             self.assertTrue(all("root" not in entry for entry in stage_manifest["files"]))
+            self.assertTrue(all("root" not in entry for entry in stage_manifest["symlinks"]))
 
     def test_static_symlink_staging_install_verify_backup_restore_and_rollback(self):
         with tempfile.TemporaryDirectory(prefix="desksetup-managed-symlink-") as tmp:

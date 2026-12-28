@@ -18,6 +18,7 @@ if str(REPO) not in sys.path:
 from tools.desksetup.builtin_domains import builtin_registry  # noqa: E402
 from tools.desksetup.domains.kde_appearance import (  # noqa: E402
     EXPECTED_SETTINGS as EXPECTED_APPEARANCE_SETTINGS,
+    EXPECTED_SYMLINK_TARGETS as EXPECTED_APPEARANCE_SYMLINKS,
     EXPECTED_TARGETS as EXPECTED_APPEARANCE_TARGETS,
     MANIFEST_PATH as APPEARANCE_MANIFEST_PATH,
     validate_manifest as validate_appearance_manifest,
@@ -150,7 +151,10 @@ class KdeGtkIntegrationTests(unittest.TestCase):
             "Breeze-Dark",
             "Breeze",
             "Colloid-Green-Everforest-Dark",
-            "Colloid-dark-cursors",
+            "M3E-Graphite",
+            "M3E-Cursors",
+            "46/46",
+            "80/80",
             "Google Sans",
             "ttf-hack",
             "custom:ttf-hack",
@@ -170,7 +174,6 @@ class KdeGtkIntegrationTests(unittest.TestCase):
             "Ghostty",
             "libadwaita",
             "mismatches=[]",
-            "10/10",
             "5/5",
             "9/9",
             "managed-ok",
@@ -193,6 +196,7 @@ class KdeGtkIntegrationTests(unittest.TestCase):
 
         settings_owner: dict[tuple[str, str, str], str] = {}
         files_owner: dict[str, str] = {}
+        symlinks_owner: dict[str, str] = {}
         domains: set[str] = set()
         for path, manifest in self.manifests:
             domain = manifest.get("domain", "")
@@ -212,6 +216,13 @@ class KdeGtkIntegrationTests(unittest.TestCase):
                     continue
                 self.assertNotIn(target, files_owner, f"duplicate file target ownership: {target}")
                 files_owner[target] = domain
+            for entry in manifest.get("symlinks", []):
+                target = entry.get("target")
+                if not target:
+                    continue
+                self.assertNotIn(target, files_owner, f"file/symlink target collision: {target}")
+                self.assertNotIn(target, symlinks_owner, f"duplicate symlink target ownership: {target}")
+                symlinks_owner[target] = domain
 
         appearance_keys = {
             key for key, owner in settings_owner.items() if owner == "kde-appearance"
@@ -229,7 +240,13 @@ class KdeGtkIntegrationTests(unittest.TestCase):
             target for target, owner in files_owner.items() if owner == "kde-appearance"
         }
         self.assertEqual(appearance_files, set(EXPECTED_APPEARANCE_TARGETS))
-        self.assertEqual(len(appearance_files), 10)
+        self.assertEqual(len(appearance_files), 46)
+        appearance_symlinks = {
+            target for target, owner in symlinks_owner.items() if owner == "kde-appearance"
+        }
+        self.assertEqual(appearance_symlinks, set(EXPECTED_APPEARANCE_SYMLINKS))
+        self.assertEqual(len(appearance_symlinks), 80)
+        self.assertTrue(appearance_files.isdisjoint(appearance_symlinks))
 
         registry = builtin_registry()
         self.assertEqual(

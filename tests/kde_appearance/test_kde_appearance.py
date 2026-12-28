@@ -11,6 +11,7 @@ import io
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -33,8 +34,17 @@ from tools.desksetup.domains.kde_appearance import (  # noqa: E402
     DOMAIN_ID,
     EXPECTED_OWNED_DIRECTORIES,
     EXPECTED_SETTINGS,
+    EXPECTED_SYMLINK_TARGETS,
     EXPECTED_TARGETS,
     KdeAppearanceDomain,
+    M3E_CURSOR_ALIASES,
+    M3E_CURSOR_ASSET_SHA256,
+    M3E_CURSOR_FILE_TARGETS,
+    M3E_CURSOR_ORIGIN,
+    M3E_CURSOR_SHAPES,
+    M3E_CURSOR_TAG_COMMIT,
+    M3E_CURSOR_TARGET_DIR,
+    M3E_CURSOR_UPSTREAM,
     MANIFEST_PATH,
     SOURCE_DIR,
     validate_manifest,
@@ -153,7 +163,12 @@ class KdeAppearanceTests(unittest.TestCase):
         self.assertEqual(
             {entry["target"] for entry in manifest["files"]}, EXPECTED_TARGETS
         )
-        self.assertEqual(len(manifest["files"]), 10)
+        self.assertEqual(len(manifest["files"]), 46)
+        self.assertEqual(len(manifest["symlinks"]), 80)
+        self.assertEqual(
+            {entry["target"] for entry in manifest["symlinks"]},
+            EXPECTED_SYMLINK_TARGETS,
+        )
         self.assertEqual(
             manifest["ownedDirectories"], EXPECTED_OWNED_DIRECTORIES
         )
@@ -165,6 +180,19 @@ class KdeAppearanceTests(unittest.TestCase):
             EXPECTED_SETTINGS,
         )
         self.assertEqual(len(manifest["settings"]), 5)
+        self.assertEqual(
+            next(
+                entry["value"]
+                for entry in manifest["settings"]
+                if (entry["configFile"], entry["group"], entry["key"])
+                == ("kcminputrc", "Mouse", "cursorTheme")
+            ),
+            "M3E-Graphite",
+        )
+        manifest_text = MANIFEST_PATH.read_text(encoding="utf-8")
+        self.assertNotIn("Colloid-" + "dark-cursors", manifest_text)
+        self.assertNotIn("colloid-" + "cursors", manifest_text)
+        self.assertNotIn("colloid-" + "dark-cursors", manifest_text)
 
         actual_sources = {
             path.relative_to(SOURCE_DIR).as_posix()
@@ -174,6 +202,7 @@ class KdeAppearanceTests(unittest.TestCase):
         expected_sources = {
             "manifest.json",
             *(entry["source"] for entry in manifest["files"]),
+            *(entry["source"] for entry in manifest["symlinks"]),
         }
         self.assertEqual(actual_sources, expected_sources)
         for entry in manifest["files"]:
@@ -182,7 +211,23 @@ class KdeAppearanceTests(unittest.TestCase):
             self.assertFalse(path.is_symlink())
             self.assertEqual(path.stat().st_size, entry["size"])
             self.assertEqual(sha256_file(path), entry["sha256"])
-            self.assertEqual(entry["origin"], "original-dark-forest-project-asset")
+            expected_origin = (
+                M3E_CURSOR_ORIGIN
+                if entry["target"] in M3E_CURSOR_FILE_TARGETS
+                else "original-dark-forest-project-asset"
+            )
+            self.assertEqual(entry["origin"], expected_origin)
+            self.assertEqual(entry["license"], "MIT")
+            self.assertTrue(entry["licenseEvidence"])
+        for entry in manifest["symlinks"]:
+            path = SOURCE_DIR / entry["source"]
+            self.assertTrue(path.is_symlink())
+            self.assertEqual(os.readlink(path), entry["linkTarget"])
+            self.assertEqual(
+                entry["linkTarget"],
+                M3E_CURSOR_ALIASES[entry["target"].rsplit("/", 1)[1]],
+            )
+            self.assertEqual(entry["origin"], M3E_CURSOR_ORIGIN)
             self.assertEqual(entry["license"], "MIT")
             self.assertTrue(entry["licenseEvidence"])
 
@@ -200,10 +245,7 @@ class KdeAppearanceTests(unittest.TestCase):
         prerequisites = {item["id"]: item for item in manifest["prerequisites"]}
         self.assertEqual(
             set(prerequisites),
-            {
-                "colloid-green-everforest-dark-icons",
-                "colloid-dark-cursors",
-            },
+            {"colloid-green-everforest-dark-icons"},
         )
         for item in prerequisites.values():
             self.assertFalse(item["bundled"])
@@ -218,13 +260,18 @@ class KdeAppearanceTests(unittest.TestCase):
             "kdeglobals", "kwinrc", "kcminputrc",
             "plasma-org.kde.plasma.desktop-appletsrc",
             "plasmashellrc", "plasmarc", "kwinoutputconfig.json",
-            "index.theme", "wallpaper.png",
+            "wallpaper.png",
         }
         for path in SOURCE_DIR.rglob("*"):
-            if path.is_file():
-                self.assertNotIn(path.name, forbidden_names)
+            rel = path.relative_to(SOURCE_DIR).as_posix()
+            if path.is_file() or path.is_symlink():
+                if path.name != "index.theme":
+                    self.assertNotIn(path.name, forbidden_names)
+                else:
+                    self.assertEqual(rel, "cursors/M3E-Graphite/index.theme")
                 self.assertNotIn("Colloid", path.name)
-                self.assertNotIn(path.suffix.lower(), {".png", ".jpg", ".jpeg", ".webp"})
+                if not path.is_symlink():
+                    self.assertNotIn(path.suffix.lower(), {".png", ".jpg", ".jpeg", ".webp"})
 
         license_files = [
             REPO / "tools/desksetup/managed_resources.py",
@@ -268,7 +315,7 @@ class KdeAppearanceTests(unittest.TestCase):
             kde = payload["domains"][1]
             self.assertEqual(kde["expectedEnvironment"], "Linux + KDE Plasma 6")
             self.assertEqual(
-                len(kde["details"]["externalPrerequisites"]), 2
+                len(kde["details"]["externalPrerequisites"]), 1
             )
             for leaf in ("share", "state", "config", "lib"):
                 self.assertFalse((root / leaf).exists())
@@ -288,14 +335,15 @@ class KdeAppearanceTests(unittest.TestCase):
             self.assertIn(
                 "DOMAIN kde-appearance status=supported", human_proc.stdout
             )
-            self.assertIn("external_prerequisites: 2", human_proc.stdout)
+            self.assertIn("external_prerequisites: 1", human_proc.stdout)
 
     def test_03_build_validate_and_manifest_tamper_detection(self):
         build = self.build_payload
         self.assertTrue(build["ok"])
         self.assertEqual(build["command"], "build")
         stage = build["domains"][0]["result"]["stage"]
-        self.assertEqual(stage["fileCount"], 10)
+        self.assertEqual(stage["fileCount"], 46)
+        self.assertEqual(stage["symlinkCount"], 80)
         self.assertEqual(stage["settingCount"], 5)
         self.assertEqual(stage["packageDigest"], self.stage_digest)
         self.assertEqual(
@@ -535,9 +583,10 @@ class KdeAppearanceTests(unittest.TestCase):
             install_result = installed["domains"][0]["result"]
             self.assertFalse(install_result["alreadyUpToDate"])
             self.assertTrue(install_result["verification"]["ok"])
-            self.assertEqual(install_result["verification"]["checkedFiles"], 10)
+            self.assertEqual(install_result["verification"]["checkedFiles"], 46)
+            self.assertEqual(install_result["verification"]["checkedSymlinks"], 80)
             self.assertEqual(install_result["verification"]["checkedSettings"], 5)
-            self.assertEqual(len(install_result["changes"]["create"]), 15)
+            self.assertEqual(len(install_result["changes"]["create"]), 131)
 
             globals_text = (config / "kdeglobals").read_text(encoding="utf-8")
             self.assertIn("ColorScheme=Forest", globals_text)
@@ -549,7 +598,7 @@ class KdeAppearanceTests(unittest.TestCase):
             self.assertIn("library=org.kde.kwin.aurorae.v2", kwin_text)
             self.assertIn("theme=__aurorae__svg__DarkForest", kwin_text)
             self.assertIn(
-                "cursorTheme=Colloid-dark-cursors",
+                "cursorTheme=M3E-Graphite",
                 (config / "kcminputrc").read_text(encoding="utf-8"),
             )
             self.assertIn(
@@ -559,14 +608,20 @@ class KdeAppearanceTests(unittest.TestCase):
             for entry in self.manifest["files"]:
                 target = root / "share" / entry["target"]
                 self.assertTrue(target.is_file(), entry["target"])
+                self.assertFalse(target.is_symlink(), entry["target"])
                 self.assertEqual(sha256_file(target), entry["sha256"])
+            for entry in self.manifest["symlinks"]:
+                target = root / "share" / entry["target"]
+                self.assertTrue(target.is_symlink(), entry["target"])
+                self.assertEqual(os.readlink(target), entry["linkTarget"])
 
             status, _ = self.run_json(["status", *args])
             domain = status["domains"][0]
             self.assertEqual(domain["status"], "installed")
             details = domain["details"]
             self.assertEqual(details["lifecycleState"], "managed-ok")
-            self.assertEqual(details["managedFiles"], 10)
+            self.assertEqual(details["managedFiles"], 46)
+            self.assertEqual(details["managedSymlinks"], 80)
             self.assertEqual(details["managedSettings"], 5)
             self.assertTrue(details["verification"]["ok"])
             self.assertEqual(details["externalPrerequisites"][0]["license"], "GPL-3.0-or-later")
@@ -574,7 +629,7 @@ class KdeAppearanceTests(unittest.TestCase):
             human_status = self.run_cli(["status", *args])
             self.assertIn("config_root:", human_status.stdout)
             self.assertIn("managed_settings: 5", human_status.stdout)
-            self.assertIn("external_prerequisites: 2", human_status.stdout)
+            self.assertIn("external_prerequisites: 1", human_status.stdout)
 
             unmanaged = root / "share/aurorae/themes/DarkForest/unrelated.txt"
             unmanaged.write_text("keep\n", encoding="utf-8")
@@ -584,8 +639,9 @@ class KdeAppearanceTests(unittest.TestCase):
             self.assertTrue(backup["ok"])
             backup_result = backup["domains"][0]["result"]
             self.assertTrue(backup_result["verified"])
-            self.assertEqual(backup_result["backup"]["entryCount"], 15)
-            self.assertEqual(backup_result["backup"]["fileCount"], 10)
+            self.assertEqual(backup_result["backup"]["entryCount"], 131)
+            self.assertEqual(backup_result["backup"]["fileCount"], 46)
+            self.assertEqual(backup_result["backup"]["symlinkCount"], 80)
             self.assertEqual(backup_result["backup"]["settingCount"], 5)
             backup_dir = Path(backup_result["backup"]["destination"])
             self.assertEqual(
@@ -600,7 +656,8 @@ class KdeAppearanceTests(unittest.TestCase):
             verify_b = verified_backup["domains"][0]["result"]
             self.assertEqual(verify_b["kind"], "backup")
             self.assertTrue(verify_b["ok"])
-            self.assertEqual(verify_b["fileCount"], 10)
+            self.assertEqual(verify_b["fileCount"], 46)
+            self.assertEqual(verify_b["symlinkCount"], 80)
             self.assertEqual(verify_b["settingCount"], 5)
 
             forest_target = root / "share/color-schemes/Forest.colors"
@@ -757,6 +814,7 @@ class KdeAppearanceTests(unittest.TestCase):
                     adapter.execute("install", request)
             self.assertIn("rollback=success", str(caught.exception))
             self.assertFalse((root / "share/color-schemes/Forest.colors").exists())
+            self.assertFalse((root / "share/icons/M3E-Graphite").exists())
             self.assertFalse((root / "config/kdeglobals").exists())
             self.assertFalse(
                 (root / "state/kde-appearance/installation.json").exists()
@@ -853,36 +911,166 @@ class KdeAppearanceTests(unittest.TestCase):
             self.assertEqual(after_status["domains"][0]["status"], "installed")
             self.assertFalse(after_status["domains"][0]["details"]["pendingRecovery"])
 
+    def test_12_m3e_graphite_cursor_provenance_resources_aliases_and_hotspots(self):
+        manifest = self.manifest
+        provenance = manifest["provenance"]["bundledThirdParty"][0]
+        self.assertEqual(provenance["upstream"], M3E_CURSOR_UPSTREAM)
+        self.assertEqual(provenance["release"], "v1.2.0")
+        self.assertEqual(provenance["tagCommit"], M3E_CURSOR_TAG_COMMIT)
+        self.assertEqual(provenance["assetSha256"], M3E_CURSOR_ASSET_SHA256)
+        self.assertEqual(provenance["license"], "MIT")
+        self.assertEqual(provenance["licenseFile"], "cursors/M3E-Graphite/LICENSE")
+        license_path = SOURCE_DIR / provenance["licenseFile"]
+        license_text = license_path.read_text(encoding="utf-8")
+        self.assertIn("MIT License", license_text)
+        self.assertIn("Copyright (c) 2026 M3E Cursor contributors", license_text)
+        self.assertIn("Permission is hereby granted, free of charge", license_text)
+        index_path = SOURCE_DIR / "cursors/M3E-Graphite/index.theme"
+        index_text = index_path.read_text(encoding="utf-8")
+        self.assertIn("[Icon Theme]", index_text)
+        self.assertIn("Name=M3E Graphite", index_text)
+        self.assertIn("Comment=Material 3 Expressive cursors, graphite palette", index_text)
+        self.assertIn("Inherits=breeze_cursors,Adwaita", index_text)
+        self.assertFalse((SOURCE_DIR / "cursors/M3E-Graphite/manifest.hl").exists())
+        self.assertFalse((SOURCE_DIR / "cursors/M3E-Graphite/hyprcursors").exists())
+
+        cursor_dir = SOURCE_DIR / "cursors/M3E-Graphite/cursors"
+        shapes = sorted(
+            path.name for path in cursor_dir.iterdir()
+            if path.is_file() and not path.is_symlink()
+        )
+        aliases = sorted(path.name for path in cursor_dir.iterdir() if path.is_symlink())
+        self.assertEqual(set(shapes), set(M3E_CURSOR_SHAPES))
+        self.assertEqual(set(aliases), set(M3E_CURSOR_ALIASES))
+        self.assertEqual(len(shapes), 34)
+        self.assertEqual(len(aliases), 80)
+        for alias in aliases:
+            self.assertEqual(os.readlink(cursor_dir / alias), M3E_CURSOR_ALIASES[alias])
+
+        expected_sizes = {24: 32, 32: 43, 48: 64, 64: 85, 96: 128}
+        expected_frames = {"copy": 24, "progress": 140, "wait": 140}
+        expected_loops = {"copy": 2400, "progress": 4665, "wait": 4665}
+        expected_hotspots = {
+            "default": (6, 5),
+            "pointer": (12, 4),
+            "text": (16, 16),
+            "grab": (16, 15),
+            "pencil": (6, 6),
+            "up-arrow": (16, 5),
+            "zoom-in": (14, 14),
+            "wait": (16, 16),
+        }
+        for name in shapes:
+            path = cursor_dir / name
+            buf = path.read_bytes()
+            self.assertEqual(buf[:4], b"Xcur", name)
+            header_size, version, count = struct.unpack_from("<III", buf, 4)
+            self.assertEqual((header_size, version), (16, 0x10000), name)
+            per_nominal = {}
+            for index in range(count):
+                chunk_type, nominal, offset = struct.unpack_from(
+                    "<III", buf, 16 + 12 * index
+                )
+                self.assertEqual(chunk_type, 0xFFFD0002, name)
+                (
+                    chunk_size,
+                    ctype,
+                    subtype,
+                    cversion,
+                    width,
+                    height,
+                    hot_x,
+                    hot_y,
+                    delay,
+                ) = struct.unpack_from("<9I", buf, offset)
+                self.assertEqual((chunk_size, ctype, subtype, cversion), (36, 0xFFFD0002, nominal, 1), name)
+                self.assertEqual((width, height), (expected_sizes[nominal], expected_sizes[nominal]), (name, nominal))
+                self.assertTrue(0 <= hot_x < width and 0 <= hot_y < height, (name, nominal, hot_x, hot_y))
+                self.assertGreaterEqual(delay, 0)
+                self.assertLessEqual(offset + 36 + width * height * 4, len(buf), name)
+                per_nominal.setdefault(nominal, []).append((hot_x, hot_y, delay))
+            self.assertEqual(set(per_nominal), set(expected_sizes), name)
+            expected_frame_count = expected_frames.get(name, 1)
+            expected_loop = expected_loops.get(name, 0)
+            for nominal, rows in per_nominal.items():
+                self.assertEqual(len(rows), expected_frame_count, (name, nominal))
+                self.assertEqual(sum(delay for _, _, delay in rows), expected_loop, (name, nominal))
+                self.assertEqual(
+                    len({(hot_x, hot_y) for hot_x, hot_y, _ in rows}),
+                    1,
+                    (name, nominal),
+                )
+                if nominal == 24 and name in expected_hotspots:
+                    self.assertEqual(rows[0][:2], expected_hotspots[name], name)
+                if name not in expected_frames:
+                    self.assertEqual(rows[0][2], 0, (name, nominal))
+
+        # Confirm the Graphite dark palette is present in rendered pixels.
+        def opaque_colors(name: str) -> set[str]:
+            buf = (cursor_dir / name).read_bytes()
+            count = struct.unpack_from("<I", buf, 12)[0]
+            seen = set()
+            for index in range(count):
+                _, nominal, offset = struct.unpack_from("<III", buf, 16 + 12 * index)
+                if nominal != 24:
+                    continue
+                header = struct.unpack_from("<9I", buf, offset)
+                width, height = header[4], header[5]
+                for pixel in range(width * height):
+                    value = struct.unpack_from("<I", buf, offset + 36 + pixel * 4)[0]
+                    if (value >> 24) == 0xFF:
+                        seen.add(
+                            f"#{(value >> 16) & 0xFF:02X}{(value >> 8) & 0xFF:02X}{value & 0xFF:02X}"
+                        )
+                break
+            return seen
+
+        self.assertIn("#605D64", opaque_colors("default"))
+        self.assertIn("#605D64", opaque_colors("text"))
+        help_colors = opaque_colors("help")
+        self.assertIn("#F9DBE2", help_colors)
+        self.assertIn("#27171C", help_colors)
+        self.assertIn("#8C1D18", opaque_colors("not-allowed"))
+
+
     def test_11_deployment_acceptance_documentation_invariants(self):
         doc = (REPO / "docs/kde-appearance.md").read_text(encoding="utf-8")
         readme = (REPO / "README.md").read_text(encoding="utf-8")
         required_terms = (
-            "Deployment and manual acceptance (2026-12-26)",
-            "./desksetup install --domain kde-appearance --adopt-existing --use-existing-stage --json",
-            "10 file replacements and 5 key replacements",
-            "15/15 entries verified",
-            "10/10",
+            "M3E Graphite cursor replacement and deployment (2026-12-28)",
+            "./desksetup --theme dark-forest --json",
+            "0461b3ebe0381b5b446e14b4d6bef413240963b9",
+            "9e5553a9f36185570734f5e7afee92ec66d66d115ea053f326bad41513499384",
+            "20261228T025329Z-ab962d91",
+            "82f925bf4b08b818a27cb04e946e992ec2733b9bcd3120a70934e0cf586d1dcc",
+            "32b2a32e7b5b0674325a058e56c0361145c2535b39f8afa406b8d579f3bcfa49",
+            "46/46",
+            "80/80",
             "5/5",
-            "adopted-existing",
-            "no package installation or removal was performed",
-            "no pending or interrupted",
-            "Top Bar remained unchanged: 45/45",
+            "M3E-Graphite",
+            "Colloid-Green-Everforest-Dark",
+            "cursor size at 24 px",
+            "one-way previous-state restore remains available",
+            "not yet fully removable",
+            "icon-theme dependency will be handled in a later milestone",
             "manual acceptance evidence only",
             "not an automated test",
             "Forest color scheme",
             "window decoration",
-            "Colloid-Green-Everforest-Dark icon theme",
-            "Colloid-dark-cursors cursor theme",
             "visually correct",
             "may be changed in future",
             "no logout/login or panel refresh",
             "No cursor size, fonts, wallpaper, panels",
+            "Previous deployment and manual acceptance (2026-12-26)",
+            "10/10",
         )
         for term in required_terms:
             self.assertIn(term, doc)
         for stale in (
             "No live KDE appearance configuration was changed during this milestone",
             "implemented and tested in isolation",
+            "Colloid-" + "dark-cursors",
+            "colloid-" + "cursors",
         ):
             self.assertNotIn(stale, doc)
         self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")
@@ -948,6 +1136,21 @@ class KdeAppearanceTests(unittest.TestCase):
             "sha256": "0" * 64,
             "size": 1,
         }))
+        expect_invalid(
+            lambda m: m["symlinks"][0].__setitem__("linkTarget", "not-allowed")
+        )
+        expect_invalid(lambda m: m["prerequisites"].append({
+            "id": "colloid-" + "dark-cursors",
+            "identifier": "Colloid-" + "dark-cursors",
+            "kind": "external-system-package",
+            "package": "colloid-" + "cursors",
+            "upstream": "https://github.com/vinceliuice/Colloid-icon-theme",
+            "license": "GPL-3.0-or-later",
+            "bundled": False,
+            "managedAssets": False,
+            "purpose": "obsolete",
+        }))
+        expect_invalid(lambda m: m["provenance"]["bundledThirdParty"][0].__setitem__("assetSha256", "0" * 64))
 
         with tempfile.TemporaryDirectory(prefix="desksetup-kde-source-") as tmp:
             root = Path(tmp)
