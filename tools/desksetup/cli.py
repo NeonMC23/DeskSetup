@@ -120,6 +120,17 @@ def _render_plan(plan: dict, out: TextIO) -> None:
 def _render_apply(result: dict, out: TextIO) -> None:
     status = result.get("status", "unknown")
     if result.get("ok"):
+        if status == "already-active":
+            print(
+                result.get("message")
+                or f"{result.get('themeName')} is already active and verified.",
+                file=out,
+            )
+            print(
+                "No resources were replaced and no recovery point was created.",
+                file=out,
+            )
+            return
         print(f"Theme applied: {result.get('themeName')} ({result.get('themeId')})", file=out)
         print(f"Active theme: {result.get('activeTheme') or 'none'}", file=out)
         previous = result.get("previousActiveTheme") or "none"
@@ -188,12 +199,39 @@ def _render_restore(result: dict, out: TextIO) -> None:
         print(f"Recovery point preserved: {result['recoveryPoint']}", file=out)
 
 
-def _read_line(prompt: str, stdin: TextIO, out: TextIO) -> str | None:
+def _stream_is_tty(stream: TextIO) -> bool:
+    try:
+        return bool(stream.isatty())
+    except (AttributeError, OSError):
+        return False
+
+
+def _read_line(
+    prompt: str,
+    stdin: TextIO,
+    out: TextIO,
+    *,
+    blank_before: bool = False,
+) -> str | None:
+    if blank_before:
+        print("", file=out)
     print(prompt, end="", file=out)
+    # Flush before reading so the prompt is visible and strictly precedes input
+    # in real terminals (including Bash/ble.sh under Ghostty), not just pipes.
+    out.flush()
     line = stdin.readline()
+    if not (_stream_is_tty(stdin) and _stream_is_tty(out)):
+        # Only a terminal echoes the user's Enter as a newline in-band. For
+        # pipes/tests, finish the prompt line explicitly so following output
+        # starts on its own line in strict order.
+        print("", file=out)
     if line == "":
         return None
     return line.strip()
+
+
+def _confirmed(answer: str | None) -> bool:
+    return bool(answer and answer.strip().lower() in {"y", "yes"})
 
 
 def _menu_header(manager: ThemeManager, roots: ThemeRoots, out: TextIO) -> dict:
@@ -248,22 +286,45 @@ def _select_theme(
         return
     if plan.get("status") == "conflicts":
         answer = _read_line(
-            "Adopt existing unmanaged resources and apply? [y/N]: ", stdin, out
+            "Adopt existing unmanaged resources and apply? [y/N]: ",
+            stdin,
+            out,
+            blank_before=True,
         )
-        if not answer or answer.lower() not in {"y", "yes"}:
+        if not _confirmed(answer):
             print("Cancelled.", file=out)
             return
         result = manager.apply_theme(
             theme_id, roots, adopt_existing=True, reuse_stages=True
         )
     elif plan.get("status") == "already-active":
-        print(f"{plan.get('themeName')} is already active and verified.", file=out)
-        return
+        print(
+            f"{plan.get('themeName')} is already active and all managed resources match.",
+            file=out,
+        )
+        answer = _read_line(
+            f"Apply theme \"{plan.get('themeName')}\"? [y/N]: ",
+            stdin,
+            out,
+            blank_before=True,
+        )
+        if not _confirmed(answer):
+            print("Cancelled.", file=out)
+            return
+        # A deliberate reapplication of an already active, fully matching theme
+        # validates and reports the existing state without replacing resources
+        # or creating an unnecessary recovery point.
+        result = manager.apply_theme(
+            theme_id, roots, adopt_existing=False, reuse_stages=True
+        )
     else:
         answer = _read_line(
-            f"Apply theme \"{plan.get('themeName')}\"? [y/N]: ", stdin, out
+            f"Apply theme \"{plan.get('themeName')}\"? [y/N]: ",
+            stdin,
+            out,
+            blank_before=True,
         )
-        if not answer or answer.lower() not in {"y", "yes"}:
+        if not _confirmed(answer):
             print("Cancelled.", file=out)
             return
         result = manager.apply_theme(

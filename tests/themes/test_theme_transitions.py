@@ -812,5 +812,88 @@ class ThemeTransitionTests(unittest.TestCase):
             self.assertEqual(again["status"], "nothing-to-restore")
 
 
+    def test_15_already_active_reapplication_is_noop_and_drift_repairs(self):
+        with tempfile.TemporaryDirectory(prefix="theme-active-noop-") as tmp:
+            base = Path(tmp)
+            themes = base / "themes"
+            write_theme(themes, "stable", "Stable", [domain_ref("kde-plasma")])
+            roots = make_roots(base / "runtime")
+            events: list[tuple] = []
+            manager = self.make_manager(
+                themes, only=("kde-plasma",), events=events
+            )
+            first = manager.apply_theme("stable", roots)
+            self.assertTrue(first["ok"], first)
+            self.assertEqual(first["status"], "applied")
+            transition_id = first["transitionId"]
+            state_file = roots.state_root / "theme-manager/state.json"
+            state_before = state_file.read_bytes()
+            transitions_dir = roots.state_root / "theme-manager/transitions"
+            transitions_before = sorted(path.name for path in transitions_dir.iterdir())
+            kwinrc = roots.config_root / "kwinrc"
+            kwin_before = kwinrc.read_bytes()
+            kwin_stat_before = kwinrc.stat()
+
+            events.clear()
+            plan = manager.plan_theme("stable", roots, reuse_stages=True)
+            self.assertEqual(plan["status"], "already-active")
+            self.assertTrue(plan["alreadyActive"])
+            self.assertFalse(plan["canApply"])
+            self.assertEqual(plan["activeTheme"], "stable")
+            for domain in plan["domains"]:
+                self.assertFalse(domain["updateRequired"])
+
+            again = manager.apply_theme("stable", roots, reuse_stages=True)
+            self.assertTrue(again["ok"], again)
+            self.assertEqual(again["status"], "already-active")
+            self.assertEqual(again["activeTheme"], "stable")
+            self.assertEqual(again["previousActiveTheme"], "stable")
+            self.assertIsNone(again.get("transitionId"))
+            self.assertIsNone(again["recoveryPoint"])
+            self.assertIsNone(again["changes"])
+            self.assertIn("already active and verified", again["message"])
+            destructive = [
+                event
+                for event in events
+                if event[1] == "snapshot"
+                or (event[1] in {"install", "update"} and not event[2])
+            ]
+            self.assertEqual(destructive, [])
+            self.assertEqual(state_file.read_bytes(), state_before)
+            self.assertEqual(kwinrc.read_bytes(), kwin_before)
+            self.assertEqual(kwinrc.stat().st_ino, kwin_stat_before.st_ino)
+            self.assertEqual(kwinrc.stat().st_mtime_ns, kwin_stat_before.st_mtime_ns)
+            self.assertEqual(
+                sorted(path.name for path in transitions_dir.iterdir()), transitions_before
+            )
+            self.assertEqual(read_transition(roots, transition_id)["status"], "applied")
+            stored_state = json.loads(state_file.read_text(encoding="utf-8"))
+            self.assertEqual(stored_state["restorableTransitionId"], transition_id)
+
+            # Drift is not "already active": it repairs with a new coherent
+            # recovery point while preserving the same active theme identity.
+            kwinrc.write_text("[Plugins]\nglideEnabled=false\n", encoding="utf-8")
+            drift_plan = manager.plan_theme("stable", roots, reuse_stages=True)
+            self.assertEqual(drift_plan["status"], "ready")
+            self.assertFalse(drift_plan["alreadyActive"])
+            self.assertTrue(drift_plan["canApply"])
+            events.clear()
+            repaired = manager.apply_theme("stable", roots, reuse_stages=True)
+            self.assertTrue(repaired["ok"], repaired)
+            self.assertEqual(repaired["status"], "applied")
+            self.assertEqual(repaired["activeTheme"], "stable")
+            self.assertEqual(repaired["previousActiveTheme"], "stable")
+            self.assertTrue(Path(repaired["recoveryPoint"]).is_dir())
+            self.assertIn(
+                "glideEnabled=true",
+                kwinrc.read_text(encoding="utf-8"),
+            )
+            self.assertTrue(any(event[1] == "snapshot" for event in events))
+            self.assertEqual(
+                len(list(transitions_dir.glob("*/TRANSITION.json"))),
+                len(transitions_before) + 1,
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
