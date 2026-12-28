@@ -178,7 +178,9 @@ Six domains are genuinely supported today:
 - **Top Bar (`topbar`)** — preserves the existing ownership, checksum, conflict,
   backup, rollback, recovery, and manual-panel-integration safeguards.
 - **KDE Appearance (`kde-appearance`)** — manages a narrow reviewed subset:
-  Forest color scheme, DarkForest Aurorae decoration, the bundled
+  Forest color scheme, DarkForest Aurorae decoration (refined 12 px corners,
+  1 px outline, icon-free hover-only semantic controls, translucent titlebar
+  and real KWin blur mask, with squared maximized frames), the bundled
   GPL-3.0-only `DarkForest-Graphite` Xcursor theme adapted from
   `vinceliuice/Graphite-cursors` for Dark Forest surfaces (47 shapes + 71 alias
   symlinks + `index.theme` + upstream GNU GPL v3 `LICENSE` + complete adapted
@@ -298,9 +300,13 @@ dependency notes, and remaining caveats.
     surfaces (with complete adapted source and upstream GNU GPL v3 `LICENSE`)
     and the targeted `DarkForest-Colloid` application icon overlay (nine
     reviewed overrides inheriting Colloid, with folder and unrelated icons
-    unchanged). The old cursor selection and managed assets were removed; the
-    earlier visual acceptance does not carry forward, and manual visual
-    acceptance of the new cursor is pending. See
+    unchanged). The DarkForest Aurorae decoration was also refined in place on
+    2026-12-28 (12 px corners, icon-free hover-only semantic controls,
+    translucent titlebar with real KWin blur mask, squared maximized frames;
+    transition `20261228T131552Z-b67cc1a0`). The old cursor selection and
+    managed assets were removed; the earlier visual acceptance does not carry
+    forward, and manual visual acceptance of the refined window decoration and
+    new cursor is pending. See
     [`docs/kde-appearance.md`](docs/kde-appearance.md), the
     [cursor contact sheet](docs/dark-forest-graphite-cursor-contact-sheet.png),
     and the [before/after icon sheet](docs/dark-forest-icon-refinement-contact-sheet.png).

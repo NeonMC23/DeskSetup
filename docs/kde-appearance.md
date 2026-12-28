@@ -5,14 +5,141 @@ and theme manager, and manually visually accepted for prior states.** The
 latest deployment on 2026-12-28 replaced the previous dark cursor selection
 with the bundled **DarkForest-Graphite** Xcursor theme (adapted from
 `vinceliuice/Graphite-cursors` under `GPL-3.0-only` for Dark Forest surfaces)
-while keeping cursor size at 24 px. The targeted **DarkForest-Colloid**
-application icon overlay inheriting from the unchanged external
-`Colloid-Green-Everforest-Dark` base icon theme remains active and unchanged.
-Manual visual acceptance of the new cursor theme is pending.
+while keeping cursor size at 24 px. The **DarkForest** Aurorae window
+decoration was also refined on 2026-12-28 with explicit 12 px rounded corners,
+icon-free hover-only semantic controls, squared maximized frames, restrained
+translucent surfaces and a real KWin blur mask. The targeted
+**DarkForest-Colloid** application icon overlay inheriting from the unchanged
+external `Colloid-Green-Everforest-Dark` base icon theme remains active and
+unchanged. Manual visual acceptance of the refined window decoration and the
+new cursor theme is pending.
 
 The domain intentionally manages a narrow, reviewed subset of Dark Forest KDE
 appearance resources. It does not manage the whole Plasma desktop, panels,
 widgets, activities, fonts, wallpaper, or private user configuration.
+
+## DarkForest Aurorae window decoration refinement (2026-12-28)
+
+The repository-managed `DarkForest` Aurorae theme was refined in place without
+changing its identifier, button order, title typography, ownership, or
+transactional lifecycle.
+
+### Visual changes and exact geometry
+
+- **Corners and outline**: true 12 px corner radius on all four corners of both
+  active and inactive normal windows (matching the Dark Forest Top Bar
+  `popupRadius` language), with 1 px outline made from filled 1 px bands so it
+  stays crisp on every DPI. The previous file relied on transparent hint
+  elements that KSvg ignored, so the old effective corner radius was only about
+  1 px; the new file uses explicit 12 px slice geometry with no hint dependency.
+  Active and inactive frames share identical geometry.
+- **Frame surfaces**: active Forest `[WM]` charcoal `#232723` at 86% opacity
+  with outline `#394438`; inactive `#141514` at 84% opacity with outline
+  `#2b2f2b`; 32 px titlebar; no shadow padding; flat fills with no gradients.
+- **Maximized windows**: dedicated `decoration-maximized-center` and
+  `decoration-maximized-inactive-center` surfaces with squared screen-edge
+  corners and no side/top borders; `DarkForestrc` maximized title edges remain
+  unchanged. Normal and maximized title alignment/typography (`TitleAlignment=
+  Left`, `TitleVerticalAlignment=Center`, active `#c5c6ba`, inactive `#969b91`,
+  no text shadow) are preserved.
+- **Controls**: right-side placement and order unchanged (`RightButtons=IAX`:
+  Minimize → Maximize/Restore → Close), `ButtonGroupHover=false`, 28×24 hit
+  areas preserved (`ButtonWidth=28`, `ButtonHeight=24`, `ButtonSpacing=2`,
+  `ExplicitButtonSpacer=8`). Each control is now a compact 16×16 rounded-square
+  chip (`rx=5`, centered at `(14,12)` in the hit area) with **no glyphs,
+  symbols, icons, labels, outlines or strokes anywhere** in any state:
+  - active rest: neutral `#2b302b` at 55% opacity; inactive rest: `#1c201c` at
+    42% opacity (unobtrusive neutral, no semantic color);
+  - hover and hover-inactive: only the semantic Forest color — Minimize
+    `#b6a989`, Maximize/Restore `#89957e`, Close `#ae7069`;
+  - pressed and pressed-inactive: restrained darker semantic shades `#9c9175`,
+    `#75806c`, `#95605a`;
+  - deactivated and deactivated-inactive: faint neutral `#2b302b` at 18% /
+    `#1c201c` at 14% opacity, no semantic color.
+  All four button SVGs contain all eight state prefixes (`active`, `inactive`,
+  `hover`, `hover-inactive`, `pressed`, `pressed-inactive`, `deactivated`,
+  `deactivated-inactive`); `maximize.svg` and `restore.svg` are geometrically
+  identical icon-free chips.
+- **Hover transition setting**: `Animation=150` is recorded in
+  `DarkForestrc` for engines that honor it. The active KWin 6.8.4
+  `org.kde.kwin.aurorae.v2` C++ SVG backend selects state frames directly and
+  does not interpolate `Animation`; switching to the legacy QML engine was
+  deliberately avoided to preserve the existing managed decoration selection.
+  Rest/hover contrast was kept restrained so the state change remains calm.
+
+### Translucency and real blur support
+
+- Real blur is supported by the live KWin 6.8.4 `org.kde.kwin.aurorae.v2`
+  plugin (`FrameSvg::mask()` / `KDecoration3::Decoration::setBlurRegion`) when
+  `decoration.svg` contains a `mask-*` frame. The theme now includes a black
+  nine-slice `mask-topleft/top/topright/left/center/right/bottomleft/bottom/
+  bottomright` region matching the rounded outer silhouette, and both metadata
+  files declare `X-KDE-PluginInfo-blur=true`.
+- Verified before deployment that live KWin uses
+  `Plugin: org.kde.kwin.aurorae.v2`, `Theme: __aurorae__svg__DarkForest`, the
+  compositor is OpenGL ES on Intel, and the `blur` effect is loaded and active.
+  Rendered the mask frame through Qt/KSvg: for a 400×200 decoration the v2
+  mask input (398×198) produces a non-null rounded region with clipped 12 px
+  corners and opaque center. No fake blur image, excessive opacity reduction,
+  compositor change, or blur setting change was introduced; if the Blur effect
+  is disabled, the decoration remains a restrained translucent surface.
+- No `decoration-opaque` fallback was added because the active v2 Aurorae
+  backend does not consume it; the translucent surface is the intended
+  decoration rendering.
+
+### Validation, deployment, and recovery evidence
+
+- Automated validation: SVG XML and privacy checks, exact active/inactive
+  corner/cut geometry, 1 px filled outlines, absence of hint dependencies,
+  mask slice geometry matching the frame, metadata blur declarations, layout/rc
+  invariants, and all eight icon-free button states with exact geometry, hitbox
+  size, semantic hover colors, neutral rest/deactivated colors and absence of
+  glyph/icon elements. Qt/KSvg rendered the active, inactive, maximized and
+  mask frames; `rsvg-convert`/ImageMagick rendered every button state and
+  verified chip pixels and transparent outside-hitbox regions.
+- Live normal-window check: a temporary test window opened after deployment
+  rendered the new decoration with 12 px rounded corners (transparent corner
+  pixels), 1 px outline, 86% translucent active body, three unobtrusive neutral
+  chips at matching right-side positions with no glyph pixels, and exact hitbox
+  geometry; the window was closed afterward. Hover/maximized/disabled state
+  rendering was validated from the actual SVG assets (Qt/KSvg/rsvg), not by
+  claiming visual acceptance.
+- Deployment through the Dark Forest theme manager:
+  `./desksetup --theme dark-forest --json` exited `0` with `ok: true`,
+  `status: applied`, transition
+  `20261228T131552Z-b67cc1a0` at
+  `<state-root>/theme-manager/transitions/20261228T131552Z-b67cc1a0`
+  (applied `2026-12-28T13:15:52Z`; transition content digest
+  `b16bb08f16962039e0c5747f3bc40878185cc1124aa5c2082d5132533ced5eaa`).
+  `kde-appearance` replaced exactly the 9 Aurorae files (0 creates, 0 removals,
+  141 unchanged, 0 conflicts) and verified `69/69` files, `76/76` symlinks and
+  `5/5` keys; package digest
+  `f6874d3daf30b4f90048c8d37578f647677891b2ac54053f09f923aefe431a69`,
+  source manifest SHA-256
+  `799da7dc6760a72832983e0c35ad4d2b10b3198cd307f1c91c9f4a2f0055c0f3`.
+- Pre-change recovery point: `kde-appearance` backup
+  `20261228T131552Z-theme-pre-change-20261228T131552Z-b67cc1a0` contains 150
+  entries (69 files + 76 symlink states + 5 key states), content digest
+  `35df43dc1b9888caddd2edd7332d5a93a56c8e5baafe665fead2ff4a40cbba12`,
+  previous package digest
+  `c8571a95d1b17bedc8f1a45e4cfd6a80e21f789c024afa7e9ce33e5703c82c1c`;
+  `verify` passed and the transition is the current restorable state.
+  `kde-plasma`, `topbar`, `dolphin`, and `ghostty` were `unchanged
+  verified=true`; `dock` remained `applied verified=true` with only its
+  unchanged-source generated plugin `.so` transactionally rebuilt by the theme
+  manager (same non-bit-reproducible generated artifact noted previously).
+- KWin reload/selection: only `qdbus6 org.kde.KWin /KWin
+  org.kde.KWin.reconfigure` was called; no compositor restart, kwinrc edit,
+  compositor backend change, or unrelated setting change was made. KWin
+  support information confirms `Plugin: org.kde.kwin.aurorae.v2`, `Theme:
+  __aurorae__svg__DarkForest`, right buttons `3, 4, 5`, `alphaChannelSupported:
+  true`, and active `blur` effect. All 9 installed Aurorae files match the
+  repository bytes, `kwinrc [org.kde.kdecoration2]` remains `library=
+  org.kde.kwin.aurorae.v2`, `theme=__aurorae__svg__DarkForest`,
+  `ButtonsOnRight=IAX`, and `kde-appearance` status is `installed` /
+  `managed-ok` with `updateAvailable: false`. KWin caches existing decoration
+  FrameSvg instances until windows are recreated or reopened; newly created
+  windows use the updated files, and no theme toggle or restart was performed.
 
 ## DarkForest-Graphite cursor replacement and deployment (2026-12-28)
 

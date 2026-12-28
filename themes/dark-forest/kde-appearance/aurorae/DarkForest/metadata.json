@@ -5,6 +5,7 @@
     "Category": "Plasma 6 Window Decorations",
     "Description": "A restrained Forest-inspired window decoration for KDE Plasma",
     "EnabledByDefault": true,
+    "X-KDE-PluginInfo-blur": true,
     "Id": "DarkForest",
     "License": "MIT",
     "Name": "Dark Forest",

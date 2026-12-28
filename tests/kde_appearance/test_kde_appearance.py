@@ -1347,6 +1347,383 @@ class KdeAppearanceTests(unittest.TestCase):
                     self.assertGreater(int(colors), 5, name)
 
 
+    def test_14_darkforest_aurorae_refinement_geometry_controls_and_blur(self):
+        import configparser
+        import xml.etree.ElementTree as ET
+
+        def local(element):
+            return element.tag.split("}")[-1]
+
+        def attrs(element):
+            return {key.split("}")[-1]: value for key, value in element.attrib.items()}
+
+        def by_id(root):
+            return {
+                attrs(element)["id"]: element
+                for element in root.iter()
+                if "id" in attrs(element)
+            }
+
+        def geometry(element):
+            result = []
+            for child in element:
+                item = attrs(child)
+                result.append(
+                    (
+                        local(child),
+                        tuple(
+                            (key, item[key])
+                            for key in (
+                                "x", "y", "width", "height", "rx", "ry", "d",
+                                "fill-rule", "transform",
+                            )
+                            if key in item
+                        ),
+                    )
+                )
+            return result
+
+        def fills(element):
+            result = []
+            for child in element:
+                item = attrs(child)
+                result.append(
+                    (
+                        item.get("fill"),
+                        item.get("fill-opacity", "1"),
+                        item.get("fill-rule"),
+                    )
+                )
+            return result
+
+        sides = (
+            "topleft", "top", "topright", "left", "center",
+            "right", "bottomleft", "bottom", "bottomright",
+        )
+        decoration_root = ET.parse(AURORAE_DIR / "decoration.svg").getroot()
+        decoration_text = (AURORAE_DIR / "decoration.svg").read_text(encoding="utf-8")
+        self.assertLessEqual(
+            {local(e) for e in decoration_root.iter()},
+            {"svg", "title", "desc", "g", "path", "rect"},
+        )
+        for forbidden in ("/home/", "/Users/", "/tmp/", "href=", "url(", "filter", "script"):
+            self.assertNotIn(forbidden, decoration_text)
+        ids = by_id(decoration_root)
+        expected_ids = {
+            *(f"decoration-{side}" for side in sides),
+            *(f"decoration-inactive-{side}" for side in sides),
+            *(f"mask-{side}" for side in sides),
+            "decoration-maximized-center",
+            "decoration-maximized-inactive-center",
+        }
+        self.assertEqual(set(ids), expected_ids)
+        self.assertFalse(any("hint-" in key for key in ids))
+        for element in decoration_root.iter():
+            self.assertNotIn("stroke", attrs(element))
+            self.assertNotIn("stroke-width", attrs(element))
+
+        # Explicit 12 px corner slices and 1 px filled outline bands; active and
+        # inactive frames share identical geometry and differ only in palette.
+        expected_geometry = {
+            "topleft": [
+                ("path", (("d", "M 12,0 A 12,12 0 0 0 0,12 L 0,32 L 12,32 Z"),)),
+                ("path", (("d", "M 12,0 A 12,12 0 0 0 0,12 L 0,32 L 12,32 Z M 12,1 A 11,11 0 0 0 1,12 L 1,32 L 12,32 Z"), ("fill-rule", "evenodd"))),
+            ],
+            "top": [
+                ("rect", (("x", "0"), ("y", "0"), ("width", "8"), ("height", "32"))),
+                ("rect", (("x", "0"), ("y", "0"), ("width", "8"), ("height", "1"))),
+            ],
+            "topright": [
+                ("path", (("d", "M 0,0 A 12,12 0 0 1 12,12 L 12,32 L 0,32 Z"),)),
+                ("path", (("d", "M 0,0 A 12,12 0 0 1 12,12 L 12,32 L 0,32 Z M 0,1 A 11,11 0 0 1 11,12 L 11,32 L 0,32 Z"), ("fill-rule", "evenodd"))),
+            ],
+            "left": [
+                ("rect", (("x", "0"), ("y", "0"), ("width", "12"), ("height", "8"))),
+                ("rect", (("x", "0"), ("y", "0"), ("width", "1"), ("height", "8"))),
+            ],
+            "center": [
+                ("rect", (("x", "0"), ("y", "0"), ("width", "8"), ("height", "8"))),
+            ],
+            "right": [
+                ("rect", (("x", "0"), ("y", "0"), ("width", "12"), ("height", "8"))),
+                ("rect", (("x", "11"), ("y", "0"), ("width", "1"), ("height", "8"))),
+            ],
+            "bottomleft": [
+                ("path", (("d", "M 0,0 L 12,0 L 12,12 A 12,12 0 0 1 0,0 Z"),)),
+                ("path", (("d", "M 0,0 L 12,0 L 12,12 A 12,12 0 0 1 0,0 Z M 1,0 L 12,0 L 12,11 A 11,11 0 0 1 1,0 Z"), ("fill-rule", "evenodd"))),
+            ],
+            "bottom": [
+                ("rect", (("x", "0"), ("y", "0"), ("width", "8"), ("height", "12"))),
+                ("rect", (("x", "0"), ("y", "11"), ("width", "8"), ("height", "1"))),
+            ],
+            "bottomright": [
+                ("path", (("d", "M 12,0 L 0,0 L 0,12 A 12,12 0 0 0 12,0 Z"),)),
+                ("path", (("d", "M 12,0 L 0,0 L 0,12 A 12,12 0 0 0 12,0 Z M 11,0 L 0,0 L 0,11 A 11,11 0 0 0 11,0 Z"), ("fill-rule", "evenodd"))),
+            ],
+        }
+        for side in sides:
+            active = ids[f"decoration-{side}"]
+            inactive = ids[f"decoration-inactive-{side}"]
+            self.assertEqual(geometry(active), expected_geometry[side], side)
+            self.assertEqual(geometry(active), geometry(inactive), side)
+            active_fills = fills(active)
+            inactive_fills = fills(inactive)
+            self.assertEqual(
+                [entry[0] for entry in active_fills],
+                ["#232723", "#394438"] if len(active_fills) == 2 else ["#232723"],
+                side,
+            )
+            self.assertEqual(
+                [entry[0] for entry in inactive_fills],
+                ["#141514", "#2b2f2b"] if len(inactive_fills) == 2 else ["#141514"],
+                side,
+            )
+            self.assertEqual(active_fills[0][1], "0.86", side)
+            self.assertEqual(inactive_fills[0][1], "0.84", side)
+            if len(active_fills) == 2:
+                self.assertEqual(active_fills[1][1], "1", side)
+                self.assertEqual(inactive_fills[1][1], "1", side)
+
+        for target, fill, opacity in (
+            ("decoration-maximized-center", "#232723", "0.86"),
+            ("decoration-maximized-inactive-center", "#141514", "0.84"),
+        ):
+            maximized = attrs(ids[target])
+            self.assertEqual(local(ids[target]), "rect")
+            self.assertEqual(
+                (maximized["width"], maximized["height"]), ("8", "8")
+            )
+            self.assertEqual(maximized["fill"], fill)
+            self.assertEqual(maximized["fill-opacity"], opacity)
+            self.assertEqual(len(list(ids[target])), 0)
+
+        # Black mask-* slices match the rounded outer silhouette for real KWin
+        # decoration blur (org.kde.kwin.aurorae.v2 FrameSvg::mask()).
+        for side in sides:
+            mask = ids[f"mask-{side}"]
+            self.assertEqual(len(list(mask)), 1, side)
+            mask_shape = list(mask)[0]
+            self.assertEqual(
+                geometry(mask),
+                [(local(mask_shape), expected_geometry[side][0][1])],
+                side,
+            )
+            mask_attrs = attrs(mask_shape)
+            self.assertEqual(mask_attrs.get("fill"), "#000000", side)
+            self.assertNotIn("fill-opacity", mask_attrs, side)
+            self.assertNotIn("stroke", mask_attrs, side)
+
+        metadata = json.loads((AURORAE_DIR / "metadata.json").read_text(encoding="utf-8"))
+        self.assertIs(metadata["KPlugin"]["X-KDE-PluginInfo-blur"], True)
+        desktop_meta = (AURORAE_DIR / "metadata.desktop").read_text(encoding="utf-8")
+        self.assertIn("X-KDE-PluginInfo-blur=true", desktop_meta)
+
+        rc_text = (AURORAE_DIR / "DarkForestrc").read_text(encoding="utf-8")
+        rc = configparser.ConfigParser(interpolation=None)
+        rc.optionxform = str
+        rc.read_string(rc_text)
+        general = {
+            key: value for key, value in rc["General"].items()
+        }
+        layout = {key: value for key, value in rc["Layout"].items()}
+        self.assertEqual(general["Animation"], "150")
+        self.assertEqual(general["TitleAlignment"], "Left")
+        self.assertEqual(general["TitleVerticalAlignment"], "Center")
+        self.assertEqual(general["UseTextShadow"], "false")
+        self.assertEqual(general["Shadow"], "false")
+        self.assertEqual(general["LeftButtons"], "")
+        self.assertEqual(general["RightButtons"], "IAX")
+        self.assertEqual(general["ButtonGroupHover"], "false")
+        self.assertEqual(layout["BorderLeft"], "1")
+        self.assertEqual(layout["BorderRight"], "1")
+        self.assertEqual(layout["BorderBottom"], "1")
+        self.assertEqual(layout["TitleHeight"], "20")
+        self.assertEqual(layout["ButtonWidth"], "28")
+        self.assertEqual(layout["ButtonHeight"], "24")
+        self.assertEqual(layout["ButtonSpacing"], "2")
+        self.assertEqual(layout["ExplicitButtonSpacer"], "8")
+        self.assertEqual(layout["ButtonMarginTop"], "0")
+        self.assertEqual(layout["ButtonMarginTopMaximized"], "0")
+        for key in ("PaddingTop", "PaddingBottom", "PaddingLeft", "PaddingRight"):
+            self.assertEqual(layout[key], "0", key)
+        self.assertEqual(
+            (layout["TitleEdgeTop"], layout["TitleEdgeBottom"],
+             layout["TitleEdgeLeft"], layout["TitleEdgeRight"]),
+            ("4", "4", "8", "8"),
+        )
+        self.assertEqual(
+            (layout["TitleEdgeTopMaximized"], layout["TitleEdgeBottomMaximized"],
+             layout["TitleEdgeLeftMaximized"], layout["TitleEdgeRightMaximized"]),
+            ("4", "4", "10", "10"),
+        )
+
+        states = (
+            "active", "inactive", "hover", "hover-inactive",
+            "pressed", "pressed-inactive", "deactivated", "deactivated-inactive",
+        )
+        button_specs = {
+            "minimize.svg": ("#b6a989", "#9c9175"),
+            "maximize.svg": ("#89957e", "#75806c"),
+            "restore.svg": ("#89957e", "#75806c"),
+            "close.svg": ("#ae7069", "#95605a"),
+        }
+        rendered_specs = {}
+        for filename, (hover_color, pressed_color) in button_specs.items():
+            root = ET.parse(AURORAE_DIR / filename).getroot()
+            self.assertLessEqual(
+                {local(e) for e in root.iter()},
+                {"svg", "title", "g", "rect"},
+                filename,
+            )
+            text = (AURORAE_DIR / filename).read_text(encoding="utf-8")
+            for forbidden in ("<path", "<circle", "<line", "<polygon", "<text", "<use", "stroke"):
+                self.assertNotIn(forbidden, text, filename)
+            button_ids = by_id(root)
+            self.assertEqual(
+                set(button_ids),
+                {f"{state}-center" for state in states},
+                filename,
+            )
+            expected_state_values = {
+                "active": ("#2b302b", "0.55"),
+                "inactive": ("#1c201c", "0.42"),
+                "hover": (hover_color, "1.0"),
+                "hover-inactive": (hover_color, "1.0"),
+                "pressed": (pressed_color, "1.0"),
+                "pressed-inactive": (pressed_color, "1.0"),
+                "deactivated": ("#2b302b", "0.18"),
+                "deactivated-inactive": ("#1c201c", "0.14"),
+            }
+            state_signature = []
+            for index, state in enumerate(states):
+                group = button_ids[f"{state}-center"]
+                self.assertEqual(
+                    attrs(group).get("transform"), f"translate({index * 28},0)"
+                )
+                children = list(group)
+                self.assertEqual(len(children), 2, (filename, state))
+                self.assertTrue(all(local(child) == "rect" for child in children))
+                hitbox, chip = (attrs(child) for child in children)
+                self.assertEqual(
+                    hitbox,
+                    {
+                        "x": "0", "y": "0", "width": "28", "height": "24",
+                        "fill": "#000000", "fill-opacity": "0.003",
+                    },
+                    (filename, state),
+                )
+                expected_color, expected_opacity = expected_state_values[state]
+                self.assertEqual(
+                    chip,
+                    {
+                        "x": "6", "y": "4", "width": "16", "height": "16",
+                        "rx": "5", "ry": "5",
+                        "fill": expected_color, "fill-opacity": expected_opacity,
+                    },
+                    (filename, state),
+                )
+                state_signature.append(
+                    (state, chip["fill"], chip["fill-opacity"])
+                )
+            rendered_specs[filename] = state_signature
+            semantic = {hover_color, pressed_color}
+            for state in states[:2] + states[-2:]:
+                self.assertNotIn(expected_state_values[state][0], semantic)
+        self.assertEqual(rendered_specs["maximize.svg"], rendered_specs["restore.svg"])
+        for semantic in ("#b6a989", "#89957e", "#ae7069"):
+            for filename in ("minimize.svg", "maximize.svg", "restore.svg", "close.svg"):
+                text = (AURORAE_DIR / filename).read_text(encoding="utf-8")
+                if semantic == button_specs[filename][0]:
+                    self.assertIn(f'fill="{semantic}"', text)
+                else:
+                    self.assertNotIn(f'fill="{semantic}"', text)
+
+        readme = (AURORAE_DIR / "README.md").read_text(encoding="utf-8")
+        for term in (
+            "12 px corner radius",
+            "Active surface: Forest `[WM]` charcoal `#232723` at 86% opacity",
+            "Inactive surface: `#141514` at 84% opacity",
+            "mask-*",
+            "X-KDE-PluginInfo-blur=true",
+            "No button glyphs",
+            "16×16 rounded-square",
+            "Minimize `#b6a989`",
+            "Maximize/Restore `#89957e`",
+            "Close `#ae7069`",
+            "Animation=150",
+            "org.kde.kwin.aurorae.v2",
+        ):
+            self.assertIn(term, readme)
+
+        rsvg = shutil.which("rsvg-convert")
+        magick = shutil.which("magick")
+        if rsvg and magick:
+            with tempfile.TemporaryDirectory(prefix="desksetup-aurorae-render-") as tmp:
+                tmp_path = Path(tmp)
+                decoration_png = tmp_path / "decoration.png"
+                subprocess.run(
+                    [rsvg, "-w", "96", "-h", "240", "-o", str(decoration_png),
+                     str(AURORAE_DIR / "decoration.svg")],
+                    check=True, capture_output=True, text=True,
+                )
+                for filename, (hover_color, pressed_color) in button_specs.items():
+                    button_png = tmp_path / f"{filename}.png"
+                    subprocess.run(
+                        [rsvg, "-o", str(button_png), str(AURORAE_DIR / filename)],
+                        check=True, capture_output=True, text=True,
+                    )
+                    for index, state in enumerate(states):
+                        expected_color = (
+                            "#2b302b" if state in {"active", "deactivated"}
+                            else "#1c201c" if state in {"inactive", "deactivated-inactive"}
+                            else hover_color if state in {"hover", "hover-inactive"}
+                            else pressed_color
+                        )
+                        expected_alpha = round(
+                            float({
+                                "active": "0.55",
+                                "inactive": "0.42",
+                                "hover": "1.0",
+                                "hover-inactive": "1.0",
+                                "pressed": "1.0",
+                                "pressed-inactive": "1.0",
+                                "deactivated": "0.18",
+                                "deactivated-inactive": "0.14",
+                            }[state]) * 255
+                        )
+                        raw = subprocess.run(
+                            [
+                                magick, str(button_png), "-crop",
+                                f"28x24+{index * 28}+0", "+repage",
+                                "-depth", "8", "rgba:-",
+                            ],
+                            check=True, capture_output=True,
+                        ).stdout
+                        self.assertEqual(len(raw), 28 * 24 * 4, (filename, state))
+                        center_offset = (12 * 28 + 14) * 4
+                        red, green, blue, alpha = raw[center_offset:center_offset + 4]
+                        if expected_alpha == 255:
+                            self.assertEqual(
+                                f"#{red:02x}{green:02x}{blue:02x}",
+                                expected_color.lower(),
+                                (filename, state),
+                            )
+                        else:
+                            expected_rgb = tuple(
+                                int(expected_color[i:i + 2], 16)
+                                for i in (1, 3, 5)
+                            )
+                            for channel, expected_channel in zip(
+                                (red, green, blue), expected_rgb
+                            ):
+                                self.assertLessEqual(
+                                    abs(channel - expected_channel), 8,
+                                    (filename, state),
+                                )
+                        self.assertLessEqual(abs(alpha - expected_alpha), 2, (filename, state))
+                        outside_offset = (12 * 28 + 2) * 4
+                        self.assertLessEqual(raw[outside_offset + 3], 2, (filename, state))
+
     def test_11_deployment_acceptance_documentation_invariants(self):
         doc = (REPO / "docs/kde-appearance.md").read_text(encoding="utf-8")
         readme = (REPO / "README.md").read_text(encoding="utf-8")
@@ -1408,6 +1785,19 @@ class KdeAppearanceTests(unittest.TestCase):
             "Previous deployment and manual acceptance (2026-12-26)",
             "10/10",
             "user visual acceptance of the new cursor theme is pending",
+            "DarkForest Aurorae window decoration refinement (2026-12-28)",
+            "20261228T131552Z-b67cc1a0",
+            "b16bb08f16962039e0c5747f3bc40878185cc1124aa5c2082d5132533ced5eaa",
+            "35df43dc1b9888caddd2edd7332d5a93a56c8e5baafe665fead2ff4a40cbba12",
+            "f6874d3daf30b4f90048c8d37578f647677891b2ac54053f09f923aefe431a69",
+            "799da7dc6760a72832983e0c35ad4d2b10b3198cd307f1c91c9f4a2f0055c0f3",
+            "2026-12-28T13:15:52Z",
+            "true 12 px corner radius",
+            "no glyphs",
+            "X-KDE-PluginInfo-blur=true",
+            "mask-topleft",
+            "org.kde.kwin.aurorae.v2",
+            "does not interpolate",
         )
         normalized = re.sub(r"\s+", " ", doc)
         for term in required_terms:

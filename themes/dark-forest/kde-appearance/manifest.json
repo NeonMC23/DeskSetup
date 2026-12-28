@@ -76,8 +76,8 @@
       "origin": "original-dark-forest-project-asset",
       "license": "MIT",
       "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
-      "sha256": "0ef3dc1c39fff5b160814f5e8c6ec59e7af01363ab34b8b2884d31a37d01b665",
-      "size": 664
+      "sha256": "573b83d7fd92576f7c1c64e33d1b252bdb4f2dbd9849f40b21e99b1eaf07d985",
+      "size": 666
     },
     {
       "source": "aurorae/DarkForest/README.md",
@@ -86,8 +86,8 @@
       "origin": "original-dark-forest-project-asset",
       "license": "MIT",
       "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
-      "sha256": "0b2ac8406fa1acdda2d59a49755e5e0d3cc7e68b99e4cc76d287015d4d7b861d",
-      "size": 1429
+      "sha256": "ed3234e1c3b1dd8a4e183c4121048e400d90c2c03495646f9391abe3f44ff4b0",
+      "size": 3119
     },
     {
       "source": "aurorae/DarkForest/close.svg",
@@ -96,8 +96,8 @@
       "origin": "original-dark-forest-project-asset",
       "license": "MIT",
       "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
-      "sha256": "93ad6302bc908724e37eba2cfeee0f8deb4879dd62c72fc98c38c36b8bffabf3",
-      "size": 1860
+      "sha256": "2c4f3d63441a87d2e068b6ff73e530d5a91f68825d45277b248ab55a259b622b",
+      "size": 2107
     },
     {
       "source": "aurorae/DarkForest/decoration.svg",
@@ -106,8 +106,8 @@
       "origin": "original-dark-forest-project-asset",
       "license": "MIT",
       "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
-      "sha256": "6f41747123cf8d54f4cc820fa9e0342487178d2aec58ded6a1b91f7f24fb1e4d",
-      "size": 4632
+      "sha256": "59ae592caaa4a06ebb829492809098a05c29261311de1d45f163a0c890d86d1d",
+      "size": 6044
     },
     {
       "source": "aurorae/DarkForest/maximize.svg",
@@ -116,8 +116,8 @@
       "origin": "original-dark-forest-project-asset",
       "license": "MIT",
       "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
-      "sha256": "38b8c1f8cf98bc462e055745bea56db3e44a09ce4ec2e9224187494e1d5d090a",
-      "size": 1760
+      "sha256": "0593e392236e0584be586a2b1a66b7a0c81b62c32e56a1e8c973b03ba56f5c03",
+      "size": 2110
     },
     {
       "source": "aurorae/DarkForest/metadata.desktop",
@@ -126,8 +126,8 @@
       "origin": "original-dark-forest-project-asset",
       "license": "MIT",
       "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
-      "sha256": "fb329f699e251a99369e9d4b7c0ec6d2d5c9889190821aa49b5d3e13d5027f12",
-      "size": 313
+      "sha256": "8bcf8443df4c3e66473f84e8f34e58b14e428147cd291e2cf9be39a23ba2221a",
+      "size": 340
     },
     {
       "source": "aurorae/DarkForest/metadata.json",
@@ -136,8 +136,8 @@
       "origin": "original-dark-forest-project-asset",
       "license": "MIT",
       "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
-      "sha256": "72344fe2663b53fc2c4b15c7b5bf84195e888158801d2ae58907524d74bd6fae",
-      "size": 347
+      "sha256": "7af42059925a9c9edb6f51047ac996763e47cac67b5760e88945e38149e9ca5b",
+      "size": 382
     },
     {
       "source": "aurorae/DarkForest/minimize.svg",
@@ -146,8 +146,8 @@
       "origin": "original-dark-forest-project-asset",
       "license": "MIT",
       "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
-      "sha256": "eabe8a67ab31880bcc6b2ec37e9738fd8ae25c52bbb82a81264009273bfac4f5",
-      "size": 1740
+      "sha256": "664f850b5e0c8870ae530414aa21a72512ae5227543578b4e3676abfaab8b67d",
+      "size": 2110
     },
     {
       "source": "aurorae/DarkForest/restore.svg",
@@ -156,8 +156,8 @@
       "origin": "original-dark-forest-project-asset",
       "license": "MIT",
       "licenseEvidence": "Original Dark Forest Aurorae theme; metadata.json/metadata.desktop declare MIT; README states original SVG artwork and configuration with no third-party theme files.",
-      "sha256": "a1a16625d620fc39eb878df96aafa2da6b811dd1d9b0ada89efb7ef1f14dd508",
-      "size": 2445
+      "sha256": "42f6ef7e43798c6749a176626d1afaf8619ecc22cba270b612ff8e2d81331db7",
+      "size": 2109
     },
     {
       "source": "color-schemes/Forest.colors",
