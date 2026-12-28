@@ -22,8 +22,18 @@ The public CLI intentionally has only two meaningful actions plus exit:
 
 1. **Select theme** — lists available themes and marks the active theme
    (`[active]`), then previews the declared domain composition, changes,
-   conflicts, and unmanaged resources before asking for confirmation. Existing
-   unmanaged resources require explicit confirmation in the prompt (or
+   conflicts, and unmanaged resources before asking for confirmation. The
+   confirmation prompt is printed on its own line after a blank separator and
+   flushed before input is read, so it always appears after the complete
+   preflight summary and before the answer:
+
+   ```text
+   Apply theme "Dark Forest"? [y/N]:
+   ```
+
+   Enter, `n`, `no`, or EOF cancels without modifying the system. `y` or `yes`
+   applies the theme and then prints the result and the menu again. Existing
+   unmanaged resources require explicit adoption confirmation in the prompt (or
    `--adopt-existing` non-interactively).
 2. **Restore previous state** — performs the one-way restoration described
    below. It reports success only after every participating domain is restored
@@ -56,8 +66,13 @@ manager for the first time on a machine with existing managed domains reports
 `Active theme: none` until a theme is selected. A drift or failed domain
 verification does not change the recorded active theme; the menu marks the
 recorded active theme and reports pending restoration separately when a
-transition is incomplete. Selecting the active theme again repairs drift while
-preserving the same active theme.
+transition is incomplete. Selecting the active theme again still shows the full
+preflight summary and confirmation prompt. If every managed resource already
+matches, confirming reports the verified active state without replacing
+resources or creating a new recovery point; cancelling leaves state and
+resources untouched. If any managed resource has drifted, the preflight is
+`ready` and applying repairs the drift with a new coherent recovery point while
+preserving the same active theme identity.
 
 ## Theme definition and composition model
 
