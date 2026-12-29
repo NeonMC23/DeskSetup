@@ -511,7 +511,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); original shared styles covered by repository LICENSE.",
-      "sha256": "7809acefa45fa05fdd852b80d15c594900333b047eaadeb06187543306ad3ce9"
+      "sha256": "d3d1d7eca693900ece3ffab9c3d1013ff30f94c4b3267c7af8345a30b8d843e0"
     },
     {
       "path": "plasma/topbar/TrayStyle.qml",
@@ -522,7 +522,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); original shared styles covered by repository LICENSE.",
-      "sha256": "b89e13772f4e965485ca6d781cdbf1b1e585cdc7a8994b552ff177c2e9727cc7"
+      "sha256": "39bdc56ab240cdb798989c8dc1d0a09ecc24d7186ae7c93a5121b6932209c602"
     }
   ],
   "revision": "phase-12-activewindow",

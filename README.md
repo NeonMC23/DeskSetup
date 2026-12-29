@@ -176,7 +176,11 @@ interface is documented in [`docs/cli.md`](docs/cli.md).
 Six domains are genuinely supported today:
 
 - **Top Bar (`topbar`)** — preserves the existing ownership, checksum, conflict,
-  backup, rollback, recovery, and manual-panel-integration safeguards.
+  backup, rollback, recovery, and manual-panel-integration safeguards. Shared
+  `TopBarStyle`/`TrayStyle` fill tokens were reduced (base module/tray fill 5%,
+  hover 14%, pressed 22%) so modules integrate into the translucent DarkForest
+  panel without changing geometry, module order, weather states, popup
+  lifecycle or applet behavior.
 - **KDE Appearance (`kde-appearance`)** — manages a narrow reviewed subset:
   Forest color scheme, DarkForest Aurorae decoration (refined 12 px corners,
   1 px outline, icon-free hover-only semantic controls, translucent titlebar
@@ -189,9 +193,11 @@ Six domains are genuinely supported today:
   + five aliases inheriting the unchanged external
   `Colloid-Green-Everforest-Dark` base theme), the original **DarkForest
   Plasma Style** (`plasma/desktoptheme/DarkForest`, 36 palette-aware
-  metadata/SVG files with 12 px corners, restrained translucency and native
-  KWin blur masks, plus documented long-tail fallback), and five explicit KDE
-  selection keys. The Colloid base icon theme remains a non-bundled
+  metadata/SVG files with 12 px corners, strong Dark Glass translucency
+  — 60% dialogs, 56% panels, 64% tooltips with native KWin blur and no-blur
+  fallbacks — seam-free nine-slice geometry with `hint-stretch-borders`,
+  native blur masks, plus documented long-tail fallback), and five explicit
+  KDE selection keys. The Colloid base icon theme remains a non-bundled
   `GPL-3.0-or-later` prerequisite; no Colloid cursor assets or defaults remain.
 - **Dolphin (`dolphin`)** — manages the original Dark Forest Dolphin QSS/icon
   assets, a portable QSS wrapper plus user-level desktop activation, and 24
@@ -310,8 +316,11 @@ dependency notes, and remaining caveats.
     transition `20261228T131552Z-b67cc1a0`). The original DarkForest Plasma
     Style (36 palette-aware files with native blur masks, transition
     `20261228T143201Z-28b1076a`) was then added and selected via `kde-plasma`
-    `plasmarc [Theme] name=DarkForest`; manual visual acceptance of the Plasma
-    Style, refined window decoration, and cursor is pending. The old cursor
+    `plasmarc [Theme] name=DarkForest`. On 2026-12-29 the theme manager
+    deployed the strong Dark Glass / seam-free Plasma Style update and Top Bar
+    module/tray token reduction (transition `20261229T021742Z-4ab7d8d7`);
+    manual visual acceptance of the strong Dark Glass Plasma Style, seam fix,
+    Top Bar integration, refined window decoration, and cursor is pending. The old cursor
     selection and managed assets were removed; the earlier visual acceptance
     does not carry forward. See
     [`docs/kde-appearance.md`](docs/kde-appearance.md), the

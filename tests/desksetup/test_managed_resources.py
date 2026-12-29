@@ -744,7 +744,7 @@ class ManagedResourcesTests(unittest.TestCase):
             )
             self.assertEqual(
                 stage_manifest["packageDigest"],
-                "8eead98d762a51e23f0ca00d8fe5a44011c1a606122ffe8a4b9797a421928285",
+                "dee6b2ebe8c744fffb92e08df86b8d4a42ade7445b0427e4b8d7612b881853dd",
             )
             self.assertEqual(len(stage_manifest["files"]), 105)
             self.assertEqual(len(stage_manifest["symlinks"]), 76)

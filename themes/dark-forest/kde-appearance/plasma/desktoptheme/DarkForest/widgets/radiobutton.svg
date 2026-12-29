@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="120" viewBox="0 0 16 120">
 <style id="current-color-scheme" type="text/css"></style>
+<rect id="hint-stretch-borders" x="0" y="0" width="1" height="1" fill="none" stroke="none"/>
 <rect id="hint-size" x="24" y="0" width="16" height="16" fill="#000000" fill-opacity="0.001"/>
 <g id="normal"><rect x="0" y="0" width="16" height="16" fill="none" stroke="none"/><circle cx="8" cy="8" r="6.5" class="ColorScheme-ViewBackground" style="fill:currentColor;fill-opacity:0.85"/><circle cx="8" cy="8" r="6.5" class="ColorScheme-ButtonText" style="fill:none;stroke:currentColor;stroke-opacity:0.3;stroke-width:1"/></g>
 <g id="shadow"><rect x="0" y="20" width="16" height="16" fill="none" stroke="none"/></g>

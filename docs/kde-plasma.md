@@ -349,6 +349,13 @@ previous package digest
 verification passed and restore dry-run planned exactly 1 key replacement and
 8 unchanged settings with no side effects.
 
+On 2026-12-29 the theme manager deployed the strong Dark Glass / seam-free
+DarkForest Plasma Style assets through transition `20261229T021742Z-4ab7d8d7`;
+`kde-plasma` remained unchanged and verified `9/9` keys (backup content digest
+`239c68e039e100ee68e3953a71612a49657deb06cbeb68cd87079b0aab0eb145`), with
+`plasmarc [Theme] name=DarkForest` still selected. See
+[`docs/kde-appearance.md`](kde-appearance.md) for the surface/evidence details.
+
 The same transition created the 36-file `plasma/desktoptheme/DarkForest`
 package under `kde-appearance` (see
 [`docs/kde-appearance.md`](kde-appearance.md)); its installed files are

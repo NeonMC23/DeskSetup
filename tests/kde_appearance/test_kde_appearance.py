@@ -1821,6 +1821,28 @@ class KdeAppearanceTests(unittest.TestCase):
             "default` fallback style",
             "aesthetic acceptance by the user is pending",
             "test_15_darkforest_plasma_style_package_surfaces_palette_and_blur",
+            "DarkForest Plasma Style strong glass and seam elimination (2026-12-29)",
+            "20261229T021742Z-4ab7d8d7",
+            "2026-12-29T02:17:42Z",
+            "0324eaf6cf469c05944a5574b17238f8cc5aa100dfeb96352924e0da2fcfcf42",
+            "dee6b2ebe8c744fffb92e08df86b8d4a42ade7445b0427e4b8d7612b881853dd",
+            "968d91f246f3a7a6d72cff4f6a222eca8cffe3a3731d8434040a0bdaca041682",
+            "876c0ace868cde06cfd21bd5eb76ef4b65b037381fadf748f46ab119cfe30611",
+            "880d9b1c83d81dc8b2145542fb7e03ac88cf3f3903bb676572069fb0534ddbc7",
+            "001eca3c86f7e71fb77cb9e4bcb77d04cb597c007c0caeadd85a11774e45791f",
+            "70118017a7a4002e0a1729393b9d7fb2f6946d78a532d2fa41a02a42374813d8",
+            "0cd0e3b9b896381be7fa195d62bea67a9c85befb3128ccf68e5b63e4659638fd",
+            "239c68e039e100ee68e3953a71612a49657deb06cbeb68cd87079b0aab0eb145",
+            "61a086f4149ea1f302657423976be7619fe81284324a64aed954c8bccb32c365",
+            "fcdf3d2a36020286bb7df503518a54cc72bf9233aaf9843d561f414e8dfd013c",
+            "553f99c36db307071465643255b913f1bb7d2f1cd949aabb3fff276376cc348e",
+            "hint-stretch-borders",
+            "40% see-through",
+            "44% see-through",
+            "36% see-through",
+            "No-seam geometry",
+            "moduleColor",
+            "appTileColor",
         )
         normalized = re.sub(r"\s+", " ", doc)
         for term in required_terms:
@@ -2116,25 +2138,121 @@ class KdeAppearanceTests(unittest.TestCase):
                     self.assertTrue(fills, rel)
         expected_opacities = {
             "dialogs/background.svg": "0.92",
-            "translucent/dialogs/background.svg": "0.84",
+            "translucent/dialogs/background.svg": "0.6",
             "solid/dialogs/background.svg": "1",
             "opaque/dialogs/background.svg": "1",
             "widgets/panel-background.svg": "0.88",
-            "translucent/widgets/panel-background.svg": "0.82",
+            "translucent/widgets/panel-background.svg": "0.56",
             "solid/widgets/panel-background.svg": "1",
             "opaque/widgets/panel-background.svg": "1",
             "widgets/tooltip.svg": "0.92",
-            "translucent/widgets/tooltip.svg": "0.86",
+            "translucent/widgets/tooltip.svg": "0.64",
             "solid/widgets/tooltip.svg": "1",
             "opaque/widgets/tooltip.svg": "1",
             "widgets/background.svg": "0.92",
-            "translucent/widgets/background.svg": "0.86",
+            "translucent/widgets/background.svg": "0.92",
             "solid/widgets/background.svg": "1",
             "opaque/widgets/background.svg": "1",
         }
         for rel, opacity in expected_opacities.items():
             text = (style_root / rel).read_text(encoding="utf-8")
             self.assertIn(f"fill-opacity:{opacity}", text, rel)
+        # Strong Dark Glass tier: effective see-through is at least the
+        # Ghostty 36% baseline for blurred surfaces (dialogs 40%, panels 44%,
+        # tooltips 36%), while no-blur QtQuick widgets/background stays at the
+        # 92% fallback instead of becoming accidentally transparent.
+        self.assertGreaterEqual(1 - 0.60, 0.36)
+        self.assertGreaterEqual(1 - 0.56, 0.36)
+        self.assertGreaterEqual(1 - 0.64, 0.36)
+        self.assertEqual(
+            expected_opacities["translucent/dialogs/background.svg"], "0.6"
+        )
+        self.assertEqual(
+            expected_opacities["translucent/widgets/panel-background.svg"], "0.56"
+        )
+        self.assertEqual(
+            expected_opacities["translucent/widgets/tooltip.svg"], "0.64"
+        )
+        self.assertEqual(
+            expected_opacities["translucent/widgets/background.svg"],
+            expected_opacities["widgets/background.svg"],
+        )
+        self.assertGreaterEqual(
+            float(expected_opacities["widgets/background.svg"]), 0.90
+        )
+        button_text = (style_root / "widgets/button.svg").read_text(encoding="utf-8")
+        self.assertIn("fill-opacity:0.32", button_text)
+        lineedit_text = (style_root / "widgets/lineedit.svg").read_text(encoding="utf-8")
+        self.assertIn("fill-opacity:0.4", lineedit_text)
+
+        # No-seam geometry: nine-slice frame assets must not use SVG strokes
+        # (which produced fractional bounds and tiled seam grids) and must
+        # opt into KSvg border stretching; every SVG carries the stretch hint.
+        nine_slice_files = (
+            "dialogs/background.svg",
+            "translucent/dialogs/background.svg",
+            "solid/dialogs/background.svg",
+            "opaque/dialogs/background.svg",
+            "widgets/panel-background.svg",
+            "translucent/widgets/panel-background.svg",
+            "solid/widgets/panel-background.svg",
+            "opaque/widgets/panel-background.svg",
+            "widgets/tooltip.svg",
+            "translucent/widgets/tooltip.svg",
+            "solid/widgets/tooltip.svg",
+            "opaque/widgets/tooltip.svg",
+            "widgets/background.svg",
+            "translucent/widgets/background.svg",
+            "solid/widgets/background.svg",
+            "opaque/widgets/background.svg",
+            "widgets/plasmoidheading.svg",
+            "widgets/button.svg",
+            "widgets/lineedit.svg",
+            "widgets/viewitem.svg",
+            "widgets/listitem.svg",
+            "widgets/scrollbar.svg",
+            "widgets/tabbar.svg",
+            "widgets/frame.svg",
+            "widgets/bar_meter_horizontal.svg",
+            "widgets/slider.svg",
+            "widgets/switch.svg",
+        )
+        for rel in nine_slice_files:
+            text = (style_root / rel).read_text(encoding="utf-8")
+            self.assertIn('id="hint-stretch-borders"', text, rel)
+            if rel in ("widgets/slider.svg", "widgets/switch.svg"):
+                # Slider/switch handle circles may use a stroked ring; the
+                # nine-slice groove/track frames must remain filled geometry
+                # without strokes.
+                frame_prefixes = (
+                    ("groove",) if rel.endswith("slider.svg")
+                    else ("inactive", "active")
+                )
+                for g in svg_roots[rel].iter():
+                    gid = g.attrib.get("id", "")
+                    if gid.startswith(frame_prefixes):
+                        for child in g.iter():
+                            self.assertNotIn(
+                                "stroke:currentColor",
+                                child.attrib.get("style", ""),
+                                (rel, gid),
+                            )
+            else:
+                self.assertNotIn("stroke:currentColor", text, rel)
+        for rel in svg_roots:
+            text = (style_root / rel).read_text(encoding="utf-8")
+            self.assertIn('id="hint-stretch-borders"', text, rel)
+        dialog_ids = {
+            el.attrib.get("id"): el for el in svg_roots["dialogs/background.svg"].iter()
+            if "id" in el.attrib
+        }
+        for corner in ("topleft", "topright", "bottomleft", "bottomright"):
+            group = dialog_ids[corner]
+            fill = next(
+                child for child in group
+                if "ColorScheme-Background" in child.attrib.get("class", "")
+            )
+            self.assertIn("A 12,12", fill.attrib["d"], corner)
 
         # Hint margins preserve panel/Kickoff/PlasmaComponents layout metrics.
         def hint_size(rel, element_id, attr):
@@ -2184,9 +2302,9 @@ class KdeAppearanceTests(unittest.TestCase):
         heading_text = (style_root / "widgets/plasmoidheading.svg").read_text(
             encoding="utf-8"
         )
-        self.assertNotIn("fill:currentColor", heading_text)
-        self.assertIn("stroke:currentColor", heading_text)
-        self.assertIn("stroke-opacity:0.12", heading_text)
+        self.assertNotIn("stroke:currentColor", heading_text)
+        self.assertIn("fill:currentColor", heading_text)
+        self.assertIn("fill-opacity:0.12", heading_text)
         self.assertIn('id="header-bottom"', heading_text)
         self.assertIn('id="footer-top"', heading_text)
         self.assertEqual(hint_size("widgets/plasmoidheading.svg", "header-hint-top-margin", "height"), "6")
@@ -2316,6 +2434,14 @@ class KdeAppearanceTests(unittest.TestCase):
             "default` fallback style",
             "no copied Breeze",
             "MIT license",
+            "strong Dark Glass tier",
+            "60% fill / 40% see-through",
+            "56% fill / 44% see-through",
+            "64% fill / 36% see-through",
+            "hint-stretch-borders",
+            "No-seam geometry",
+            "checkerboard",
+            "no-blur fallback",
         ):
             self.assertIn(term, readme)
         for forbidden in ("/home/", "/tmp/", "Ant-Dark"):

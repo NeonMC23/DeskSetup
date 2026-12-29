@@ -107,6 +107,20 @@ sources without modifying live Plasma files; current repository checksums are
 recorded in the refreshed `docs/topbar-source-inventory.json`, and the original
 Milestone 0/1 baseline remains in Git history.
 
+## Transparency integration (2026-12-29)
+
+The shared `TopBarStyle.qml` and `TrayStyle.qml` tokens were reduced to
+integrate Top Bar modules and tray tiles into the translucent DarkForest
+panel: base `moduleColor` / `appTileColor` 5% (was 56% / 42%), hover 14%,
+pressed 22%, while borders, hover/active/focus/selection states, module
+order, spacing, dimensions, animations, permanent weather outline/states,
+popup lifecycle and applet behavior were preserved. Only these two shared
+style files changed (43 other Top Bar files unchanged and verified `45/45`);
+`docs/topbar-source-inventory.json` was refreshed (SHA-256
+`70118017a7a4002e0a1729393b9d7fb2f6946d78a532d2fa41a02a42374813d8`). The
+theme manager transition was `20261229T021742Z-4ab7d8d7`; Top Bar package
+digest `001eca3c86f7e71fb77cb9e4bcb77d04cb597c007c0caeadd85a11774e45791f`.
+
 ## License and provenance status
 
 Detailed evidence, historical audit findings, current MIT scope, third-party

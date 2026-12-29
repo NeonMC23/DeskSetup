@@ -34,9 +34,9 @@ TopBarShared.TopBarStyle {
     readonly property color tilePressedColor: withAlpha(Kirigami.Theme.textColor, 0.18 * surfaceFactor)
     readonly property color tileActiveColor: withAlpha(Kirigami.Theme.highlightColor, 0.16 * surfaceFactor)
     readonly property color tileActiveBorderColor: withAlpha(Kirigami.Theme.highlightColor, 0.52)
-    readonly property color appTileColor: withAlpha(Kirigami.Theme.backgroundColor, 0.42 * surfaceFactor)
-    readonly property color appTileHoverColor: blended(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.12, 0.60 * surfaceFactor)
-    readonly property color appTilePressedColor: blended(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.20, 0.66 * surfaceFactor)
+    readonly property color appTileColor: withAlpha(Kirigami.Theme.backgroundColor, 0.05 * surfaceFactor)
+    readonly property color appTileHoverColor: blended(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.12, 0.14 * surfaceFactor)
+    readonly property color appTilePressedColor: blended(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.20, 0.22 * surfaceFactor)
     readonly property color appTileBorderColor: withAlpha(Kirigami.Theme.textColor, 0.07 * surfaceFactor)
     readonly property color groupColor: moduleColor
     readonly property color groupHoverColor: moduleHoverColor

@@ -31,8 +31,8 @@ QtObject {
     readonly property color textMuted: withAlpha(Kirigami.Theme.textColor, 0.40)
     readonly property color accent: Kirigami.Theme.highlightColor
     readonly property color accentSoft: withAlpha(Kirigami.Theme.highlightColor, 0.16 * surfaceFactor)
-    readonly property color moduleColor: withAlpha(Kirigami.Theme.backgroundColor, 0.56 * surfaceFactor)
-    readonly property color moduleHoverColor: blended(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.10, 0.66 * surfaceFactor)
+    readonly property color moduleColor: withAlpha(Kirigami.Theme.backgroundColor, 0.05 * surfaceFactor)
+    readonly property color moduleHoverColor: blended(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.10, 0.14 * surfaceFactor)
     readonly property color moduleBorderColor: withAlpha(Kirigami.Theme.textColor, 0.08 * surfaceFactor)
     readonly property color hoverColor: withAlpha(Kirigami.Theme.textColor, 0.10 * surfaceFactor)
     readonly property color pressedColor: withAlpha(Kirigami.Theme.textColor, 0.16 * surfaceFactor)

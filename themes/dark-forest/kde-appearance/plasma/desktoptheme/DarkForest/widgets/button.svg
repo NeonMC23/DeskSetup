@@ -1,80 +1,81 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="354" viewBox="0 0 96 354">
 <style id="current-color-scheme" type="text/css"></style>
+<rect id="hint-stretch-borders" x="0" y="0" width="1" height="1" fill="none" stroke="none"/>
 
 <g id="normal-topleft">
-<path d="M 0,8 L 0,6 A 6,6 0 0 1 6,0 L 8,0 L 8,8 Z" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.88"/>
-<path d="M 0.5,8 L 0.5,6 A 5.5,5.5 0 0 1 6,0.5 L 8,0.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.16;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 0,8 L 0,6 A 6,6 0 0 1 6,0 L 8,0 L 8,8 Z" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.32"/>
+<path d="M 0,8 L 0,6 A 6,6 0 0 1 6,0 L 8,0 L 8,1 L 6,1 A 5,5 0 0 0 1,6 L 1,8 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.16"/>
 </g>
 <g id="normal-topright">
-<path d="M 88,0 L 90,0 A 6,6 0 0 1 96,6 L 96,8 L 88,8 Z" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.88"/>
-<path d="M 88,0.5 L 90,0.5 A 5.5,5.5 0 0 1 95.5,6 L 95.5,8" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.16;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 88,0 L 90,0 A 6,6 0 0 1 96,6 L 96,8 L 88,8 Z" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.32"/>
+<path d="M 88,0 L 90,0 A 6,6 0 0 1 96,6 L 96,8 L 95,8 L 95,6 A 5,5 0 0 0 90,1 L 88,1 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.16"/>
 </g>
 <g id="normal-bottomleft">
-<path d="M 0,26 L 8,26 L 8,28 A 6,6 0 0 1 6,34 L 0,34 Z" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.88"/>
-<path d="M 0.5,26 L 0.5,28 A 5.5,5.5 0 0 0 6,33.5 L 8,33.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.16;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 0,26 L 0,28 A 6,6 0 0 0 6,34 L 8,34 L 8,26 Z" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.32"/>
+<path d="M 0,26 L 0,28 A 6,6 0 0 0 6,34 L 8,34 L 8,33 L 6,33 A 5,5 0 0 1 1,28 L 1,26 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.16"/>
 </g>
 <g id="normal-bottomright">
-<path d="M 88,26 L 96,26 L 96,28 A 6,6 0 0 1 90,34 L 88,34 Z" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.88"/>
-<path d="M 95.5,26 L 95.5,28 A 5.5,5.5 0 0 1 90,33.5 L 88,33.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.16;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 88,26 L 96,26 L 96,28 A 6,6 0 0 1 90,34 L 88,34 Z" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.32"/>
+<path d="M 96,26 L 96,28 A 6,6 0 0 1 90,34 L 88,34 L 88,33 L 90,33 A 5,5 0 0 0 95,28 L 95,26 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.16"/>
 </g>
 <g id="normal-top">
-<rect x="8" y="0" width="80" height="8" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.88"/>
-<path d="M 8,0.5 L 88,0.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.16;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="8" y="0" width="80" height="8" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.32"/>
+<rect x="8" y="0" width="80" height="1" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.16"/>
 </g>
 <g id="normal-bottom">
-<rect x="8" y="26" width="80" height="8" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.88"/>
-<path d="M 8,33.5 L 88,33.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.16;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="8" y="26" width="80" height="8" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.32"/>
+<rect x="8" y="33" width="80" height="1" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.16"/>
 </g>
 <g id="normal-left">
-<rect x="0" y="8" width="8" height="18" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.88"/>
-<path d="M 0.5,8 L 0.5,26" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.16;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="0" y="8" width="8" height="18" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.32"/>
+<rect x="0" y="8" width="1" height="18" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.16"/>
 </g>
 <g id="normal-right">
-<rect x="88" y="8" width="8" height="18" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.88"/>
-<path d="M 95.5,8 L 95.5,26" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.16;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="88" y="8" width="8" height="18" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.32"/>
+<rect x="95" y="8" width="1" height="18" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.16"/>
 </g>
 <g id="normal-center">
-<rect x="8" y="8" width="80" height="18" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.88"/>
+<rect x="8" y="8" width="80" height="18" class="ColorScheme-ButtonBackground" style="fill:currentColor;fill-opacity:0.32"/>
 </g>
 <rect id="normal-hint-top-margin" x="0" y="0" width="1" height="6" fill="#000000" fill-opacity="0.001"/>
 <rect id="normal-hint-left-margin" x="0" y="0" width="6" height="1" fill="#000000" fill-opacity="0.001"/>
 <rect id="normal-hint-right-margin" x="0" y="0" width="6" height="1" fill="#000000" fill-opacity="0.001"/>
 <rect id="normal-hint-bottom-margin" x="0" y="0" width="1" height="6" fill="#000000" fill-opacity="0.001"/>
 <g id="pressed-topleft">
-<path d="M 0,48 L 0,46 A 6,6 0 0 1 6,40 L 8,40 L 8,48 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.38"/>
-<path d="M 0.5,48 L 0.5,46 A 5.5,5.5 0 0 1 6,40.5 L 8,40.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.65;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 0,48 L 0,46 A 6,6 0 0 1 6,40 L 8,40 L 8,48 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
+<path d="M 0,48 L 0,46 A 6,6 0 0 1 6,40 L 8,40 L 8,41 L 6,41 A 5,5 0 0 0 1,46 L 1,48 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.65"/>
 </g>
 <g id="pressed-topright">
-<path d="M 88,40 L 90,40 A 6,6 0 0 1 96,46 L 96,48 L 88,48 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.38"/>
-<path d="M 88,40.5 L 90,40.5 A 5.5,5.5 0 0 1 95.5,46 L 95.5,48" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.65;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 88,40 L 90,40 A 6,6 0 0 1 96,46 L 96,48 L 88,48 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
+<path d="M 88,40 L 90,40 A 6,6 0 0 1 96,46 L 96,48 L 95,48 L 95,46 A 5,5 0 0 0 90,41 L 88,41 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.65"/>
 </g>
 <g id="pressed-bottomleft">
-<path d="M 0,66 L 8,66 L 8,68 A 6,6 0 0 1 6,74 L 0,74 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.38"/>
-<path d="M 0.5,66 L 0.5,68 A 5.5,5.5 0 0 0 6,73.5 L 8,73.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.65;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 0,66 L 0,68 A 6,6 0 0 0 6,74 L 8,74 L 8,66 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
+<path d="M 0,66 L 0,68 A 6,6 0 0 0 6,74 L 8,74 L 8,73 L 6,73 A 5,5 0 0 1 1,68 L 1,66 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.65"/>
 </g>
 <g id="pressed-bottomright">
-<path d="M 88,66 L 96,66 L 96,68 A 6,6 0 0 1 90,74 L 88,74 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.38"/>
-<path d="M 95.5,66 L 95.5,68 A 5.5,5.5 0 0 1 90,73.5 L 88,73.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.65;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 88,66 L 96,66 L 96,68 A 6,6 0 0 1 90,74 L 88,74 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
+<path d="M 96,66 L 96,68 A 6,6 0 0 1 90,74 L 88,74 L 88,73 L 90,73 A 5,5 0 0 0 95,68 L 95,66 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.65"/>
 </g>
 <g id="pressed-top">
-<rect x="8" y="40" width="80" height="8" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.38"/>
-<path d="M 8,40.5 L 88,40.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.65;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="8" y="40" width="80" height="8" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
+<rect x="8" y="40" width="80" height="1" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.65"/>
 </g>
 <g id="pressed-bottom">
-<rect x="8" y="66" width="80" height="8" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.38"/>
-<path d="M 8,73.5 L 88,73.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.65;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="8" y="66" width="80" height="8" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
+<rect x="8" y="73" width="80" height="1" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.65"/>
 </g>
 <g id="pressed-left">
-<rect x="0" y="48" width="8" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.38"/>
-<path d="M 0.5,48 L 0.5,66" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.65;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="0" y="48" width="8" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
+<rect x="0" y="48" width="1" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.65"/>
 </g>
 <g id="pressed-right">
-<rect x="88" y="48" width="8" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.38"/>
-<path d="M 95.5,48 L 95.5,66" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.65;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="88" y="48" width="8" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
+<rect x="95" y="48" width="1" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.65"/>
 </g>
 <g id="pressed-center">
-<rect x="8" y="48" width="80" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.38"/>
+<rect x="8" y="48" width="80" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
 </g>
 <rect id="pressed-hint-top-margin" x="0" y="0" width="1" height="6" fill="#000000" fill-opacity="0.001"/>
 <rect id="pressed-hint-left-margin" x="0" y="0" width="6" height="1" fill="#000000" fill-opacity="0.001"/>
@@ -82,35 +83,35 @@
 <rect id="pressed-hint-bottom-margin" x="0" y="0" width="1" height="6" fill="#000000" fill-opacity="0.001"/>
 <g id="hover-topleft">
 <path d="M 0,88 L 0,86 A 6,6 0 0 1 6,80 L 8,80 L 8,88 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.08"/>
-<path d="M 0.5,88 L 0.5,86 A 5.5,5.5 0 0 1 6,80.5 L 8,80.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.5;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 0,88 L 0,86 A 6,6 0 0 1 6,80 L 8,80 L 8,81 L 6,81 A 5,5 0 0 0 1,86 L 1,88 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.5"/>
 </g>
 <g id="hover-topright">
 <path d="M 88,80 L 90,80 A 6,6 0 0 1 96,86 L 96,88 L 88,88 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.08"/>
-<path d="M 88,80.5 L 90,80.5 A 5.5,5.5 0 0 1 95.5,86 L 95.5,88" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.5;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 88,80 L 90,80 A 6,6 0 0 1 96,86 L 96,88 L 95,88 L 95,86 A 5,5 0 0 0 90,81 L 88,81 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.5"/>
 </g>
 <g id="hover-bottomleft">
-<path d="M 0,106 L 8,106 L 8,108 A 6,6 0 0 1 6,114 L 0,114 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.08"/>
-<path d="M 0.5,106 L 0.5,108 A 5.5,5.5 0 0 0 6,113.5 L 8,113.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.5;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 0,106 L 0,108 A 6,6 0 0 0 6,114 L 8,114 L 8,106 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.08"/>
+<path d="M 0,106 L 0,108 A 6,6 0 0 0 6,114 L 8,114 L 8,113 L 6,113 A 5,5 0 0 1 1,108 L 1,106 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.5"/>
 </g>
 <g id="hover-bottomright">
 <path d="M 88,106 L 96,106 L 96,108 A 6,6 0 0 1 90,114 L 88,114 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.08"/>
-<path d="M 95.5,106 L 95.5,108 A 5.5,5.5 0 0 1 90,113.5 L 88,113.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.5;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 96,106 L 96,108 A 6,6 0 0 1 90,114 L 88,114 L 88,113 L 90,113 A 5,5 0 0 0 95,108 L 95,106 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.5"/>
 </g>
 <g id="hover-top">
 <rect x="8" y="80" width="80" height="8" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.08"/>
-<path d="M 8,80.5 L 88,80.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.5;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="8" y="80" width="80" height="1" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.5"/>
 </g>
 <g id="hover-bottom">
 <rect x="8" y="106" width="80" height="8" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.08"/>
-<path d="M 8,113.5 L 88,113.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.5;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="8" y="113" width="80" height="1" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.5"/>
 </g>
 <g id="hover-left">
 <rect x="0" y="88" width="8" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.08"/>
-<path d="M 0.5,88 L 0.5,106" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.5;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="0" y="88" width="1" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.5"/>
 </g>
 <g id="hover-right">
 <rect x="88" y="88" width="8" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.08"/>
-<path d="M 95.5,88 L 95.5,106" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.5;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="95" y="88" width="1" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.5"/>
 </g>
 <g id="hover-center">
 <rect x="8" y="88" width="80" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.08"/>
@@ -120,28 +121,36 @@
 <rect id="hover-hint-right-margin" x="0" y="0" width="0.001" height="1" fill="#000000" fill-opacity="0.001"/>
 <rect id="hover-hint-bottom-margin" x="0" y="0" width="1" height="0.001" fill="#000000" fill-opacity="0.001"/>
 <g id="focus-topleft">
-<path d="M 0.5,128 L 0.5,126 A 5.5,5.5 0 0 1 6,120.5 L 8,120.5" class="ColorScheme-ButtonFocus" style="fill:none;stroke:currentColor;stroke-opacity:0.8;stroke-width:1.25;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="0" y="120" width="8" height="8" fill="none" stroke="none"/>
+<path d="M 0,128 L 0,126 A 6,6 0 0 1 6,120 L 8,120 L 8,121.25 L 6,121.25 A 4.75,4.75 0 0 0 1.25,126 L 1.25,128 Z" class="ColorScheme-ButtonFocus" style="fill:currentColor;fill-opacity:0.8"/>
 </g>
 <g id="focus-topright">
-<path d="M 88,120.5 L 90,120.5 A 5.5,5.5 0 0 1 95.5,126 L 95.5,128" class="ColorScheme-ButtonFocus" style="fill:none;stroke:currentColor;stroke-opacity:0.8;stroke-width:1.25;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="88" y="120" width="8" height="8" fill="none" stroke="none"/>
+<path d="M 88,120 L 90,120 A 6,6 0 0 1 96,126 L 96,128 L 94.75,128 L 94.75,126 A 4.75,4.75 0 0 0 90,121.25 L 88,121.25 Z" class="ColorScheme-ButtonFocus" style="fill:currentColor;fill-opacity:0.8"/>
 </g>
 <g id="focus-bottomleft">
-<path d="M 0.5,146 L 0.5,148 A 5.5,5.5 0 0 0 6,153.5 L 8,153.5" class="ColorScheme-ButtonFocus" style="fill:none;stroke:currentColor;stroke-opacity:0.8;stroke-width:1.25;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="0" y="146" width="8" height="8" fill="none" stroke="none"/>
+<path d="M 0,146 L 0,148 A 6,6 0 0 0 6,154 L 8,154 L 8,152.75 L 6,152.75 A 4.75,4.75 0 0 1 1.25,148 L 1.25,146 Z" class="ColorScheme-ButtonFocus" style="fill:currentColor;fill-opacity:0.8"/>
 </g>
 <g id="focus-bottomright">
-<path d="M 95.5,146 L 95.5,148 A 5.5,5.5 0 0 1 90,153.5 L 88,153.5" class="ColorScheme-ButtonFocus" style="fill:none;stroke:currentColor;stroke-opacity:0.8;stroke-width:1.25;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="88" y="146" width="8" height="8" fill="none" stroke="none"/>
+<path d="M 96,146 L 96,148 A 6,6 0 0 1 90,154 L 88,154 L 88,152.75 L 90,152.75 A 4.75,4.75 0 0 0 94.75,148 L 94.75,146 Z" class="ColorScheme-ButtonFocus" style="fill:currentColor;fill-opacity:0.8"/>
 </g>
 <g id="focus-top">
-<path d="M 8,120.5 L 88,120.5" class="ColorScheme-ButtonFocus" style="fill:none;stroke:currentColor;stroke-opacity:0.8;stroke-width:1.25;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="8" y="120" width="80" height="8" fill="none" stroke="none"/>
+<rect x="8" y="120" width="80" height="1.25" class="ColorScheme-ButtonFocus" style="fill:currentColor;fill-opacity:0.8"/>
 </g>
 <g id="focus-bottom">
-<path d="M 8,153.5 L 88,153.5" class="ColorScheme-ButtonFocus" style="fill:none;stroke:currentColor;stroke-opacity:0.8;stroke-width:1.25;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="8" y="146" width="80" height="8" fill="none" stroke="none"/>
+<rect x="8" y="152.75" width="80" height="1.25" class="ColorScheme-ButtonFocus" style="fill:currentColor;fill-opacity:0.8"/>
 </g>
 <g id="focus-left">
-<path d="M 0.5,128 L 0.5,146" class="ColorScheme-ButtonFocus" style="fill:none;stroke:currentColor;stroke-opacity:0.8;stroke-width:1.25;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="0" y="128" width="8" height="18" fill="none" stroke="none"/>
+<rect x="0" y="128" width="1.25" height="18" class="ColorScheme-ButtonFocus" style="fill:currentColor;fill-opacity:0.8"/>
 </g>
 <g id="focus-right">
-<path d="M 95.5,128 L 95.5,146" class="ColorScheme-ButtonFocus" style="fill:none;stroke:currentColor;stroke-opacity:0.8;stroke-width:1.25;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="88" y="128" width="8" height="18" fill="none" stroke="none"/>
+<rect x="94.75" y="128" width="1.25" height="18" class="ColorScheme-ButtonFocus" style="fill:currentColor;fill-opacity:0.8"/>
 </g>
 <g id="focus-center">
 <rect x="8" y="128" width="80" height="18" fill="none" stroke="none"/>
@@ -152,35 +161,35 @@
 <rect id="focus-hint-bottom-margin" x="0" y="0" width="1" height="2" fill="#000000" fill-opacity="0.001"/>
 <g id="toolbutton-hover-topleft">
 <path d="M 0,168 L 0,166 A 6,6 0 0 1 6,160 L 8,160 L 8,168 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
-<path d="M 0.5,168 L 0.5,166 A 5.5,5.5 0 0 1 6,160.5 L 8,160.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 0,168 L 0,166 A 6,6 0 0 1 6,160 L 8,160 L 8,161 L 6,161 A 5,5 0 0 0 1,166 L 1,168 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
 </g>
 <g id="toolbutton-hover-topright">
 <path d="M 88,160 L 90,160 A 6,6 0 0 1 96,166 L 96,168 L 88,168 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
-<path d="M 88,160.5 L 90,160.5 A 5.5,5.5 0 0 1 95.5,166 L 95.5,168" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 88,160 L 90,160 A 6,6 0 0 1 96,166 L 96,168 L 95,168 L 95,166 A 5,5 0 0 0 90,161 L 88,161 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
 </g>
 <g id="toolbutton-hover-bottomleft">
-<path d="M 0,186 L 8,186 L 8,188 A 6,6 0 0 1 6,194 L 0,194 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
-<path d="M 0.5,186 L 0.5,188 A 5.5,5.5 0 0 0 6,193.5 L 8,193.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 0,186 L 0,188 A 6,6 0 0 0 6,194 L 8,194 L 8,186 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
+<path d="M 0,186 L 0,188 A 6,6 0 0 0 6,194 L 8,194 L 8,193 L 6,193 A 5,5 0 0 1 1,188 L 1,186 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
 </g>
 <g id="toolbutton-hover-bottomright">
 <path d="M 88,186 L 96,186 L 96,188 A 6,6 0 0 1 90,194 L 88,194 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
-<path d="M 95.5,186 L 95.5,188 A 5.5,5.5 0 0 1 90,193.5 L 88,193.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 96,186 L 96,188 A 6,6 0 0 1 90,194 L 88,194 L 88,193 L 90,193 A 5,5 0 0 0 95,188 L 95,186 Z" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
 </g>
 <g id="toolbutton-hover-top">
 <rect x="8" y="160" width="80" height="8" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
-<path d="M 8,160.5 L 88,160.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="8" y="160" width="80" height="1" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
 </g>
 <g id="toolbutton-hover-bottom">
 <rect x="8" y="186" width="80" height="8" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
-<path d="M 8,193.5 L 88,193.5" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="8" y="193" width="80" height="1" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
 </g>
 <g id="toolbutton-hover-left">
 <rect x="0" y="168" width="8" height="18" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
-<path d="M 0.5,168 L 0.5,186" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="0" y="168" width="1" height="18" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
 </g>
 <g id="toolbutton-hover-right">
 <rect x="88" y="168" width="8" height="18" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
-<path d="M 95.5,168 L 95.5,186" class="ColorScheme-Text" style="fill:none;stroke:currentColor;stroke-opacity:0.1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="95" y="168" width="1" height="18" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
 </g>
 <g id="toolbutton-hover-center">
 <rect x="8" y="168" width="80" height="18" class="ColorScheme-Text" style="fill:currentColor;fill-opacity:0.1"/>
@@ -191,35 +200,35 @@
 <rect id="toolbutton-hover-hint-bottom-margin" x="0" y="0" width="1" height="4" fill="#000000" fill-opacity="0.001"/>
 <g id="toolbutton-pressed-topleft">
 <path d="M 0,208 L 0,206 A 6,6 0 0 1 6,200 L 8,200 L 8,208 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
-<path d="M 0.5,208 L 0.5,206 A 5.5,5.5 0 0 1 6,200.5 L 8,200.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.6;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 0,208 L 0,206 A 6,6 0 0 1 6,200 L 8,200 L 8,201 L 6,201 A 5,5 0 0 0 1,206 L 1,208 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.6"/>
 </g>
 <g id="toolbutton-pressed-topright">
 <path d="M 88,200 L 90,200 A 6,6 0 0 1 96,206 L 96,208 L 88,208 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
-<path d="M 88,200.5 L 90,200.5 A 5.5,5.5 0 0 1 95.5,206 L 95.5,208" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.6;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 88,200 L 90,200 A 6,6 0 0 1 96,206 L 96,208 L 95,208 L 95,206 A 5,5 0 0 0 90,201 L 88,201 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.6"/>
 </g>
 <g id="toolbutton-pressed-bottomleft">
-<path d="M 0,226 L 8,226 L 8,228 A 6,6 0 0 1 6,234 L 0,234 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
-<path d="M 0.5,226 L 0.5,228 A 5.5,5.5 0 0 0 6,233.5 L 8,233.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.6;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 0,226 L 0,228 A 6,6 0 0 0 6,234 L 8,234 L 8,226 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
+<path d="M 0,226 L 0,228 A 6,6 0 0 0 6,234 L 8,234 L 8,233 L 6,233 A 5,5 0 0 1 1,228 L 1,226 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.6"/>
 </g>
 <g id="toolbutton-pressed-bottomright">
 <path d="M 88,226 L 96,226 L 96,228 A 6,6 0 0 1 90,234 L 88,234 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
-<path d="M 95.5,226 L 95.5,228 A 5.5,5.5 0 0 1 90,233.5 L 88,233.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.6;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 96,226 L 96,228 A 6,6 0 0 1 90,234 L 88,234 L 88,233 L 90,233 A 5,5 0 0 0 95,228 L 95,226 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.6"/>
 </g>
 <g id="toolbutton-pressed-top">
 <rect x="8" y="200" width="80" height="8" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
-<path d="M 8,200.5 L 88,200.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.6;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="8" y="200" width="80" height="1" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.6"/>
 </g>
 <g id="toolbutton-pressed-bottom">
 <rect x="8" y="226" width="80" height="8" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
-<path d="M 8,233.5 L 88,233.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.6;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="8" y="233" width="80" height="1" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.6"/>
 </g>
 <g id="toolbutton-pressed-left">
 <rect x="0" y="208" width="8" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
-<path d="M 0.5,208 L 0.5,226" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.6;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="0" y="208" width="1" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.6"/>
 </g>
 <g id="toolbutton-pressed-right">
 <rect x="88" y="208" width="8" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
-<path d="M 95.5,208 L 95.5,226" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.6;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="95" y="208" width="1" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.6"/>
 </g>
 <g id="toolbutton-pressed-center">
 <rect x="8" y="208" width="80" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.34"/>
@@ -229,28 +238,36 @@
 <rect id="toolbutton-pressed-hint-right-margin" x="0" y="0" width="4" height="1" fill="#000000" fill-opacity="0.001"/>
 <rect id="toolbutton-pressed-hint-bottom-margin" x="0" y="0" width="1" height="4" fill="#000000" fill-opacity="0.001"/>
 <g id="toolbutton-focus-topleft">
-<path d="M 0.5,248 L 0.5,246 A 5.5,5.5 0 0 1 6,240.5 L 8,240.5" class="ColorScheme-ButtonFocus" style="fill:none;stroke:currentColor;stroke-opacity:0.8;stroke-width:1.25;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="0" y="240" width="8" height="8" fill="none" stroke="none"/>
+<path d="M 0,248 L 0,246 A 6,6 0 0 1 6,240 L 8,240 L 8,241.25 L 6,241.25 A 4.75,4.75 0 0 0 1.25,246 L 1.25,248 Z" class="ColorScheme-ButtonFocus" style="fill:currentColor;fill-opacity:0.8"/>
 </g>
 <g id="toolbutton-focus-topright">
-<path d="M 88,240.5 L 90,240.5 A 5.5,5.5 0 0 1 95.5,246 L 95.5,248" class="ColorScheme-ButtonFocus" style="fill:none;stroke:currentColor;stroke-opacity:0.8;stroke-width:1.25;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="88" y="240" width="8" height="8" fill="none" stroke="none"/>
+<path d="M 88,240 L 90,240 A 6,6 0 0 1 96,246 L 96,248 L 94.75,248 L 94.75,246 A 4.75,4.75 0 0 0 90,241.25 L 88,241.25 Z" class="ColorScheme-ButtonFocus" style="fill:currentColor;fill-opacity:0.8"/>
 </g>
 <g id="toolbutton-focus-bottomleft">
-<path d="M 0.5,266 L 0.5,268 A 5.5,5.5 0 0 0 6,273.5 L 8,273.5" class="ColorScheme-ButtonFocus" style="fill:none;stroke:currentColor;stroke-opacity:0.8;stroke-width:1.25;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="0" y="266" width="8" height="8" fill="none" stroke="none"/>
+<path d="M 0,266 L 0,268 A 6,6 0 0 0 6,274 L 8,274 L 8,272.75 L 6,272.75 A 4.75,4.75 0 0 1 1.25,268 L 1.25,266 Z" class="ColorScheme-ButtonFocus" style="fill:currentColor;fill-opacity:0.8"/>
 </g>
 <g id="toolbutton-focus-bottomright">
-<path d="M 95.5,266 L 95.5,268 A 5.5,5.5 0 0 1 90,273.5 L 88,273.5" class="ColorScheme-ButtonFocus" style="fill:none;stroke:currentColor;stroke-opacity:0.8;stroke-width:1.25;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="88" y="266" width="8" height="8" fill="none" stroke="none"/>
+<path d="M 96,266 L 96,268 A 6,6 0 0 1 90,274 L 88,274 L 88,272.75 L 90,272.75 A 4.75,4.75 0 0 0 94.75,268 L 94.75,266 Z" class="ColorScheme-ButtonFocus" style="fill:currentColor;fill-opacity:0.8"/>
 </g>
 <g id="toolbutton-focus-top">
-<path d="M 8,240.5 L 88,240.5" class="ColorScheme-ButtonFocus" style="fill:none;stroke:currentColor;stroke-opacity:0.8;stroke-width:1.25;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="8" y="240" width="80" height="8" fill="none" stroke="none"/>
+<rect x="8" y="240" width="80" height="1.25" class="ColorScheme-ButtonFocus" style="fill:currentColor;fill-opacity:0.8"/>
 </g>
 <g id="toolbutton-focus-bottom">
-<path d="M 8,273.5 L 88,273.5" class="ColorScheme-ButtonFocus" style="fill:none;stroke:currentColor;stroke-opacity:0.8;stroke-width:1.25;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="8" y="266" width="80" height="8" fill="none" stroke="none"/>
+<rect x="8" y="272.75" width="80" height="1.25" class="ColorScheme-ButtonFocus" style="fill:currentColor;fill-opacity:0.8"/>
 </g>
 <g id="toolbutton-focus-left">
-<path d="M 0.5,248 L 0.5,266" class="ColorScheme-ButtonFocus" style="fill:none;stroke:currentColor;stroke-opacity:0.8;stroke-width:1.25;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="0" y="248" width="8" height="18" fill="none" stroke="none"/>
+<rect x="0" y="248" width="1.25" height="18" class="ColorScheme-ButtonFocus" style="fill:currentColor;fill-opacity:0.8"/>
 </g>
 <g id="toolbutton-focus-right">
-<path d="M 95.5,248 L 95.5,266" class="ColorScheme-ButtonFocus" style="fill:none;stroke:currentColor;stroke-opacity:0.8;stroke-width:1.25;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="88" y="248" width="8" height="18" fill="none" stroke="none"/>
+<rect x="94.75" y="248" width="1.25" height="18" class="ColorScheme-ButtonFocus" style="fill:currentColor;fill-opacity:0.8"/>
 </g>
 <g id="toolbutton-focus-center">
 <rect x="8" y="248" width="80" height="18" fill="none" stroke="none"/>
@@ -262,29 +279,29 @@
 <g id="shadow-topleft">
 <rect x="0" y="280" width="8" height="8" fill="none" stroke="none"/>
 </g>
-<g id="shadow-top">
-<rect x="8" y="280" width="80" height="8" fill="none" stroke="none"/>
-</g>
 <g id="shadow-topright">
 <rect x="88" y="280" width="8" height="8" fill="none" stroke="none"/>
-</g>
-<g id="shadow-left">
-<rect x="0" y="288" width="8" height="18" fill="none" stroke="none"/>
-</g>
-<g id="shadow-center">
-<rect x="8" y="288" width="80" height="18" fill="none" stroke="none"/>
-</g>
-<g id="shadow-right">
-<rect x="88" y="288" width="8" height="18" fill="none" stroke="none"/>
 </g>
 <g id="shadow-bottomleft">
 <rect x="0" y="306" width="8" height="8" fill="none" stroke="none"/>
 </g>
+<g id="shadow-bottomright">
+<rect x="88" y="306" width="8" height="8" fill="none" stroke="none"/>
+</g>
+<g id="shadow-top">
+<rect x="8" y="280" width="80" height="8" fill="none" stroke="none"/>
+</g>
 <g id="shadow-bottom">
 <rect x="8" y="306" width="80" height="8" fill="none" stroke="none"/>
 </g>
-<g id="shadow-bottomright">
-<rect x="88" y="306" width="8" height="8" fill="none" stroke="none"/>
+<g id="shadow-left">
+<rect x="0" y="288" width="8" height="18" fill="none" stroke="none"/>
+</g>
+<g id="shadow-right">
+<rect x="88" y="288" width="8" height="18" fill="none" stroke="none"/>
+</g>
+<g id="shadow-center">
+<rect x="8" y="288" width="80" height="18" fill="none" stroke="none"/>
 </g>
 <rect id="shadow-hint-top-margin" x="0" y="0" width="1" height="0.001" fill="#000000" fill-opacity="0.001"/>
 <rect id="shadow-hint-left-margin" x="0" y="0" width="0.001" height="1" fill="#000000" fill-opacity="0.001"/>
@@ -292,35 +309,35 @@
 <rect id="shadow-hint-bottom-margin" x="0" y="0" width="1" height="0.001" fill="#000000" fill-opacity="0.001"/>
 <g id="focus-background-topleft">
 <path d="M 0,328 L 0,326 A 6,6 0 0 1 6,320 L 8,320 L 8,328 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.32"/>
-<path d="M 0.5,328 L 0.5,326 A 5.5,5.5 0 0 1 6,320.5 L 8,320.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.55;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 0,328 L 0,326 A 6,6 0 0 1 6,320 L 8,320 L 8,321 L 6,321 A 5,5 0 0 0 1,326 L 1,328 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.55"/>
 </g>
 <g id="focus-background-topright">
 <path d="M 88,320 L 90,320 A 6,6 0 0 1 96,326 L 96,328 L 88,328 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.32"/>
-<path d="M 88,320.5 L 90,320.5 A 5.5,5.5 0 0 1 95.5,326 L 95.5,328" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.55;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 88,320 L 90,320 A 6,6 0 0 1 96,326 L 96,328 L 95,328 L 95,326 A 5,5 0 0 0 90,321 L 88,321 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.55"/>
 </g>
 <g id="focus-background-bottomleft">
-<path d="M 0,346 L 8,346 L 8,348 A 6,6 0 0 1 6,354 L 0,354 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.32"/>
-<path d="M 0.5,346 L 0.5,348 A 5.5,5.5 0 0 0 6,353.5 L 8,353.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.55;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 0,346 L 0,348 A 6,6 0 0 0 6,354 L 8,354 L 8,346 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.32"/>
+<path d="M 0,346 L 0,348 A 6,6 0 0 0 6,354 L 8,354 L 8,353 L 6,353 A 5,5 0 0 1 1,348 L 1,346 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.55"/>
 </g>
 <g id="focus-background-bottomright">
 <path d="M 88,346 L 96,346 L 96,348 A 6,6 0 0 1 90,354 L 88,354 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.32"/>
-<path d="M 95.5,346 L 95.5,348 A 5.5,5.5 0 0 1 90,353.5 L 88,353.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.55;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<path d="M 96,346 L 96,348 A 6,6 0 0 1 90,354 L 88,354 L 88,353 L 90,353 A 5,5 0 0 0 95,348 L 95,346 Z" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.55"/>
 </g>
 <g id="focus-background-top">
 <rect x="8" y="320" width="80" height="8" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.32"/>
-<path d="M 8,320.5 L 88,320.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.55;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="8" y="320" width="80" height="1" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.55"/>
 </g>
 <g id="focus-background-bottom">
 <rect x="8" y="346" width="80" height="8" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.32"/>
-<path d="M 8,353.5 L 88,353.5" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.55;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="8" y="353" width="80" height="1" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.55"/>
 </g>
 <g id="focus-background-left">
 <rect x="0" y="328" width="8" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.32"/>
-<path d="M 0.5,328 L 0.5,346" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.55;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="0" y="328" width="1" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.55"/>
 </g>
 <g id="focus-background-right">
 <rect x="88" y="328" width="8" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.32"/>
-<path d="M 95.5,328 L 95.5,346" class="ColorScheme-Highlight" style="fill:none;stroke:currentColor;stroke-opacity:0.55;stroke-width:1;stroke-linecap:butt;stroke-linejoin:round"/>
+<rect x="95" y="328" width="1" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.55"/>
 </g>
 <g id="focus-background-center">
 <rect x="8" y="328" width="80" height="18" class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:0.32"/>

@@ -2,21 +2,25 @@
 
 Status: **KDE Appearance domain implemented, deployed through the global CLI
 and theme manager, and manually visually accepted for prior states.** The
-latest deployment on 2026-12-28 replaced the previous dark cursor selection
-with the bundled **DarkForest-Graphite** Xcursor theme (adapted from
-`vinceliuice/Graphite-cursors` under `GPL-3.0-only` for Dark Forest surfaces)
-while keeping cursor size at 24 px. The **DarkForest** Aurorae window
-decoration was also refined on 2026-12-28 with explicit 12 px rounded corners,
-icon-free hover-only semantic controls, squared maximized frames, restrained
-translucent surfaces and a real KWin blur mask. The targeted
-**DarkForest-Colloid** application icon overlay inheriting from the unchanged
-external `Colloid-Green-Everforest-Dark` base icon theme remains active and
-unchanged. On 2026-12-28 the domain also gained the original **DarkForest
-Plasma Style** package (`plasma/desktoptheme/DarkForest`, 36 original
-palette-aware SVG/metadata files with nine-slice `mask-*` regions for native
-KWin blur), selected by `kde-plasma` through `plasmarc [Theme]
+latest deployment on 2026-12-29 strengthened the DarkForest Plasma Style to
+the strong Dark Glass tier and eliminated the nine-slice seam/grid artifact
+(transition `20261229T021742Z-4ab7d8d7`); Top Bar module/tray fill tokens were
+reduced in the same transition so modules integrate into the transparent
+panel. Earlier 2026-12-28 deployments refined the **DarkForest** Aurorae
+window decoration (explicit 12 px rounded corners, icon-free hover-only
+semantic controls, squared maximized frames, restrained translucent surfaces
+and a real KWin blur mask), replaced the previous dark cursor selection with
+the bundled **DarkForest-Graphite** Xcursor theme (adapted from
+`vinceliuice/Graphite-cursors` under `GPL-3.0-only` for Dark Forest surfaces;
+while keeping cursor size at 24 px), activated the targeted **DarkForest-Colloid**
+application icon overlay inheriting from the unchanged external
+`Colloid-Green-Everforest-Dark` base icon theme, and added the original
+**DarkForest Plasma Style** package (`plasma/desktoptheme/DarkForest`, 36
+original palette-aware SVG/metadata files with nine-slice `mask-*` regions for
+native KWin blur), selected by `kde-plasma` through `plasmarc [Theme]
 name=DarkForest`. Manual visual acceptance of the refined window decoration,
-the cursor theme, and the new Plasma Style is pending.
+the cursor theme, the strong Dark Glass Plasma Style, the Top Bar transparency
+integration, and the seam fix is pending.
 
 The domain intentionally manages a narrow, reviewed subset of Dark Forest KDE
 appearance resources. It does not manage the whole Plasma desktop, panels,
@@ -57,26 +61,40 @@ widgets, activities, fonts, wallpaper, or private user configuration.
   for mask geometry and invisible geometry placeholders.
 - **Surfaces**: 157×64 nine-slice frames with 12 px corners (matching Top Bar
   `popupRadius=12` and refined Aurorae), palette-aware fill, 1 px
-  `ColorScheme-Text` outline, and controlled opacity:
-  - `dialogs/background`: 92% normal / 84% `translucent/` (blur active) / 100%
-    `solid/` and `opaque/`, content hint margins 8 px;
-  - `widgets/panel-background`: 88% / 82% translucent / 100% solid/opaque,
-    hint margins preserved at Breeze-compatible 4 px standard and 8 px `thick`
-    metrics so Top Bar/Dock panel thickness and applet margins do not shift;
-  - `widgets/tooltip`: 92% / 86% translucent / 100% solid/opaque using the
-    palette Tooltip background role, content hint margins 8 px;
-  - `widgets/background` (PlasmaComponents popups/dialogs/drawers): 92% / 86%
-    translucent / 100% solid/opaque, content hint margins 14 px matching Top
-    Bar `popupPadding`;
-  - `widgets/translucentbackground`: matching 84% translucent surface fallback.
+  `ColorScheme-Text` outline, and the strong Dark Glass opacity tier
+  (effective see-through at or above the Ghostty `background-opacity=0.64`
+  baseline on every blurred surface):
+  - `dialogs/background`: 92% normal / 60% `translucent/` (40% see-through
+    when blur is active) / 100% `solid/` and `opaque/`, content hint margins
+    8 px;
+  - `widgets/panel-background`: 88% / 56% translucent (44% see-through) / 100%
+    solid/opaque, hint margins preserved at Breeze-compatible 4 px standard and
+    8 px `thick` metrics so Top Bar/Dock panel thickness and applet margins do
+    not shift;
+  - `widgets/tooltip`: 92% / 64% translucent (36% see-through) / 100%
+    solid/opaque using the palette Tooltip background role, content hint
+    margins 8 px;
+  - `widgets/background` (PlasmaComponents popups/dialogs/drawers without a
+    native blur path): 92% standard and 92% `translucent/` (deliberate no-blur
+    fallback) / 100% solid/opaque, content hint margins 14 px matching Top Bar
+    `popupPadding`;
+  - `widgets/translucentbackground`: legacy 84% rounded surface fallback,
+    intentionally not lowered because it has no native blur mask.
+- **No-seam geometry**: every nine-slice frame uses filled fills and filled
+  1 px outline bands only (no SVG strokes on nine-slice elements), exact
+  integer slice bounds, corrected rounded corner arcs on all four corners, and
+  the top-level `hint-stretch-borders` hint so KSvg stretches uniform border
+  slices instead of tiling them. Headings use filled 1 px separator bands and
+  mask frames use exact filled integer geometry.
 - **Headings**: `widgets/plasmoidheading` is a transparent `header`/`footer`
   frame with only a 1 px `ColorScheme-Text` separator at 12% opacity, so
   Kickoff/notifications/system tray/calendar headers share the dialog surface
   instead of stacking a second opaque band.
-- **Controls**: `widgets/button` (6 px rounded normal/pressed/hover/focus,
-  `toolbutton-hover`, `toolbutton-pressed`, `toolbutton-focus`,
-  `focus-background`, transparent `shadow` placeholder), `widgets/lineedit`
-  (6 px base, hover, focus, focusframe and `hint-focus-over-base`),
+- **Controls**: `widgets/button` (6 px rounded normal fill 32%, pressed 34%,
+  hover 8%, focus; `toolbutton-hover`, `toolbutton-pressed`,
+  `toolbutton-focus`, `focus-background`, transparent `shadow` placeholder),
+  `widgets/lineedit` (6 px base fill 40%, hover 5%, focus, focusframe and
+  `hint-focus-over-base`),
   `widgets/viewitem` (normal, hover, selected, selected+hover with restrained
   Highlight tint), `widgets/listitem` (normal, hover, pressed, section,
   separator), `widgets/scrollbar` (6 px `hint-scrollbar-size`, slim slider,
@@ -203,6 +221,130 @@ widgets, activities, fonts, wallpaper, or private user configuration.
   styling domains were not edited by this work (KDE session services may
   rewrite their own runtime files such as `kglobalshortcutsrc` during normal
   operation; the Meta mapping remained intact).
+
+## DarkForest Plasma Style strong glass and seam elimination (2026-12-29)
+
+### Root cause and source fix
+
+The earlier Plasma Style nine-slice generator drew 1 px outlines as SVG
+strokes and mis-generated the bottom-left corner arc. Qt/KSvg
+`QSvgRenderer::boundsOnElement` reported fractional/enlarged bounds for
+stroked elements (12×41 side slices, 12.5–13 px corners), and KSvg
+`paintBorder()` tiled side elements by source element size, leaving periodic
+transparent seams every 41 px vertically and about 134 px horizontally; the
+bottom-left corner was notched instead of rounded. The generator was rewritten
+so every nine-slice fill and outline is a filled shape or 1 px band inside
+exact integer slice boxes with no strokes, all four corners use the correct
+rounded arcs, headings use filled 1 px separator bands, mask frames use exact
+filled integer geometry, and every SVG declares `hint-stretch-borders` so KSvg
+stretches uniform border slices instead of tiling them. All 33 SVGs were
+regenerated and the manifest was refreshed; no opaque masking or compositor
+setting change was used to hide the artifact. Qt/KSvg rendering of 320×220
+dialogs, panels, tooltips, buttons and tabs confirmed exact 12 px/6 px slice
+bounds, uniform stretched interiors, symmetric rounded corners, and zero seam
+outliers; the live Kickoff popup over a bright probe background showed clean
+edges with no periodic stripe rows.
+
+### Effective transparency and integration
+
+- Native blurred surfaces (only when Plasma reports Wayland
+  background-effect support): dialog 60% fill / 40% see-through, panel 56%
+  fill / 44% see-through, tooltip 64% fill / 36% see-through (the Ghostty
+  `background-opacity=0.64` baseline), keeping neutral charcoal fill, a thin
+  1 px outline, and active KWin blur. Without blur the base assets remain
+  92%/88%, `solid/` and `opaque/` stay 100%, and the no-blur QtQuick
+  `widgets/background` assets stay at 92% (legacy `widgets/translucentbackground`
+  remains 84%).
+- Inner controls were reduced so they do not form opaque islands over glass:
+  button normal fill 32% (pressed 34%, hover 8%), line-edit base 40% (hover
+  5%), view/list highlights 4–38%, active tab chip 20%, heading separator 12%.
+- Top Bar shared `TopBarStyle.qml`/`TrayStyle.qml` tokens were reduced to
+  integrate modules and tray tiles into the translucent panel: base
+  `moduleColor` and `appTileColor` 5%, hover 14%, pressed 22% (previous base
+  56%/42%); module order, geometry, spacing, permanent weather outline/states,
+  icons, animations, focus/hover/selection, popup lifecycle and applet
+  behavior were unchanged. Dock QML, geometry, indicators and interaction were
+  unchanged; no ambient/halo token change was required.
+- No Ghostty, KWin blur/compositor/GPU/backend, Breeze QMenu, Dolphin QSS,
+  GTK/Qt global style, wallpaper, font, panel geometry/applet placement,
+  shortcut, driver, kernel, package or service configuration was changed.
+
+### Validation, deployment, and recovery evidence
+
+- Automated validation: the full 17-module / 147-test suite passes, including
+  the extended `test_15_darkforest_plasma_style_package_surfaces_palette_and_blur`
+  opacity, no-stroke, `hint-stretch-borders`, rounded-corner, mask and README
+  contract checks, refreshed `kde-appearance` package digest, and Top Bar
+  source inventory/integrity coverage. Qt/KSvg rendering verified the 60%,
+  56% and 64% translucent fills, 12 px corner symmetry, exact slice bounds and
+  seam-free stretched geometry. Over the live bright probe, Kickoff measured
+  effective fill about 0.59–0.61 (nominal 60%) and the live Top Bar measured
+  about 0.57–0.59 effective fill (56% panel plus the 5% module token),
+  exceeding the 36% see-through baseline.
+- Deployment through the Dark Forest theme manager:
+  `./desksetup --theme dark-forest --json` exited `0` with `ok: true`,
+  `status: applied`, transition `20261229T021742Z-4ab7d8d7` at
+  `<state-root>/theme-manager/transitions/20261229T021742Z-4ab7d8d7`
+  (applied `2026-12-29T02:17:42Z`; transition content digest
+  `0324eaf6cf469c05944a5574b17238f8cc5aa100dfeb96352924e0da2fcfcf42`).
+  `kde-appearance` replaced exactly 34 files (the README plus all 33 SVGs),
+  0 creates, 0 removals, 152 unchanged, 0 conflicts, and verified `105/105`
+  files, `76/76` symlinks and `5/5` keys; package digest
+  `dee6b2ebe8c744fffb92e08df86b8d4a42ade7445b0427e4b8d7612b881853dd`,
+  source manifest SHA-256
+  `968d91f246f3a7a6d72cff4f6a222eca8cffe3a3731d8434040a0bdaca041682`.
+  The canonical `build/kde-appearance-stage` was rebuilt so status reports
+  `installed` / `managed-ok` with `updateAvailable: false`.
+- Pre-change recovery point: `kde-appearance` backup
+  `20261229T021742Z-theme-pre-change-20261229T021742Z-4ab7d8d7` contains 186
+  entries (105 files + 76 symlink states + 5 key states), content digest
+  `876c0ace868cde06cfd21bd5eb76ef4b65b037381fadf748f46ab119cfe30611`,
+  previous package digest
+  `8eead98d762a51e23f0ca00d8fe5a44011c1a606122ffe8a4b9797a421928285`.
+  `verify --backup` passed and restore dry-run planned exactly 34
+  replacements, 0 creates, 0 removals, 152 unchanged and a state write, with
+  no target side effects.
+- Neighboring domains in the same transition: `topbar` applied exactly the 2
+  shared token files (`TopBarStyle.qml`, `TrayStyle.qml`), 0 creates, 0
+  removals, 43 unchanged applet/config/generated files, 0 conflicts, and
+  verified `45/45` files (package digest
+  `001eca3c86f7e71fb77cb9e4bcb77d04cb597c007c0caeadd85a11774e45791f`,
+  source inventory SHA-256
+  `70118017a7a4002e0a1729393b9d7fb2f6946d78a532d2fa41a02a42374813d8`,
+  backup content digest
+  `880d9b1c83d81dc8b2145542fb7e03ac88cf3f3903bb676572069fb0534ddbc7`,
+  previous package digest
+  `0cd0e3b9b896381be7fa195d62bea67a9c85befb3128ccf68e5b63e4659638fd`);
+  its backup verify passed and restore dry-run planned 2 replacements and 43
+  unchanged with no side effects. `kde-plasma` was unchanged and verified
+  `9/9` keys (package digest
+  `b86986afa20f64d35060a2da36ac8927e90b7b63842bb4c6eca4ac992e6f8dbe`,
+  backup content digest
+  `239c68e039e100ee68e3953a71612a49657deb06cbeb68cd87079b0aab0eb145`);
+  restore dry-run planned 9 unchanged keys. `dock` remained applied with only
+  its known non-bit-reproducible generated plugin `.so` transactionally
+  rebuilt (1 replacement, 1 unchanged drop-in, backup content digest
+  `61a086f4149ea1f302657423976be7619fe81284324a64aed954c8bccb32c365`);
+  its QML sources and manifest were unchanged and its `updateAvailable: true`
+  remains the documented generated-artifact caveat. `dolphin` was unchanged
+  and verified (4/4 files + 24/24 settings; backup content digest
+  `fcdf3d2a36020286bb7df503518a54cc72bf9233aaf9843d561f414e8dfd013c`) and
+  `ghostty` was unchanged and verified (1/1 file; backup content digest
+  `553f99c36db307071465643255b913f1bb7d2f1cd949aabb3fff276376cc348e`),
+  with restore dry-runs showing only unchanged entries.
+- Live verification: KWin's built-in `blur` effect remains loaded/active on
+  OpenGL ES (Intel), `kwinrc` has no `[Effect-blur]` override and was not
+  edited; `plasmarc [Theme] name=DarkForest` remains selected; panel geometry
+  remains top bar height 32 (not floating) and bottom Dock height 36 (floating
+  = true); the Meta launcher shortcut mapping is intact; `dolphinrc`
+  `LockPanels=false`, Ghostty `background-opacity = 0.64` /
+  `background-blur = true` / `background = #282828`, and `breezerc [Style]
+  MenuOpacity=70` remain unchanged. Plasma's runtime rewrote only its own
+  `plasma-org.kde.plasma.desktop-appletsrc` state during normal operation
+  (no DeskSetup write; panel/applet geometry preserved); the temporary probe
+  windows and launcher popup were closed afterward. This is technical
+  validation only; aesthetic acceptance by the user is pending and is not
+  claimed here.
 
 ## DarkForest Aurorae window decoration refinement (2026-12-28)
 
