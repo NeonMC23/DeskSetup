@@ -63,6 +63,49 @@ Item {
         var value = Number(maxWidth);
         return Number.isFinite(value) ? Math.max(120, Math.min(480, Math.round(value))) : 480;
     }
+    readonly property bool motionEnabled: !(style && style.reduceMotion === true)
+    readonly property int contentMotionDuration: style && style.motionContent !== undefined ? style.motionContent : 190
+    readonly property int spatialMotionDuration: style && style.motionSpatial !== undefined ? style.motionSpatial : 220
+    readonly property int motionEaseOut: style && style.motionEaseOut !== undefined ? style.motionEaseOut : Easing.OutCubic
+    property real contentReveal: 1
+    property real animatedPreferredWidth: hasActiveWindow ? preferredWidth : 0
+
+    function pulseContent() {
+        if (!motionEnabled || !hasActiveWindow) {
+            contentReveal = 1;
+            return;
+        }
+        contentReveal = 0.55;
+        contentRevealAnimation.restart();
+    }
+
+    onPrimaryTextChanged: pulseContent()
+    onSecondaryTextChanged: pulseContent()
+    onIconSourceChanged: pulseContent()
+
+    onHasActiveWindowChanged: {
+        if (!hasActiveWindow) {
+            contentRevealAnimation.stop();
+            contentReveal = 1;
+        }
+    }
+
+    Behavior on animatedPreferredWidth {
+        enabled: root.motionEnabled && root.hasActiveWindow
+        NumberAnimation {
+            duration: root.spatialMotionDuration
+            easing.type: root.motionEaseOut
+        }
+    }
+
+    NumberAnimation {
+        id: contentRevealAnimation
+        target: root
+        property: "contentReveal"
+        to: 1
+        duration: root.contentMotionDuration
+        easing.type: root.motionEaseOut
+    }
     readonly property bool hovered: mouse.containsMouse
     readonly property bool focused: mouse.activeFocus
     readonly property bool pressed: mouse.pressed
@@ -173,10 +216,10 @@ Item {
             clip: true
 
             Behavior on color {
-                ColorAnimation { duration: root.style.duration; easing.type: Easing.OutCubic }
+                ColorAnimation { duration: root.style.duration; easing.type: root.motionEaseOut }
             }
             Behavior on border.color {
-                ColorAnimation { duration: root.style.duration; easing.type: Easing.OutCubic }
+                ColorAnimation { duration: root.style.duration; easing.type: root.motionEaseOut }
             }
         }
 
@@ -186,6 +229,7 @@ Item {
             width: Math.max(0, root.width - root.horizontalPadding * 2)
             height: root.style.moduleHeight
             spacing: root.iconTextGap
+            opacity: root.contentReveal
 
             Kirigami.Icon {
                 objectName: "activeWindowIcon"
@@ -199,10 +243,10 @@ Item {
                 color: root.iconColor
                 opacity: root.isMinimized ? 0.72 : 0.92
                 Behavior on opacity {
-                    NumberAnimation { duration: root.style.duration; easing.type: Easing.OutCubic }
+                    NumberAnimation { duration: root.style.duration; easing.type: root.motionEaseOut }
                 }
                 Behavior on color {
-                    ColorAnimation { duration: root.style.duration; easing.type: Easing.OutCubic }
+                    ColorAnimation { duration: root.style.duration; easing.type: root.motionEaseOut }
                 }
             }
 

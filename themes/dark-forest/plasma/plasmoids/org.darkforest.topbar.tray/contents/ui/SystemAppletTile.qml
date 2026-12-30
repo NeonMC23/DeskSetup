@@ -64,10 +64,10 @@ Item {
             : (tile.expanded ? tile.style.tileActiveBorderColor : tile.style.overflowTileBorderColor)
 
         Behavior on color {
-            ColorAnimation { duration: tile.style.duration; easing.type: Easing.OutCubic }
+            ColorAnimation { duration: tile.style.duration; easing.type: tile.style.motionEaseOut !== undefined ? tile.style.motionEaseOut : Easing.OutCubic }
         }
         Behavior on border.color {
-            ColorAnimation { duration: tile.style.duration; easing.type: Easing.OutCubic }
+            ColorAnimation { duration: tile.style.duration; easing.type: tile.style.motionEaseOut !== undefined ? tile.style.motionEaseOut : Easing.OutCubic }
         }
     }
 
@@ -147,7 +147,7 @@ Item {
     }
 
     Rectangle {
-        visible: tile.attention
+        visible: opacity > 0.001
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 2
@@ -155,6 +155,13 @@ Item {
         height: 4
         radius: 2
         color: tile.style.attentionColor
+        opacity: tile.attention ? 1 : 0
+        Behavior on opacity {
+            NumberAnimation {
+                duration: tile.style.motionFast !== undefined ? tile.style.motionFast : 110
+                easing.type: tile.style.motionEaseOut !== undefined ? tile.style.motionEaseOut : Easing.OutCubic
+            }
+        }
     }
 
     function openContextMenu() {

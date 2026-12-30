@@ -18,9 +18,8 @@ Item {
     readonly property real metricWidth: 50
     readonly property real metricSpacing: 5
     readonly property real horizontalPadding: 4
-    // No reliable reduced-motion QML API is exposed by Plasma/Kirigami here;
-    // keep updates short, subtle, and bounded.
-    readonly property int transitionDuration: 400
+    readonly property int transitionDuration: style && style.motionSpatial !== undefined ? style.motionSpatial : 220
+    readonly property int motionEaseOut: style && style.motionEaseOut !== undefined ? style.motionEaseOut : Easing.OutCubic
 
     readonly property bool cpuAvailable: source ? Boolean(source.cpuAvailable) : false
     readonly property bool memoryAvailable: source ? Boolean(source.memoryAvailable) : false
@@ -100,23 +99,26 @@ Item {
         property color animatedBarColor: targetBarColor
 
         Behavior on animatedPercent {
+            enabled: cell.transitionDuration > 0
             NumberAnimation {
                 duration: cell.transitionDuration
-                easing.type: Easing.OutCubic
+                easing.type: module.motionEaseOut
             }
         }
 
         Behavior on availabilityWeight {
+            enabled: cell.transitionDuration > 0
             NumberAnimation {
                 duration: cell.transitionDuration
-                easing.type: Easing.OutCubic
+                easing.type: module.motionEaseOut
             }
         }
 
         Behavior on animatedBarColor {
+            enabled: cell.transitionDuration > 0
             ColorAnimation {
                 duration: cell.transitionDuration
-                easing.type: Easing.OutCubic
+                easing.type: module.motionEaseOut
             }
         }
 
@@ -130,7 +132,7 @@ Item {
             radius: cell.style.buttonRadius
             color: cellTip.containsMouse ? cell.style.hoverColor : "transparent"
             Behavior on color {
-                ColorAnimation { duration: cell.style.duration; easing.type: Easing.OutCubic }
+                ColorAnimation { duration: cell.style.duration; easing.type: module.motionEaseOut }
             }
         }
 

@@ -15,6 +15,20 @@ Rectangle {
     property bool showProgress: true
     property int maxTextWidth: 190
 
+    property bool mediaInitialized: false
+    property real contentReveal: 1
+    property real contentShift: 0
+    readonly property bool motionEnabled: !(style && style.reduceMotion === true)
+    readonly property int contentMotionDuration: style && style.motionContent !== undefined ? style.motionContent : 190
+    readonly property int spatialMotionDuration: style && style.motionSpatial !== undefined ? style.motionSpatial : 220
+    readonly property int fastMotionDuration: style && style.motionFast !== undefined ? style.motionFast : 110
+    readonly property int progressMotionDuration: style && style.motionProgress !== undefined ? style.motionProgress : 240
+    readonly property int motionEaseOut: style && style.motionEaseOut !== undefined ? style.motionEaseOut : Easing.OutCubic
+    readonly property string trackKey: module.player
+        ? [String(module.player.identity ?? ""), String(module.player.track ?? ""), String(module.player.artist ?? "")].join("|")
+        : ""
+    property real animatedWidth: hasSession ? implicitWidth : 0
+
     readonly property real controlSize: style ? style.controlSize : 20
     readonly property real textLimit: Number.isFinite(maxTextWidth) ? Math.max(0, maxTextWidth) : 190
     readonly property real chromeWidth: 16 + 15 + 5 + 3 * controlSize + 9
@@ -129,10 +143,70 @@ Rectangle {
     border.color: style.moduleBorderColor
     implicitHeight: style.moduleHeight
     implicitWidth: content.implicitWidth + 16
+    opacity: hasSession ? 1 : 0
     clip: true
 
     Behavior on color {
-        ColorAnimation { duration: style.duration; easing.type: Easing.OutCubic }
+        ColorAnimation { duration: style.duration; easing.type: module.motionEaseOut }
+    }
+    Behavior on opacity {
+        enabled: module.motionEnabled
+        NumberAnimation { duration: module.contentMotionDuration; easing.type: module.motionEaseOut }
+    }
+    Behavior on animatedWidth {
+        enabled: module.motionEnabled
+        NumberAnimation { duration: module.spatialMotionDuration; easing.type: module.motionEaseOut }
+    }
+
+    function pulseTrackChange() {
+        if (!module.motionEnabled) {
+            module.contentReveal = 1;
+            module.contentShift = 0;
+            return;
+        }
+        module.contentReveal = 0.35;
+        module.contentShift = 4;
+        trackRevealAnimation.restart();
+        trackShiftAnimation.restart();
+    }
+
+    onTrackKeyChanged: {
+        if (module.mediaInitialized) {
+            module.pulseTrackChange();
+        }
+    }
+
+    onHasSessionChanged: {
+        if (hasSession && module.mediaInitialized) {
+            module.pulseTrackChange();
+        } else if (!hasSession) {
+            trackRevealAnimation.stop();
+            trackShiftAnimation.stop();
+            module.contentReveal = 1;
+            module.contentShift = 0;
+        }
+    }
+
+    Component.onCompleted: {
+        module.mediaInitialized = true;
+    }
+
+    NumberAnimation {
+        id: trackRevealAnimation
+        target: module
+        property: "contentReveal"
+        to: 1
+        duration: module.contentMotionDuration
+        easing.type: module.motionEaseOut
+    }
+
+    NumberAnimation {
+        id: trackShiftAnimation
+        target: module
+        property: "contentShift"
+        to: 0
+        duration: module.contentMotionDuration
+        easing.type: module.motionEaseOut
     }
 
     RowLayout {
@@ -159,6 +233,8 @@ Rectangle {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 5
+                opacity: module.contentReveal
+                transform: Translate { x: module.contentShift }
 
                 Kirigami.Icon {
                     Layout.minimumWidth: 15
@@ -256,7 +332,8 @@ Rectangle {
             radius: parent.radius
             color: module.style.progressColor
             Behavior on width {
-                NumberAnimation { duration: 240; easing.type: Easing.Linear }
+                enabled: module.progressMotionDuration > 0
+                NumberAnimation { duration: module.progressMotionDuration; easing.type: module.motionEaseOut }
             }
         }
     }

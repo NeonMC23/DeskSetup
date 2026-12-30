@@ -4,7 +4,8 @@ Status: **Top Bar lifecycle integration complete (Milestone 2.3); MIT
 licensing formalized; Phase 12 Active Window Indicator implemented and
 manually accepted; targeted visual refinements applied 2026-12-30
 (weather icon/temperature spacing, ten-bar stereo visualizers, expanded
-full-title active-window display).** The repository contains the canonical
+full-title active-window display); cohesive motion and transition system
+applied 2026-12-31 with reduced-motion support.** The repository contains the canonical
 Dark Forest Top Bar source, isolated build/staging pipeline, and a Top Bar-
 specific lifecycle for install, update, backup, restore, verification, status,
 recovery, and dry-run planning. The lifecycle never deploys or edits panels automatically;
@@ -367,6 +368,164 @@ modified.
   transition left Dolphin unchanged. All backup verifies and restore dry-runs
   passed. No audio backend, DFAudio, Plasma Style, Dock QML, Ghostty,
   Dolphin, KWin or GTK configuration was edited.
+
+## Cohesive motion and transition system (2026-12-31)
+
+### Shared motion language
+
+`TopBarStyle.qml` now defines the single set of motion tokens used across the
+Top Bar. Easing uses gentle deceleration (`Easing.OutCubic`) for small/content
+state changes and exposes `Easing.InOutCubic` for spatial conventions; no
+bounces, overshoot, loops or linear progress motion remain. Durations are:
+
+- `duration`: 150 ms — existing hover/press/focus color/opacity feedback;
+- `motionFast`: 110 ms — micro icon/state changes (play/pause glyph, tray
+  attention dots and icon replacements);
+- `popupStateDuration`: 180 ms — internal popup content transitions;
+- `motionContent`: 190 ms — text/content replacement (active window, media
+  track, weather values, workspace name, popup reveals);
+- `motionSpatial`: 220 ms — width/spatial transitions (active-window width,
+  media module width, workspace dot widths, tray overflow rotation, monitor
+  updates);
+- `motionProgress`: 240 ms — media progress catch-up with OutCubic instead of
+  the previous linear tween;
+- `motionWaveHeight`: 70 ms and `motionWaveOpacity`: 120 ms — existing live
+  waveform behavior preserved (reactive, symmetric, 10 bars per side, 3 px
+  width/1 px gap, 2/19 px heights and 22 px implicit height unchanged).
+
+### Reduced motion
+
+`TopBarStyle.reduceMotion` follows Qt 6.12's standard accessibility preference
+(`Qt.styleHints.accessibility.motionPreference === Qt.ReducedMotion`), with a
+safe false fallback on runtimes without that API. When reduced motion is
+active, every duration token collapses to `0`, waveform/monitor/rotation
+`Behavior` animations are disabled, content pulses are skipped and
+`PlasmaCore.AppletPopup.animated` is disabled for calendar, weather and tray
+overflow popups. Updates remain immediate and functional; the override is
+covered by QML tests (`tokens.reduceMotion = true`).
+
+### Components and transitions covered
+
+- **Workspaces**: active dot hit/visual width and color animate with
+  `motionSpatial`/`duration` OutCubic; the desktop name gets a restrained
+  190 ms `nameReveal` opacity fade only when the name changes. Click handling
+  and KWin desktop switching remain immediate and are never delayed.
+- **Active Window Indicator**: identity/title/icon changes start a 190 ms
+  `contentReveal` fade (0.55 → 1) on the content row; width changes animate
+  over 220 ms via `animatedPreferredWidth` and `Layout.preferredWidth` in
+  `main.qml`, with the left panel spacer absorbing expansion so the centered
+  section stays fixed. Full/elided title transitions are smooth, and the
+  animation stops/resets when the indicator is hidden.
+- **MediaModule / MediaButton**: `trackKey` (player identity + track + artist)
+  distinguishes real track replacement from ordinary metadata changes.
+  Track changes trigger a 190 ms fade (0.35 → 1) with a subtle 4 px horizontal
+  settle and animated width (220 ms), while position/length/playback-state
+  metadata updates never pulse or resize the title. Play/pause glyph changes
+  use a 110 ms icon reveal. Module appearing/disappearing animates opacity
+  (190 ms) and width (220 ms); the existing visible-only 1 s position timer is
+  unchanged; progress catch-up uses 240 ms OutCubic.
+- **Audio visualizers**: live height/opacity animations remain 70/120 ms
+  OutCubic by default, driven by the motion tokens so reduced motion makes
+  them immediate; amplitude, interpolation, symmetry and reactivity are
+  untouched. No DFAudio backend/plugin edits were made.
+- **Clock**: time/seconds and UTC minute ticks update immediately with no
+  animation so the clock stays readable and stable every second. Only a date
+  change (`dateText`) triggers a 190 ms `dateReveal` fade (0.5 → 1); reduced
+  motion updates the date immediately.
+- **WeatherModule / WeatherPopup**: `weatherSignature` (icon, temperature,
+  condition, state) suppresses motion when refreshes leave displayed weather
+  unchanged; changed values trigger a 190 ms fade (0.55 → 1). The popup uses a
+  weather-value/forecast signature (excluding the update timestamp) so
+  unchanged refreshes do not pulse; meaningful state/content changes pulse
+  0.72 → 1 over `popupStateDuration` (180 ms). The fade animation is stopped
+  and reset when the popup closes, and reduced motion suppresses pulses.
+- **Tray**: existing color/border/opacity feedback uses the shared OutCubic
+  tokens; attention dots fade over 110 ms; SNI icon source changes use a
+  110 ms icon reveal; the overflow chevron rotation uses 220 ms OutCubic; the
+  overflow popup content fades 0.65 → 1 over 190 ms and native animation is
+  disabled under reduced motion; monitor percent/bar updates now use the
+  shared 220 ms spatial token (was 400 ms) with OutCubic.
+- **Show Desktop**: background, border and icon color/opacity use the shared
+  150 ms OutCubic feedback token; toggle remains immediate.
+- **Popups / PopupState**: native lifecycle logic in `PopupState.qml` is
+  untouched. `CalendarPopup` month navigation keeps its 10 px slide/crossfade
+  using `popupStateDuration` OutCubic (distance collapses to 0 and duration to
+  0 under reduced motion; rapid clicks cancel/restart cleanly).
+  `WeatherPopup` keeps its editor/body transitions with reduced-motion-aware
+  reveal; `animated` on all AppletPopups follows `motionEnabled`.
+  Calendar→weather switching, Esc/volume popup open-close and Show Desktop
+  toggle were exercised live without lifecycle failure.
+
+### Deliberately non-animated updates
+
+- Clock seconds/minutes/UTC ticks remain immediate — no per-second motion.
+- Weather refreshes whose displayed icon/temperature/condition/state (or
+  popup values/forecast) are unchanged do not animate; updated-time-only
+  refreshes are ignored for motion.
+- Media position/length/playback-state metadata updates do not pulse the title
+  or resize the module; only actual track replacement animates content.
+  Play/pause glyph still gets a short 110 ms icon fade.
+- Hover/press/focus input feedback and popup activation remain immediately
+  responsive; no timers or blocking delays were added.
+
+### Validation, deployment, and recovery
+
+- **Tests**: added `CenterRefinementTests` cases for motion tokens, reduced
+  motion collapse, weather unchanged-refresh suppression, changed-weather
+  reveal and clock time/date stability; `ActiveWindowTests` adds content fade
+  and reduced-motion immediate width/fade checks; the static suite validates
+  all motion tokens, component wiring, hidden-animation cleanup and docs.
+  Full suite: **18 modules / 150 tests, 0 failures**.
+- **Runtime (1920×1080)**: KWin desktop switch `1 → 2 → 1` updated the active
+  workspace marker immediately (active dot moved, no delay). Active Window
+  width transition sampled through a medium-title change moved smoothly
+  `119 → 160 → 217 → 306 → 336 → 353 → 362 → 366 px` while center stayed at
+  `x=665` and spacer shrank `415 → 168`; long title settled at `474 px` with
+  ellipsis and no collision. Media pause/play left center width at `487 px`
+  (no title/metadata churn); switching to a longer track animated width
+  `487 → 541 → 572 → 586 → 589 px` over ~200 ms with no QML errors. Live
+  multi-tone playback kept 10 bars per side, symmetric heights within capture
+  rounding, responsive changing patterns and peak height 18 px (≤19 px, no
+  clipping, center 15.5 px). Calendar → Weather popup switch, Esc close,
+  volume popup open/close and Show Desktop `true → false` toggle succeeded.
+  No QML errors were logged during runtime checks (one existing transient
+  PopupState hand-off warning occurred on calendar/weather switch while the
+  popup still completed its handoff normally).
+- **Deployment**: theme-manager transition
+  `20261230T233322Z-13e2709a` at
+  `<state-root>/theme-manager/transitions/20261230T233322Z-13e2709a`
+  (applied `2026-12-30T23:33:22Z`; content digest
+  `1d933f437593964ff58c8a9fa70b0d448b1828e17848ae4945a861d6cfa2ba18`)
+  replaced 17 Top Bar files (28 unchanged, 0 conflicts) and verified
+  **45/45 files**. Top Bar installed package digest
+  `d9ac312974e8bfaa42e80159a22bf73b6a3ec0969564ee3300b2bc19c3751d3a`,
+  source manifest SHA-256
+  `b5cbc8167509f96b3810699908a413a1d1709edbdcb9a828158b48a41476a532`,
+  source inventory SHA-256
+  `94c5feaaa89538f0c33694b86dfa83db537237386a145bddbe367f0ea585bf5a`;
+  canonical stage rebuilt/validated (45 files, 2 generated) and status is
+  `installed` / `managed-ok` with `updateAvailable: false`.
+- **Recovery points**: Top Bar backup
+  `20261230T233322Z-theme-pre-change-20261230T233322Z-13e2709a` has 45
+  entries, content digest
+  `d52c01a52f7bfffb4379558bea84525c36421b6e86c1156f891b87993d9007a9`,
+  previous package digest
+  `1f43d65d8c40802dd9a409b4978cd0d19f2c9eec5e9594a5e7c7dea3f5687c11`;
+  `verify --backup` passed and restore dry-run planned exactly 17
+  replacements, 0 creates/removals, 28 unchanged, 0 conflicts. Neighboring
+  domains were unchanged in this transition (`kde-appearance` backup
+  `ac5f995141b0ff808510f7ef8cf79d6dfc45cd0d9febf04ec7c700734c41dcc5`,
+  `kde-plasma` backup
+  `9c17919fc146743a8111c3a4a43ae09d9d8ed40d6ea9612dbb66ccf54c749ff5`,
+  `dolphin` backup
+  `6f0ea927bf1149af2b5a30ddc543dc5153c42314caa9024cc93b3c01a486589a`,
+  `ghostty` backup
+  `4904a2a3a5c78bbba7ef9ffa130b9866a8f241e28d5f0d4df69f4bef497ba651`);
+  `dock` only rebuilt its known non-bit-reproducible generated plugin `.so`
+  (backup
+  `1e4dc401a734177db10378a7150c161233ca4df4d81bb5d5b015e0d1a0233b4c`).
+  All backup verifies and restore dry-runs passed. No Dock QML, Plasma Style,
+  Dolphin, KWin decoration, Ghostty or GTK resource was modified.
 
 ## Build and staging pipeline
 

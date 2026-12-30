@@ -14,10 +14,33 @@ QQC2.AbstractButton {
     property string tip: ""
     property int glyphSize: 12
 
+    readonly property bool motionEnabled: !(style && style.reduceMotion === true)
+    readonly property int fastMotionDuration: style && style.motionFast !== undefined ? style.motionFast : 110
+    readonly property int motionEaseOut: style && style.motionEaseOut !== undefined ? style.motionEaseOut : Easing.OutCubic
+    property real iconReveal: 1
+
     implicitWidth: control.style ? control.style.controlSize : 20
     implicitHeight: control.style ? control.style.controlSize : 20
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
+
+    onIconNameChanged: {
+        if (!motionEnabled) {
+            iconReveal = 1;
+            return;
+        }
+        iconReveal = 0.45;
+        iconRevealAnimation.restart();
+    }
+
+    NumberAnimation {
+        id: iconRevealAnimation
+        target: control
+        property: "iconReveal"
+        to: 1
+        duration: control.fastMotionDuration
+        easing.type: control.motionEaseOut
+    }
 
     background: Rectangle {
         radius: 5
@@ -25,7 +48,7 @@ QQC2.AbstractButton {
             ? control.style.pressedColor
             : ((control.hovered || toolTip.containsMouse) ? control.style.hoverColor : "transparent")
         Behavior on color {
-            ColorAnimation { duration: control.style.duration; easing.type: Easing.OutCubic }
+            ColorAnimation { duration: control.style.duration; easing.type: control.motionEaseOut }
         }
     }
 
@@ -39,7 +62,10 @@ QQC2.AbstractButton {
             height: control.glyphSize
             source: control.iconName
             color: control.enabled ? control.style.textPrimary : control.style.textMuted
-            opacity: control.enabled ? 1.0 : 0.5
+            opacity: control.enabled ? control.iconReveal : 0.5 * control.iconReveal
+            Behavior on color {
+                ColorAnimation { duration: control.style.duration; easing.type: control.motionEaseOut }
+            }
         }
     }
 

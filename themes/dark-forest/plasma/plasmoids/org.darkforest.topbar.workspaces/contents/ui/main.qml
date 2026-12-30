@@ -51,6 +51,17 @@ PlasmoidItem {
         : i18nc("@info", "Desktop %1", activeIndex + 1)
     readonly property real nameWidth: showDesktopName ? nameMetrics.advanceWidth + 5 : 0
     readonly property real pillWidth: Math.max(44, pillPadding * 2 + rowWidth + nameWidth)
+    readonly property bool motionEnabled: !tokens.reduceMotion
+    property real nameReveal: 1
+
+    onActiveDesktopNameChanged: {
+        if (!motionEnabled) {
+            nameReveal = 1;
+            return;
+        }
+        nameReveal = 0.45;
+        nameRevealAnimation.restart();
+    }
 
     Layout.fillHeight: true
     Layout.minimumWidth: pillWidth
@@ -73,6 +84,15 @@ PlasmoidItem {
         font.family: tokens.fontFamily
         font.pixelSize: tokens.smallPixelSize
         text: root.activeDesktopName
+    }
+
+    NumberAnimation {
+        id: nameRevealAnimation
+        target: root
+        property: "nameReveal"
+        to: 1
+        duration: tokens.motionContent
+        easing.type: tokens.motionEaseOut
     }
 
     function switchDesktop(index) {
@@ -105,7 +125,7 @@ PlasmoidItem {
             border.width: 1
             border.color: tokens.moduleBorderColor
             Behavior on color {
-                ColorAnimation { duration: tokens.duration; easing.type: Easing.OutCubic }
+                ColorAnimation { duration: tokens.duration; easing.type: tokens.motionEaseOut }
             }
 
             Row {
@@ -123,6 +143,10 @@ PlasmoidItem {
                         readonly property bool active: index === root.activeIndex
                         width: active ? root.activeHitWidth : root.inactiveHitWidth
                         height: pill.height
+                        Behavior on width {
+                            enabled: root.motionEnabled
+                            NumberAnimation { duration: tokens.motionSpatial; easing.type: tokens.motionEaseOut }
+                        }
 
                         Rectangle {
                             anchors.centerIn: parent
@@ -133,10 +157,11 @@ PlasmoidItem {
                                 ? tokens.accent
                                 : (mouse.containsMouse ? tokens.textSecondary : tokens.textMuted)
                             Behavior on width {
-                                NumberAnimation { duration: tokens.duration; easing.type: Easing.OutCubic }
+                                enabled: root.motionEnabled
+                                NumberAnimation { duration: tokens.motionSpatial; easing.type: tokens.motionEaseOut }
                             }
                             Behavior on color {
-                                ColorAnimation { duration: tokens.duration; easing.type: Easing.OutCubic }
+                                ColorAnimation { duration: tokens.duration; easing.type: tokens.motionEaseOut }
                             }
                         }
 
@@ -171,6 +196,7 @@ PlasmoidItem {
                 font.pixelSize: tokens.smallPixelSize
                 font.weight: Font.Medium
                 color: tokens.textSecondary
+                opacity: root.nameReveal
                 elide: Text.ElideRight
                 text: root.activeDesktopName
                 textFormat: Text.PlainText

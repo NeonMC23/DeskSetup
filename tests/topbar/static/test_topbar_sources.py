@@ -403,6 +403,186 @@ class TopbarSourceTests(unittest.TestCase):
         ):
             self.assertIn(term, topbar_doc)
 
+    def test_motion_language_tokens_and_transitions(self):
+        style = (SHARED / "TopBarStyle.qml").read_text(encoding="utf-8")
+        for term in (
+            "property bool reduceMotion:",
+            "motionPreference === Qt.ReducedMotion",
+            "readonly property int duration: reduceMotion ? 0 : 150",
+            "readonly property int motionFast: reduceMotion ? 0 : 110",
+            "readonly property int motionContent: reduceMotion ? 0 : 190",
+            "readonly property int motionSpatial: reduceMotion ? 0 : 220",
+            "readonly property int motionProgress: reduceMotion ? 0 : 240",
+            "readonly property int motionWaveHeight: reduceMotion ? 0 : 70",
+            "readonly property int motionWaveOpacity: reduceMotion ? 0 : 120",
+            "readonly property int motionEaseOut: Easing.OutCubic",
+            "readonly property int motionEaseInOut: Easing.InOutCubic",
+            "readonly property int popupStateDuration: reduceMotion ? 0 : 180",
+        ):
+            self.assertIn(term, style)
+
+        center_ui = PLASMOIDS / "org.darkforest.topbar.center/contents/ui"
+        workspaces = (
+            PLASMOIDS / "org.darkforest.topbar.workspaces/contents/ui/main.qml"
+        ).read_text(encoding="utf-8")
+        for term in (
+            "property real nameReveal: 1",
+            "onActiveDesktopNameChanged",
+            "nameRevealAnimation",
+            "duration: tokens.motionSpatial",
+            "opacity: root.nameReveal",
+        ):
+            self.assertIn(term, workspaces)
+
+        clock = (center_ui / "ClockModule.qml").read_text(encoding="utf-8")
+        for term in (
+            "property real dateReveal: 1",
+            "onDateTextChanged",
+            "dateRevealAnimation",
+            "Time/seconds update immediately",
+            "opacity: module.dateReveal",
+        ):
+            self.assertIn(term, clock)
+
+        weather = (center_ui / "WeatherModule.qml").read_text(encoding="utf-8")
+        for term in (
+            "weatherSignature",
+            "lastWeatherSignature",
+            "refreshContentMotion",
+            "onDataRevisionChanged(): void",
+            "dataFadeIn",
+            "motionContent",
+        ):
+            self.assertIn(term, weather)
+
+        center_main = (center_ui / "main.qml").read_text(encoding="utf-8")
+        for term in (
+            "media.animatedWidth",
+            "Layout.preferredWidth: media.animatedWidth",
+            "media.hasSession || media.animatedWidth > 0.5",
+        ):
+            self.assertIn(term, center_main)
+
+        media = (center_ui / "MediaModule.qml").read_text(encoding="utf-8")
+        for term in (
+            "trackKey",
+            "pulseTrackChange",
+            "contentReveal",
+            "contentShift",
+            "animatedWidth",
+            "trackRevealAnimation",
+            "trackShiftAnimation",
+            "duration: module.progressMotionDuration",
+            "easing.type: module.motionEaseOut",
+        ):
+            self.assertIn(term, media)
+
+        media_button = (center_ui / "MediaButton.qml").read_text(encoding="utf-8")
+        for term in ("iconReveal", "iconRevealAnimation", "fastMotionDuration"):
+            self.assertIn(term, media_button)
+
+        visualizer = (center_ui / "MediaVisualizer.qml").read_text(encoding="utf-8")
+        for term in (
+            "waveHeightDuration",
+            "waveOpacityDuration",
+            "motionWaveHeight",
+            "motionWaveOpacity",
+            "enabled: visualizer.waveHeightDuration > 0",
+        ):
+            self.assertIn(term, visualizer)
+
+        calendar = (center_ui / "CalendarPopup.qml").read_text(encoding="utf-8")
+        for term in ("motionEnabled", "animated: motionEnabled", "transitionProgress", "motionEaseOut"):
+            self.assertIn(term, calendar)
+
+        weather_popup = (center_ui / "WeatherPopup.qml").read_text(encoding="utf-8")
+        for term in (
+            "contentSignature",
+            "lastContentSignature",
+            "refreshDataMotion",
+            "animated: motionEnabled",
+            "onDataRevisionChanged",
+            "pulseContent",
+        ):
+            self.assertIn(term, weather_popup)
+
+        active_indicator = (
+            PLASMOIDS
+            / "org.darkforest.topbar.activewindow/contents/ui/ActiveWindowIndicator.qml"
+        ).read_text(encoding="utf-8")
+        for term in (
+            "contentReveal",
+            "pulseContent",
+            "animatedPreferredWidth",
+            "contentRevealAnimation",
+            "spatialMotionDuration",
+        ):
+            self.assertIn(term, active_indicator)
+        active_main = (
+            PLASMOIDS
+            / "org.darkforest.topbar.activewindow/contents/ui/main.qml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("indicator.animatedPreferredWidth", active_main)
+
+        tray = PLASMOIDS / "org.darkforest.topbar.tray/contents/ui"
+        tray_main = (tray / "main.qml").read_text(encoding="utf-8")
+        for term in ("overflowReveal", "overflowRevealAnimation", "animated: tokens.reduceMotion !== true"):
+            self.assertIn(term, tray_main)
+        monitor = (tray / "MonitorModule.qml").read_text(encoding="utf-8")
+        for term in ("style.motionSpatial", "motionEaseOut", "enabled: cell.transitionDuration > 0"):
+            self.assertIn(term, monitor)
+        for name in ("SystemAppletTile.qml", "SniTile.qml"):
+            tile = (tray / name).read_text(encoding="utf-8")
+            self.assertIn("motionFast", tile)
+            self.assertIn("opacity: tile.attention ? 1 : 0", tile)
+        tray_tile = (tray / "SniTile.qml").read_text(encoding="utf-8")
+        self.assertIn("iconReveal", tray_tile)
+
+        show_desktop = (
+            PLASMOIDS / "org.darkforest.topbar.showdesktop/contents/ui/main.qml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("tokens.motionEaseOut", show_desktop)
+
+        center_tests = (REPO / "tests/topbar/center/CenterRefinementTests.qml").read_text(encoding="utf-8")
+        for term in (
+            "test_03_motion_tokens_and_reduced_motion",
+            "test_04_weather_refresh_does_not_animate_unchanged_data",
+            "test_05_clock_time_updates_stable_date_motion",
+            "reduceMotion = true",
+        ):
+            self.assertIn(term, center_tests)
+        for term in (
+            "cancelMonthTransition",
+            "contentRevealAnimation.stop()",
+            "contentRevealAnimation.stop();",
+            "trackRevealAnimation.stop();",
+            "overflowRevealAnimation.stop();",
+        ):
+            source_bundle = "\n".join(
+                path.read_text(encoding="utf-8")
+                for path in sorted(PLASMA.rglob("*.qml"))
+            )
+            self.assertIn(term, source_bundle)
+        self.assertIn("onHasActiveWindowChanged", active_indicator)
+        self.assertIn("onHasSessionChanged", media)
+        active_tests = (REPO / "tests/topbar/activewindow/ActiveWindowTests.qml").read_text(encoding="utf-8")
+        self.assertIn("test_08_active_window_motion_and_reduced_motion", active_tests)
+        topbar_doc = TOPBAR_DOC.read_text(encoding="utf-8")
+        for term in (
+            "Cohesive motion and transition system (2026-12-31)",
+            "motionFast",
+            "motionContent",
+            "motionSpatial",
+            "motionProgress",
+            "Qt.styleHints.accessibility.motionPreference",
+            "20261230T233322Z-13e2709a",
+            "d9ac312974e8bfaa42e80159a22bf73b6a3ec0969564ee3300b2bc19c3751d3a",
+            "d52c01a52f7bfffb4379558bea84525c36421b6e86c1156f891b87993d9007a9",
+            "45/45",
+            "Deliberately non-animated updates",
+        ):
+            self.assertIn(term, topbar_doc)
+
     def test_no_forbidden_private_runtime_or_generated_content(self):
         forbidden = {
             "personal absolute path": re.compile(r"/(?:home|Users)/[A-Za-z0-9._-]+"),

@@ -82,7 +82,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original Phase 12 repository source; MIT-licensed under owner confirmation.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies.",
-      "sha256": "8484c10baa1a4c797e2d33360720902e473a09ef0a89fc9de2b20bcb3cf867c2"
+      "sha256": "c0911ab32c9dd34e6317dd9b53b39e63ef6c4f4c28a8ce72228e68e20928b10a"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.activewindow/contents/ui/ActiveWindowModel.qml",
@@ -104,7 +104,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original Phase 12 repository source; MIT-licensed under owner confirmation.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies.",
-      "sha256": "10d370d5e1b7a070254542d12dfe11f4d420d5234bb3bffba62f6655c8b2f195"
+      "sha256": "2e9117471d0decf4fe46d0f9c05b3d28928897f38dda87e361c25a238e625465"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.activewindow/metadata.json",
@@ -148,7 +148,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "37e1fb036b5e4a5e6f684ae44ffe1ce4cb06b2c052213b9c090abd07dde0bfad"
+      "sha256": "481a97f12faea7c60667f7aecddb8b90465e2c0a2ef7f6a0b452b84f2ce488fa"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/ClockModule.qml",
@@ -159,7 +159,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "07298ba22dd0fa6d0a21f352e90a9235c584f7fa327e328e0c180b61aa0ee9cd"
+      "sha256": "a460bf3401e6975ab5136f5ecbda057f65fe4d85b70e98f5357eed339b803665"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/MediaButton.qml",
@@ -170,7 +170,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "9adb053c6b1cba1eb5ad8fc1a180cfd9ef415854b4c87c90f74e4b32f3dff9c0"
+      "sha256": "6c9f4d73baf65234eea6ec3dc9a2b46326770d75a13e52a9377b44818892ca0f"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/MediaModule.qml",
@@ -181,7 +181,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "73886583f4d5e57da275497863d5d899ef00cef8be3eddc86e042e57d2cd2d2d"
+      "sha256": "aa85c2c2fed8ee9bd19ce12d9616974a18da3dd24e86f473715d402f9533e99b"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/MediaVisualizer.qml",
@@ -192,7 +192,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "91076610feac9e6e7675202f2e001cef31da1093e28f27ae057f5c5dff86e686"
+      "sha256": "ebdfd0e30428fe2761d7b672b4fea84fed553675cece77561d3a5539feb2e2d1"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/PopupState.qml",
@@ -236,7 +236,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "3254aa07cef8f0e19108fef882e8c344d2e7b182964d6089c0b1537b45cf8c61"
+      "sha256": "87103173f36ca6c2d1454adff66ed349c340190de0c074ca033873f814c766f4"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/WeatherPopup.qml",
@@ -247,7 +247,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "38be1434dc5547e7fe3341296b8c17f03e5ef5e59b29503c8761378d65598cfa"
+      "sha256": "78ac50799d3d4946ca0aef94d1089ac2f309122f34b07935e8d6480f185afa8b"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/WeatherREADME.md",
@@ -335,7 +335,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "5d84705966e6ce48597a0e2fd37dc68c0a777a06bea34ca74e8d7d2904c9010d"
+      "sha256": "61c7ddce5c00280d020d048972f7b636ecfac00a1670e4cb517bea8036d660ae"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/metadata.json",
@@ -368,7 +368,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "7cb9884d19544fc64bf27a98827a98ae0c6df50a02116ea9fdeb8256ea7afc78"
+      "sha256": "07395390ea3fad2009d362adb77a0cfc6e6e69584f12538167e9dd46b933acc3"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.showdesktop/metadata.json",
@@ -412,7 +412,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "b37cd0a4caeefbe39c60d0b15c5108d374602c95f5ae60c4e8241730afafe1fc"
+      "sha256": "624314126c8e954e5324bde0fce5093fb052217c0e100724d0feaa9cf4e762ec"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/ui/MonitorSource.qml",
@@ -434,7 +434,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "f7c93744ede52a32792b52d2deb925497f63b9afffa01964163d2754f394583d"
+      "sha256": "4781cdb57890a5c8b17abcd1c3896499c92b486079d4ed6204f3773d7f62c417"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/ui/SystemAppletTile.qml",
@@ -445,7 +445,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "ebe652fbbe45afb0447f474ed11b8d58902bc0fee221b557312fd60077ec5ac6"
+      "sha256": "5293cdcdacd068007efa70d1fb12c89c47ac228e974fe6acafc459facb795c8d"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.tray/contents/ui/main.qml",
@@ -456,7 +456,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "3a1c1355273f549a544888c3b4d31e0f3fd66d024b71ffae119e5092450836e3"
+      "sha256": "5a58194583fc5b0e5dcf45016c539717bc5948271dcc4180622172bbb606988c"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.tray/metadata.json",
@@ -489,7 +489,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "e02ef88327e4300195641a5d8d0167bdb9d0742f958a0ae200f3461774bc2f81"
+      "sha256": "c00487a747da059eb9e0cafc955188957ab6e63657719e19703271e39cf453d1"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.workspaces/metadata.json",
@@ -511,7 +511,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); original shared styles covered by repository LICENSE.",
-      "sha256": "d3d1d7eca693900ece3ffab9c3d1013ff30f94c4b3267c7af8345a30b8d843e0"
+      "sha256": "1f517aec843b7378f48596b3bf433380187bb5eb2b57bb9a2727e367538668b8"
     },
     {
       "path": "plasma/topbar/TrayStyle.qml",

@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Window
 import QtTest
+import "../../../themes/dark-forest/plasma/topbar" as TopBarShared
 import "../../../themes/dark-forest/plasma/plasmoids/org.darkforest.topbar.center/contents/ui" as Center
 
 TestCase {
@@ -35,20 +36,41 @@ TestCase {
         return null;
     }
 
+    TopBarShared.TopBarStyle {
+        id: realTokens
+    }
+
     QtObject {
         id: mockStyle
         property color progressColor: Qt.rgba(0.54, 0.58, 0.49, 0.86)
         property color textPrimary: Qt.rgba(0.77, 0.78, 0.73, 1)
+        property color textSecondary: Qt.rgba(0.60, 0.61, 0.57, 0.64)
         property color textMuted: Qt.rgba(0.60, 0.61, 0.57, 0.40)
         property color accent: Qt.rgba(0.54, 0.58, 0.49, 1)
+        property color accentSoft: Qt.rgba(0.54, 0.58, 0.49, 0.16)
+        property color moduleColor: Qt.rgba(0.10, 0.12, 0.10, 0.05)
+        property color moduleHoverColor: Qt.rgba(0.18, 0.20, 0.18, 0.14)
+        property color moduleBorderColor: Qt.rgba(1, 1, 1, 0.08)
         property color popupInnerBorderColor: Qt.rgba(0.54, 0.58, 0.49, 0.20)
+        property color trackColor: Qt.rgba(0.60, 0.61, 0.57, 0.16)
         property int iconSize: 15
         property int bodyPixelSize: 12
+        property int smallPixelSize: 10
+        property int clockPixelSize: 13
         property int moduleHeight: 24
         property int moduleRadius: 8
         property int duration: 150
+        property int motionFast: 110
+        property int motionContent: 190
+        property int motionSpatial: 220
+        property int popupStateDuration: 180
+        property int motionWaveHeight: 70
+        property int motionWaveOpacity: 120
+        property int motionProgress: 240
+        property int motionEaseOut: Easing.OutCubic
+        property int motionEaseInOut: Easing.InOutCubic
+        property bool reduceMotion: false
         property string fontFamily: "Sans Serif"
-        property color trackColor: Qt.rgba(0.60, 0.61, 0.57, 0.16)
         function withAlpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a); }
     }
 
@@ -125,6 +147,15 @@ TestCase {
             style: mockStyle
             source: mockWeather
         }
+
+        Center.ClockModule {
+            id: clockModule
+            x: 100
+            y: 60
+            style: mockStyle
+            showDate: true
+            showUtc: false
+        }
     }
 
     function test_01_visualizer_ten_symmetric_bars() {
@@ -199,6 +230,94 @@ TestCase {
         wait(30);
         check(temperature.text === "-20°", "negative temperature text updates");
         check(temperature.implicitWidth <= temperature.width, "negative temperature fits slot");
+    }
+
+    function test_03_motion_tokens_and_reduced_motion() {
+        check(realTokens.duration === 150, "hover/focus duration token");
+        check(realTokens.motionFast === 110, "micro state motion token");
+        check(realTokens.motionContent === 190, "content replacement motion token");
+        check(realTokens.motionSpatial === 220, "spatial/width motion token");
+        check(realTokens.popupStateDuration === 180, "popup content motion token");
+        check(realTokens.motionProgress === 240, "progress catch-up motion token");
+        check(realTokens.motionWaveHeight === 70, "waveform height motion token");
+        check(realTokens.motionWaveOpacity === 120, "waveform opacity motion token");
+        check(realTokens.motionEaseOut === Easing.OutCubic, "standard ease-out token");
+        check(realTokens.motionEaseInOut === Easing.InOutCubic, "spatial ease-in-out token");
+        check(realTokens.reduceMotion === false, "reduced motion defaults off in normal environment");
+
+        realTokens.reduceMotion = true;
+        wait(5);
+        check(realTokens.duration === 0, "reduced motion disables hover/focus animation");
+        check(realTokens.motionFast === 0, "reduced motion disables micro motion");
+        check(realTokens.motionContent === 0, "reduced motion disables content motion");
+        check(realTokens.motionSpatial === 0, "reduced motion disables spatial motion");
+        check(realTokens.popupStateDuration === 0, "reduced motion disables popup content motion");
+        check(realTokens.motionProgress === 0, "reduced motion disables progress catch-up");
+        check(realTokens.motionWaveHeight === 0, "reduced motion disables waveform height tween");
+        check(realTokens.motionWaveOpacity === 0, "reduced motion disables waveform opacity tween");
+        realTokens.reduceMotion = false;
+        wait(5);
+        check(realTokens.duration === 150 && realTokens.motionContent === 190,
+            "motion tokens restore after reduced motion override");
+    }
+
+    function test_04_weather_refresh_does_not_animate_unchanged_data() {
+        var content = findChildByObjectName(weatherModule, "darkForestWeatherContent");
+        check(content !== null, "weather content resolved");
+        content.opacity = 1;
+        // Refresh with identical displayed information must not restart the fade.
+        mockWeather.dataRevision += 1;
+        mockWeather.dataRevisionChanged();
+        wait(30);
+        check(content.opacity === 1, "unchanged weather refresh keeps stable opacity");
+        check(weatherModule.lastWeatherSignature === weatherModule.weatherSignature,
+            "unchanged weather signature retained");
+
+        mockWeather.data.current.temperatureC = 17;
+        mockWeather.dataRevision += 1;
+        mockWeather.dataRevisionChanged();
+        check(content.opacity < 1, "changed weather information starts content reveal");
+        check(weatherModule.lastWeatherSignature === weatherModule.weatherSignature,
+            "changed weather signature recorded");
+        wait(weatherModule.contentMotionDuration + 50);
+        check(Math.abs(content.opacity - 1) < 0.001, "weather content reveal settles to opaque");
+
+        // Reduced motion mode updates the values without a fade.
+        mockStyle.reduceMotion = true;
+        content.opacity = 1;
+        mockWeather.data.current.temperatureC = 21;
+        mockWeather.dataRevision += 1;
+        mockWeather.dataRevisionChanged();
+        wait(10);
+        check(content.opacity === 1, "reduced motion weather update is immediate");
+        mockStyle.reduceMotion = false;
+        wait(10);
+    }
+
+    function test_05_clock_time_updates_stable_date_motion() {
+        clockModule.now = new Date(2026, 11, 31, 12, 0, 0);
+        wait(clockModule.dateMotionDuration + 30);
+        clockModule.dateReveal = 1;
+        var originalTime = clockModule.timeText;
+        var originalDate = clockModule.dateText;
+        clockModule.now = new Date(2026, 11, 31, 12, 1, 0);
+        wait(20);
+        check(clockModule.timeText !== originalTime, "time text updates");
+        check(clockModule.dateText === originalDate, "date text stable within day");
+        check(clockModule.dateReveal === 1, "time changes do not animate clock");
+
+        clockModule.now = new Date(2027, 0, 1, 12, 0, 0);
+        check(clockModule.dateReveal < 1, "date rollover starts restrained reveal");
+        wait(clockModule.dateMotionDuration + 50);
+        check(Math.abs(clockModule.dateReveal - 1) < 0.001, "date reveal settles");
+
+        mockStyle.reduceMotion = true;
+        clockModule.dateReveal = 1;
+        clockModule.now = new Date(2027, 0, 2, 12, 0, 0);
+        wait(10);
+        check(clockModule.dateReveal === 1, "reduced motion date update is immediate");
+        mockStyle.reduceMotion = false;
+        wait(10);
     }
 
     function test_99_clean_summary() {

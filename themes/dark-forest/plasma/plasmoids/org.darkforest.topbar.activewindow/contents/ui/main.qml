@@ -21,7 +21,7 @@ PlasmoidItem {
 
     Layout.fillHeight: true
     Layout.minimumWidth: activeWindowModel.hasActiveWindow ? indicator.minimumWidth : 0
-    Layout.preferredWidth: activeWindowModel.hasActiveWindow ? indicator.preferredWidth : 0
+    Layout.preferredWidth: activeWindowModel.hasActiveWindow ? indicator.animatedPreferredWidth : 0
     Layout.maximumWidth: activeWindowModel.hasActiveWindow ? indicator.maximumWidth : 0
     Layout.preferredHeight: tokens.barHeight
     Layout.alignment: Qt.AlignVCenter

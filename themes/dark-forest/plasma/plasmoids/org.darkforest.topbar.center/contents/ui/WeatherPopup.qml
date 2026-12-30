@@ -70,6 +70,15 @@ PlasmaCore.AppletPopup {
         ? forecastCount * forecastRowHeight + (forecastCount - 1) * forecastRowSpacing
         : 0
 
+    readonly property bool motionEnabled: !(style && style.reduceMotion === true)
+    readonly property int motionEaseOut: style && style.motionEaseOut !== undefined ? style.motionEaseOut : Easing.OutCubic
+    readonly property string contentSignature: ready && currentData !== null
+        ? [String(currentData.weatherCode), String(currentData.isDay), String(currentData.temperatureC),
+           String(currentData.apparentC), String(currentData.humidity), String(currentData.windSpeedKmh),
+           currentDetailsText, currentSecondaryText, String(forecastCount)].join("|")
+        : String(source ? source.state : "")
+    property string lastContentSignature: ""
+
     property WeatherGeocoder geocoder: WeatherGeocoder {
         active: popup.visible && popup.editorOpen && !popup.editorCoordinateMode
         query: (popup.visible && popup.editorOpen && !popup.editorCoordinateMode) ? popup.searchQuery : ""
@@ -98,8 +107,8 @@ PlasmaCore.AppletPopup {
         target: popup
         property: "contentReveal"
         to: 1
-        duration: popup.style ? popup.style.popupStateDuration : 180
-        easing.type: Easing.OutCubic
+        duration: popup.style && popup.style.popupStateDuration !== undefined ? popup.style.popupStateDuration : 180
+        easing.type: popup.motionEaseOut
     }
 
     readonly property var geocodeResults: geocoder.results
@@ -250,13 +259,15 @@ PlasmaCore.AppletPopup {
 
     visualParent: anchorItem
     popupDirection: Qt.BottomEdge
-    animated: true
+    animated: motionEnabled
     hideOnWindowDeactivate: !deactivateGuard
 
     onVisibleChanged: {
         if (visible) {
             requestActivate();
         } else {
+            contentRevealAnimation.stop();
+            contentReveal = 1;
             confirmationTimer.stop();
             confirmationText = "";
             closeEditor();
@@ -264,10 +275,32 @@ PlasmaCore.AppletPopup {
         }
     }
 
+    function refreshDataMotion() {
+        const signature = popup.contentSignature;
+        if (signature === popup.lastContentSignature) {
+            return;
+        }
+        popup.lastContentSignature = signature;
+        popup.pulseContent();
+    }
+
+    onContentSignatureChanged: {
+        if (popup.lastContentSignature.length > 0) {
+            popup.refreshDataMotion();
+        }
+    }
+
+    Component.onCompleted: {
+        popup.lastContentSignature = popup.contentSignature;
+    }
+
     property Connections sourceConnections: Connections {
         target: popup.source
         function onStateChanged(): void {
-            popup.pulseContent();
+            popup.refreshDataMotion();
+        }
+        function onDataRevisionChanged(): void {
+            popup.refreshDataMotion();
         }
     }
 
@@ -473,7 +506,7 @@ PlasmaCore.AppletPopup {
             border.width: 1
             border.color: field.activeFocus ? field.style.accent : field.style.moduleBorderColor
             Behavior on border.color {
-                ColorAnimation { duration: field.style.duration; easing.type: Easing.OutCubic }
+                ColorAnimation { duration: field.style.duration; easing.type: popup.motionEaseOut }
             }
         }
 
@@ -519,7 +552,7 @@ PlasmaCore.AppletPopup {
             border.width: button.activeFocus ? 1 : 0
             border.color: button.style.accent
             Behavior on color {
-                ColorAnimation { duration: button.style.duration; easing.type: Easing.OutCubic }
+                ColorAnimation { duration: button.style.duration; easing.type: popup.motionEaseOut }
             }
         }
 
@@ -571,7 +604,7 @@ PlasmaCore.AppletPopup {
         Accessible.onPressAction: row.accept()
 
         Behavior on color {
-            ColorAnimation { duration: row.style.duration; easing.type: Easing.OutCubic }
+            ColorAnimation { duration: row.style.duration; easing.type: popup.motionEaseOut }
         }
 
         HoverHandler { id: rowHover }

@@ -123,10 +123,10 @@ PlasmoidItem {
                 style: tokens
                 showProgress: Plasmoid.configuration.showProgress
                 maxTextWidth: root.mediaMaxWidth
-                visible: root.showMedia && media.hasSession
-                Layout.minimumWidth: Math.min(implicitWidth, minimumWidth)
-                Layout.preferredWidth: implicitWidth
-                Layout.maximumWidth: implicitWidth
+                visible: root.showMedia && (media.hasSession || media.animatedWidth > 0.5)
+                Layout.minimumWidth: media.hasSession ? Math.min(media.implicitWidth, media.minimumWidth) : 0
+                Layout.preferredWidth: media.animatedWidth
+                Layout.maximumWidth: Math.max(media.animatedWidth, media.hasSession ? media.implicitWidth : 0)
             }
 
             ClockModule {

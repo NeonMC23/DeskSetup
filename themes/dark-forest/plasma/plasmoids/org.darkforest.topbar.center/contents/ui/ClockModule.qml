@@ -36,6 +36,30 @@ Rectangle {
         const m = ("0" + d.getUTCMinutes()).slice(-2);
         return h + ":" + m + " UTC";
     }
+    readonly property bool motionEnabled: !(style && style.reduceMotion === true)
+    readonly property int dateMotionDuration: style && style.motionContent !== undefined ? style.motionContent : 190
+    readonly property int motionEaseOut: style && style.motionEaseOut !== undefined ? style.motionEaseOut : Easing.OutCubic
+    property real dateReveal: 1
+
+    // Time/seconds update immediately and stay visually stable; only a date
+    // rollover gets a restrained reveal so the clock never pulses each second.
+    onDateTextChanged: {
+        if (!motionEnabled) {
+            dateReveal = 1;
+            return;
+        }
+        dateReveal = 0.5;
+        dateRevealAnimation.restart();
+    }
+
+    NumberAnimation {
+        id: dateRevealAnimation
+        target: module
+        property: "dateReveal"
+        to: 1
+        duration: module.dateMotionDuration
+        easing.type: module.motionEaseOut
+    }
 
     HoverHandler { id: hover }
 
@@ -63,7 +87,7 @@ Rectangle {
     implicitWidth: row.implicitWidth + 20
 
     Behavior on color {
-        ColorAnimation { duration: style.duration; easing.type: Easing.OutCubic }
+        ColorAnimation { duration: style.duration; easing.type: module.motionEaseOut }
     }
 
     RowLayout {
@@ -104,6 +128,7 @@ Rectangle {
                 font.family: module.style.fontFamily
                 font.pixelSize: module.style.smallPixelSize
                 color: module.style.textSecondary
+                opacity: module.dateReveal
                 text: module.dateText
                 textFormat: Text.PlainText
                 elide: Text.ElideRight

@@ -34,10 +34,10 @@ PlasmaCore.AppletPopup {
     readonly property var monthCells: CalendarMath.buildMonthGrid(displayedYear, displayedMonth, firstDayOfWeek)
     readonly property string monthLabel: CalendarMath.monthYearLabel(locale, displayedYear, displayedMonth, Locale.LongFormat)
 
-    // No reduced-motion flag is reliably exposed by this Plasma/Kirigami QML
-    // stack; keep the month transition short and unobtrusive.
-    readonly property real transitionDistance: 10
-    readonly property int transitionDuration: style ? style.popupStateDuration : 180
+    readonly property bool motionEnabled: !(style && style.reduceMotion === true)
+    readonly property int motionEaseOut: style && style.motionEaseOut !== undefined ? style.motionEaseOut : Easing.OutCubic
+    readonly property real transitionDistance: motionEnabled ? 10 : 0
+    readonly property int transitionDuration: style && style.popupStateDuration !== undefined ? style.popupStateDuration : 180
     property real transitionProgress: 1
     property int transitionDirection: 0
     property var previousMonthCells: []
@@ -62,7 +62,7 @@ PlasmaCore.AppletPopup {
 
     visualParent: anchorItem
     popupDirection: Qt.BottomEdge
-    animated: true
+    animated: motionEnabled
     hideOnWindowDeactivate: !deactivateGuard
 
     onVisibleChanged: {
@@ -124,7 +124,7 @@ PlasmaCore.AppletPopup {
         from: 0
         to: 1
         duration: popup.transitionDuration
-        easing.type: Easing.OutCubic
+        easing.type: popup.motionEaseOut
 
         onFinished: {
             popup.previousMonthCells = [];
@@ -153,7 +153,7 @@ PlasmaCore.AppletPopup {
             border.width: navButton.activeFocus ? 1 : 0
             border.color: navButton.style.accent
             Behavior on color {
-                ColorAnimation { duration: navButton.style.duration; easing.type: Easing.OutCubic }
+                ColorAnimation { duration: navButton.style.duration; easing.type: popup.motionEaseOut }
             }
         }
 
@@ -231,7 +231,7 @@ PlasmaCore.AppletPopup {
                 border.width: dayCell.isToday && !dayCell.isTodayInMonth ? 1 : 0
                 border.color: popup.style.accent
                 Behavior on color {
-                    ColorAnimation { duration: popup.style.duration; easing.type: Easing.OutCubic }
+                    ColorAnimation { duration: popup.style.duration; easing.type: popup.motionEaseOut }
                 }
             }
 

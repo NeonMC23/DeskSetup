@@ -55,6 +55,27 @@ PlasmaCore.ToolTipArea {
         }
         return model.ToolTipSubTitle ?? tooltipSub;
     }
+    readonly property int fastMotionDuration: style && style.motionFast !== undefined ? style.motionFast : 110
+    readonly property int motionEaseOut: style && style.motionEaseOut !== undefined ? style.motionEaseOut : Easing.OutCubic
+    property real iconReveal: 1
+
+    onIconSourceChanged: {
+        if (tile.style && tile.style.reduceMotion === true) {
+            iconReveal = 1;
+            return;
+        }
+        iconReveal = 0.45;
+        iconRevealAnimation.restart();
+    }
+
+    NumberAnimation {
+        id: iconRevealAnimation
+        target: tile
+        property: "iconReveal"
+        to: 1
+        duration: tile.fastMotionDuration
+        easing.type: tile.motionEaseOut
+    }
 
     active: tooltipTitle.length > 0 || tooltipSub.length > 0
     mainText: tooltipTitle
@@ -116,10 +137,10 @@ PlasmaCore.ToolTipArea {
             : (tile.attention ? tile.style.attentionColor : tile.style.appTileBorderColor)
 
         Behavior on color {
-            ColorAnimation { duration: tile.style.duration; easing.type: Easing.OutCubic }
+            ColorAnimation { duration: tile.style.duration; easing.type: tile.motionEaseOut }
         }
         Behavior on border.color {
-            ColorAnimation { duration: tile.style.duration; easing.type: Easing.OutCubic }
+            ColorAnimation { duration: tile.style.duration; easing.type: tile.motionEaseOut }
         }
     }
 
@@ -135,9 +156,9 @@ PlasmaCore.ToolTipArea {
             anchors.fill: parent
             source: tile.iconSource
             active: hover.hovered || tile.attention || tile.activeFocus
-            opacity: tile.attention || tile.activeFocus ? 1.0 : 0.94
-            Behavior on opacity {
-                NumberAnimation { duration: tile.style.duration; easing.type: Easing.OutCubic }
+            opacity: (tile.attention || tile.activeFocus ? 1.0 : 0.94) * tile.iconReveal
+            Behavior on color {
+                ColorAnimation { duration: tile.style.duration; easing.type: tile.motionEaseOut }
             }
         }
     }
@@ -164,7 +185,7 @@ PlasmaCore.ToolTipArea {
     }
 
     Rectangle {
-        visible: tile.attention
+        visible: opacity > 0.001
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 2
@@ -172,6 +193,10 @@ PlasmaCore.ToolTipArea {
         height: 4
         radius: 2
         color: tile.style.attentionColor
+        opacity: tile.attention ? 1 : 0
+        Behavior on opacity {
+            NumberAnimation { duration: tile.fastMotionDuration; easing.type: tile.motionEaseOut }
+        }
     }
 
     PlasmaExtras.Menu {

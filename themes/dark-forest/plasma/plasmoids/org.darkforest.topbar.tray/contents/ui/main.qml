@@ -20,6 +20,7 @@ ContainmentItem {
     Plasmoid.constraintHints: Plasmoid.CanFillArea
 
     property bool overflowOpen: false
+    property real overflowReveal: 1
     // Shell CompactApplet sets RequiresAttentionStatus on an applet while its
     // popup is open and restores the previous value on close. Remember the
     // stable status so a passive overflow icon does not jump into the main
@@ -134,6 +135,15 @@ ContainmentItem {
             return value === PlasmaCore.Types.PassiveStatus;
         }
         Component.onCompleted: sourceModel = trayApplet.backendModel
+    }
+
+    NumberAnimation {
+        id: overflowRevealAnimation
+        target: trayApplet
+        property: "overflowReveal"
+        to: 1
+        duration: tokens.motionContent
+        easing.type: tokens.motionEaseOut
     }
 
     Connections {
@@ -257,7 +267,7 @@ ContainmentItem {
                 HoverHandler { id: systemHover }
 
                 Behavior on color {
-                    ColorAnimation { duration: tokens.duration; easing.type: Easing.OutCubic }
+                    ColorAnimation { duration: tokens.duration; easing.type: tokens.motionEaseOut }
                 }
 
                 Row {
@@ -343,10 +353,10 @@ ContainmentItem {
                     border.color: trayApplet.overflowOpen ? tokens.tileActiveBorderColor : tokens.overflowTileBorderColor
 
                     Behavior on color {
-                        ColorAnimation { duration: tokens.duration; easing.type: Easing.OutCubic }
+                        ColorAnimation { duration: tokens.duration; easing.type: tokens.motionEaseOut }
                     }
                     Behavior on border.color {
-                        ColorAnimation { duration: tokens.duration; easing.type: Easing.OutCubic }
+                        ColorAnimation { duration: tokens.duration; easing.type: tokens.motionEaseOut }
                     }
                 }
 
@@ -359,10 +369,11 @@ ContainmentItem {
                     opacity: trayApplet.overflowOpen ? 1.0 : 0.88
                     rotation: trayApplet.overflowOpen ? 180 : 0
                     Behavior on rotation {
-                        RotationAnimation { duration: tokens.duration; easing.type: Easing.OutCubic }
+                        enabled: !tokens.reduceMotion
+                        RotationAnimation { duration: tokens.motionSpatial; easing.type: tokens.motionEaseOut }
                     }
                     Behavior on opacity {
-                        NumberAnimation { duration: tokens.duration; easing.type: Easing.OutCubic }
+                        NumberAnimation { duration: tokens.duration; easing.type: tokens.motionEaseOut }
                     }
                 }
 
@@ -391,14 +402,23 @@ ContainmentItem {
         appletInterface: trayApplet
         visible: trayApplet.overflowOpen
         popupDirection: Qt.BottomEdge
+        animated: tokens.reduceMotion !== true
         hideOnWindowDeactivate: !trayApplet.hasExpandedOverflowApplet
         backgroundHints: (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersOpaqueBackground)
             ? PlasmaCore.AppletPopup.SolidBackground
             : PlasmaCore.AppletPopup.StandardBackground
         onVisibleChanged: {
             if (visible) {
+                if (tokens.reduceMotion === true) {
+                    trayApplet.overflowReveal = 1;
+                } else {
+                    trayApplet.overflowReveal = 0.65;
+                    overflowRevealAnimation.restart();
+                }
                 overflowPopup.requestActivate();
             } else {
+                overflowRevealAnimation.stop();
+                trayApplet.overflowReveal = 1;
                 trayApplet.overflowOpen = false;
             }
         }
@@ -422,6 +442,7 @@ ContainmentItem {
                 anchors.top: parent.top
                 anchors.margins: tokens.overflowPadding
                 spacing: 8
+                opacity: trayApplet.overflowReveal
 
                 Flow {
                     id: systemOverflowFlow

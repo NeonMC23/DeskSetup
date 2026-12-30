@@ -44,6 +44,35 @@ PlasmaCore.ToolTipArea {
         : "—"
     readonly property color contentColor: ready ? style.textPrimary : style.textMuted
     readonly property real contentOpacity: ready ? 1 : (loading ? 0.55 : 0.7)
+    readonly property bool motionEnabled: !(style && style.reduceMotion === true)
+    readonly property int contentMotionDuration: style && style.motionContent !== undefined ? style.motionContent : 190
+    readonly property int motionEaseOut: style && style.motionEaseOut !== undefined ? style.motionEaseOut : Easing.OutCubic
+    readonly property string weatherSignature: iconName + "|" + temperatureText + "|" + weatherInfo.condition + "|" + (source ? String(source.state) : "")
+    property string lastWeatherSignature: ""
+
+    function refreshContentMotion() {
+        const signature = module.weatherSignature;
+        if (signature === module.lastWeatherSignature) {
+            return;
+        }
+        module.lastWeatherSignature = signature;
+        if (!module.motionEnabled) {
+            contentRow.opacity = 1;
+            return;
+        }
+        contentRow.opacity = 0.55;
+        dataFadeIn.restart();
+    }
+
+    onWeatherSignatureChanged: {
+        if (module.lastWeatherSignature.length > 0) {
+            module.refreshContentMotion();
+        }
+    }
+
+    Component.onCompleted: {
+        module.lastWeatherSignature = module.weatherSignature;
+    }
 
     // Persistent weather frame: always visible using shared accent/popup
     // tokens. Interaction enhances the same frame; keyboard focus adds a
@@ -155,10 +184,10 @@ PlasmaCore.ToolTipArea {
         border.width: module.frameBorderWidth
         border.color: module.frameBorderColor
         Behavior on color {
-            ColorAnimation { duration: module.style.duration; easing.type: Easing.OutCubic }
+            ColorAnimation { duration: module.style.duration; easing.type: module.motionEaseOut }
         }
         Behavior on border.color {
-            ColorAnimation { duration: module.style.duration; easing.type: Easing.OutCubic }
+            ColorAnimation { duration: module.style.duration; easing.type: module.motionEaseOut }
         }
     }
 
@@ -178,10 +207,10 @@ PlasmaCore.ToolTipArea {
             color: module.contentColor
             opacity: module.contentOpacity
             Behavior on opacity {
-                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: module.contentMotionDuration; easing.type: module.motionEaseOut }
             }
             Behavior on color {
-                ColorAnimation { duration: module.style.duration; easing.type: Easing.OutCubic }
+                ColorAnimation { duration: module.style.duration; easing.type: module.motionEaseOut }
             }
         }
 
@@ -200,10 +229,10 @@ PlasmaCore.ToolTipArea {
             color: module.contentColor
             opacity: module.contentOpacity
             Behavior on opacity {
-                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: module.contentMotionDuration; easing.type: module.motionEaseOut }
             }
             Behavior on color {
-                ColorAnimation { duration: module.style.duration; easing.type: Easing.OutCubic }
+                ColorAnimation { duration: module.style.duration; easing.type: module.motionEaseOut }
             }
         }
     }
@@ -211,8 +240,7 @@ PlasmaCore.ToolTipArea {
     Connections {
         target: module.source
         function onDataRevisionChanged(): void {
-            contentRow.opacity = 0.55;
-            dataFadeIn.restart();
+            module.refreshContentMotion();
         }
     }
 
@@ -221,8 +249,8 @@ PlasmaCore.ToolTipArea {
         target: contentRow
         property: "opacity"
         to: 1
-        duration: 180
-        easing.type: Easing.OutCubic
+        duration: module.contentMotionDuration
+        easing.type: module.motionEaseOut
     }
 
     MouseArea {

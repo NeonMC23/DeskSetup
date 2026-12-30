@@ -189,7 +189,11 @@ Six domains are genuinely supported today:
   Window Indicator to show full short/medium titles within a 480 px default
   cap
   (deployed through theme transitions ending at
-  `20261230T230305Z-d5432524`, with the pre-refinement backup retained).
+  `20261230T230305Z-d5432524`, with the pre-refinement backup retained). A
+  cohesive motion pass now shares timing/easing tokens across the Top Bar,
+  respects Qt's reduced-motion preference, suppresses motion for unchanged
+  weather/metadata refreshes, and distinguishes media track replacement from
+  ordinary metadata updates (transition `20261230T233322Z-13e2709a`).
 - **KDE Appearance (`kde-appearance`)** — manages a narrow reviewed subset:
   Forest color scheme, DarkForest Aurorae decoration (refined 12 px corners,
   1 px outline, icon-free hover-only semantic controls, translucent titlebar

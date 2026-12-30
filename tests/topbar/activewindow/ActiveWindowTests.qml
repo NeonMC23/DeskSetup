@@ -79,6 +79,16 @@ TestCase {
         property int spacing: 6
         property int innerSpacing: 4
         property int duration: 0
+        property int motionFast: 0
+        property int motionContent: 0
+        property int motionSpatial: 0
+        property int popupStateDuration: 0
+        property int motionWaveHeight: 0
+        property int motionWaveOpacity: 0
+        property int motionProgress: 0
+        property int motionEaseOut: Easing.OutCubic
+        property int motionEaseInOut: Easing.InOutCubic
+        property bool reduceMotion: false
         property string fontFamily: "Sans Serif"
         property int bodyPixelSize: 12
         property color moduleColor: Qt.rgba(0.10, 0.12, 0.10, 0.56)
@@ -560,6 +570,49 @@ TestCase {
         check(!secondaryLabel.visible, "secondary label hidden when width is too narrow");
         check(primaryLabel.x + primaryLabel.width <= indicator.width, "narrow primary stays inside");
 
+        indicator.maxWidth = 260;
+    }
+
+    function test_08_active_window_motion_and_reduced_motion() {
+        resetMock();
+        indicator.maxWidth = 480;
+        mockModel.activeTask = makeWindow({
+            appName: "Motion App A",
+            appId: "motion.a",
+            windowTitle: "Motion Title One",
+            decoration: "a"
+        });
+        wait(tokens.motionContent + tokens.motionSpatial + 60);
+        indicator.contentReveal = 1;
+        wait(10);
+        mockModel.activeTask = makeWindow({
+            appName: "Motion App B",
+            appId: "motion.b",
+            windowTitle: "Motion Title Two",
+            decoration: "b"
+        });
+        check(indicator.contentReveal < 1, "identity/title change starts content reveal");
+        wait(tokens.motionContent + 60);
+        check(Math.abs(indicator.contentReveal - 1) < 0.001, "content reveal settles to opaque");
+
+        var savedReduceMotion = tokens.reduceMotion;
+        tokens.reduceMotion = true;
+        wait(10);
+        indicator.contentReveal = 1;
+        mockModel.activeTask = makeWindow({
+            appName: "Reduced Motion",
+            appId: "reduced.motion",
+            windowTitle: "Immediate",
+            decoration: "r"
+        });
+        wait(10);
+        check(indicator.contentReveal === 1, "reduced motion skips content fade");
+        indicator.width = indicator.preferredWidth;
+        wait(10);
+        check(Math.abs(indicator.animatedPreferredWidth - indicator.preferredWidth) < 0.5,
+            "reduced motion applies width immediately");
+        tokens.reduceMotion = savedReduceMotion;
+        wait(10);
         indicator.maxWidth = 260;
     }
 

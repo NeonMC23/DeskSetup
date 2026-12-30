@@ -64,10 +64,10 @@ PlasmoidItem {
                 border.color: root.showingDesktop ? tokens.accent : tokens.moduleBorderColor
 
                 Behavior on color {
-                    ColorAnimation { duration: tokens.duration; easing.type: Easing.OutCubic }
+                    ColorAnimation { duration: tokens.duration; easing.type: tokens.motionEaseOut }
                 }
                 Behavior on border.color {
-                    ColorAnimation { duration: tokens.duration; easing.type: Easing.OutCubic }
+                    ColorAnimation { duration: tokens.duration; easing.type: tokens.motionEaseOut }
                 }
             }
 
@@ -81,8 +81,11 @@ PlasmoidItem {
                     ? tokens.accent
                     : tokens.textPrimary
                 opacity: mouse.containsMouse || root.showingDesktop ? 1.0 : 0.92
+                Behavior on color {
+                    ColorAnimation { duration: tokens.duration; easing.type: tokens.motionEaseOut }
+                }
                 Behavior on opacity {
-                    NumberAnimation { duration: tokens.duration; easing.type: Easing.OutCubic }
+                    NumberAnimation { duration: tokens.duration; easing.type: tokens.motionEaseOut }
                 }
             }
 

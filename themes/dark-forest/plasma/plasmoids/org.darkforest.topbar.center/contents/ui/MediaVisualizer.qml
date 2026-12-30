@@ -23,6 +23,9 @@ Item {
     // +18.75% active peak amplitude (16 -> 19 px) while keeping the 2 px
     // idle bar and 22 px overall implicit height unchanged and centered.
     readonly property real maxHeight: 19
+    readonly property int waveHeightDuration: style && style.motionWaveHeight !== undefined ? style.motionWaveHeight : 70
+    readonly property int waveOpacityDuration: style && style.motionWaveOpacity !== undefined ? style.motionWaveOpacity : 120
+    readonly property int motionEaseOut: style && style.motionEaseOut !== undefined ? style.motionEaseOut : Easing.OutCubic
 
     implicitWidth: contentWidth
     implicitHeight: 22
@@ -129,10 +132,12 @@ Item {
                 opacity: 0.45 + 0.55 * level
 
                 Behavior on height {
-                    NumberAnimation { duration: 70; easing.type: Easing.OutCubic }
+                    enabled: visualizer.waveHeightDuration > 0
+                    NumberAnimation { duration: visualizer.waveHeightDuration; easing.type: visualizer.motionEaseOut }
                 }
                 Behavior on opacity {
-                    NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+                    enabled: visualizer.waveOpacityDuration > 0
+                    NumberAnimation { duration: visualizer.waveOpacityDuration; easing.type: visualizer.motionEaseOut }
                 }
             }
         }
