@@ -349,6 +349,13 @@ previous package digest
 verification passed and restore dry-run planned exactly 1 key replacement and
 8 unchanged settings with no side effects.
 
+On 2026-12-30 the theme manager deployed the DarkForest indicator SVG
+regression fix through transition `20261230T215150Z-c1a6b08e` (only
+`kde-appearance` replaced `bar_meter_horizontal.svg` and `slider.svg`);
+`kde-plasma` remained unchanged and verified `9/9` keys, backup content digest
+`4b10a6239457aa46e0c88790c0511f0b72e5a712ae4230d4186cbcb4f9d44912`. See
+[`docs/kde-appearance.md`](kde-appearance.md).
+
 On 2026-12-29 the theme manager deployed the strong Dark Glass / seam-free
 DarkForest Plasma Style assets through transition `20261229T021742Z-4ab7d8d7`;
 `kde-plasma` remained unchanged and verified `9/9` keys (backup content digest

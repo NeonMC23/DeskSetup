@@ -2,11 +2,16 @@
 
 Status: **KDE Appearance domain implemented, deployed through the global CLI
 and theme manager, and manually visually accepted for prior states.** The
-latest deployment on 2026-12-29 strengthened the DarkForest Plasma Style to
-the strong Dark Glass tier and eliminated the nine-slice seam/grid artifact
-(transition `20261229T021742Z-4ab7d8d7`); Top Bar module/tray fill tokens were
-reduced in the same transition so modules integrate into the transparent
-panel. Earlier 2026-12-28 deployments refined the **DarkForest** Aurorae
+strong Dark Glass transparency introduced on 2026-12-29 was visually approved
+by the user on 2026-12-30. A follow-up deployment on 2026-12-30 fixed the
+missing functional indicator/control SVGs (`widgets/bar_meter_horizontal.svg`
+and `widgets/slider.svg`) without changing the approved opacity tier or Top
+Bar tokens (transition `20261230T215150Z-c1a6b08e`). The 2026-12-29 deployment
+strengthened the DarkForest Plasma Style to the strong Dark Glass tier and
+eliminated the nine-slice seam/grid artifact (transition
+`20261229T021742Z-4ab7d8d7`); Top Bar module/tray fill tokens were reduced in
+the same transition so modules integrate into the transparent panel. Earlier
+2026-12-28 deployments refined the **DarkForest** Aurorae
 window decoration (explicit 12 px rounded corners, icon-free hover-only
 semantic controls, squared maximized frames, restrained translucent surfaces
 and a real KWin blur mask), replaced the previous dark cursor selection with
@@ -20,7 +25,8 @@ original palette-aware SVG/metadata files with nine-slice `mask-*` regions for
 native KWin blur), selected by `kde-plasma` through `plasmarc [Theme]
 name=DarkForest`. Manual visual acceptance of the refined window decoration,
 the cursor theme, the strong Dark Glass Plasma Style, the Top Bar transparency
-integration, and the seam fix is pending.
+integration, and the seam fix remains pending; the 2026-12-30 indicator
+restoration is runtime-verified below.
 
 The domain intentionally manages a narrow, reviewed subset of Dark Forest KDE
 appearance resources. It does not manage the whole Plasma desktop, panels,
@@ -345,6 +351,148 @@ edges with no periodic stripe rows.
   windows and launcher popup were closed afterward. This is technical
   validation only; aesthetic acceptance by the user is pending and is not
   claimed here.
+
+## DarkForest indicator SVG regression fix (2026-12-30)
+
+### Root cause
+
+Commit `764daa7` regenerated the nine-slice assets with filled geometry, but
+its generator wrote zero-height `<rect height="0">` elements for the
+`left`, `center` and `right` slices of the two 6 px-high frames
+`widgets/bar_meter_horizontal.svg` and `widgets/slider.svg` (200%/top+bottom
+corners consume the full height, leaving a zero-height middle). Qt's
+`QSvgRenderer::boundsOnElement()` returns an invalid (empty) rectangle for a
+zero-height rect, so KSvg's `Svg::elementRect()` is invalid and
+`Svg::hasElementPrefix("bar-inactive")`, `hasElementPrefix("bar-active")`,
+`hasElementPrefix("groove")` and `hasElementPrefix("groove-highlight")`
+return false. `FrameSvgPrivate::paint()` treats a prefix without a valid
+`center` element as unavailable and paints nothing at all, which made every
+FrameSvgItem using those prefixes invisible. This was not an opacity or color
+regression: the elements were valid XML but had invalid zero-size bounds.
+
+Affected runtime components and evidence:
+
+- **Volume OSD / brightness OSD / microphone OSD gauges**: Plasma 6.8's
+  `OsdItem.qml` renders `PlasmaComponents3.ProgressBar`, whose background and
+  content use `KSvg.FrameSvgItem { imagePath: "widgets/bar_meter_horizontal";
+  prefix: "bar-inactive" / "bar-active" }`. Before the fix the OSD surface,
+  icon and percentage text were present, but the progress gauge was completely
+  absent at every percentage.
+- **Audio volume applet (opened from the Top Bar tray)**: device and
+  application rows use `VolumeSlider` (`PC3.Slider` with explicit
+  `KSvg.FrameSvgItem { imagePath: "widgets/slider"; prefix: "groove" /
+  "groove-highlight" }` for the track and the live volume/indicator overlay).
+  The device/application names, radio buttons and handles (loaded separately
+  as `SvgItem` circle elements) remained visible, while the slider tracks and
+  volume level indicator gauges were completely invisible. The same slider
+  asset affects every `PlasmaComponents3.Slider` (brightness popup, power
+  profile popup, microphone sensitivity, Media Controller seek bar, etc.).
+- **Brightness applet popup**: the brightness slider groove/handle indicator
+  was missing; restored after the fix, and dragging the visible track changed
+  the actual backlight value.
+- **Battery/power applet popup**: the Power Profile slider and the battery /
+  Bluetooth-headset level progress bars use `widgets/slider` and
+  `widgets/bar_meter_horizontal`; all were invisible before the fix and are
+  rendered with their indicators after it.
+- **Microphone test view and OSD**: the Volume level `ProgressBar` and
+  Sensitivity `VolumeSlider` were invisible/blank; both render after the fix,
+  and the sensitivity control updates the PipeWire source volume.
+- **Media playback progress**: the Top Bar center MediaModule progress line is
+  a custom QML `Rectangle` and remained rendered/updated; the Media Controller
+  popup seek bar is a PlasmaComponents slider whose track/handle were
+  invisible and are restored. Other `ProgressBar`/`Slider` controls across
+  Plasma popups share the same two restored SVG frames.
+
+### Fix
+
+In both affected SVG files, the six zero-height colored rects (three in each
+prefix family) were replaced with the original transparent placeholder form
+`height="0.01" fill="none" stroke="none"`, which still has valid positive
+bounds while painting no visible pixels. All corrected nine-slice geometry,
+rounded bottom corners, filled outlines, `hint-stretch-borders`, and approved
+opacity values (dialogs 60%, panels 56%, tooltips 64%, controls unchanged
+except the inherited fixes) are preserved. No QML, TopBar token, palette,
+blur, compositor, Dock, Ghostty, Dolphin or GTK changes were needed. The
+manifest was refreshed for the two changed SVGs.
+
+### Runtime verification
+
+- Deployed with `./desksetup --theme dark-forest --json`; the existing
+  `plasma-plasmashell.service` was restarted once to clear its in-process KSvg
+  cache (no unit/config edits), after which the live style bytes matched the
+  repository.
+- Changed the live system sink volume through the visible Volume applet
+  slider from 0.35 to 0.77 and restored it to 0.35; the slider groove,
+  highlight and indicator handle rendered and the PipeWire volume followed.
+- Exercised `org.kde.osdService` progress OSDs across ranges: volume 0/55/100/
+  120 (with 150% maximum) showed the gauge fill matching each value; brightness
+  10/60/100 showed the gauge; microphone 0/65/100 showed the gauge (0 shows
+  "Audio Muted" / "Microphone Muted" text without a bar as designed); power
+  profile `power-saver` / `balanced` / `performance` showed the icon and mode
+  text. The OSD bar was visually absent at all values before the fix.
+- Volume applet Devices tab: output and input device names were present and
+  the active output was switched Built-in Audio Analog Stereo ↔ Bluetooth
+  headset and back with `pactl get-default-sink` confirming the switch; all
+  four device sliders and their volume indicator fills rendered.
+- Brightness popup: slider track/handle rendered; dragging to 60% changed the
+  backlight from 19200 to 11520 and was restored to 19200 (100%).
+- Battery/power popup: Power Profile slider, battery level bar (100%) and
+  headset battery bar (80%) rendered; setting the profile to `power-saver`
+  and restoring `performance` updated the real PowerDevil profile.
+- Microphone test view: Volume level progress bar and Sensitivity slider
+  rendered; moving sensitivity to 46% changed the built-in source volume and
+  was restored to 100%.
+- Media: with a temporary MPRIS test player, the Top Bar center progress bar
+  advanced across screenshots (t0 → t3) during playback and was removed
+  afterward; the Media Controller popup seek slider renders its groove and
+  handle. Other popups (Kickoff, calendar, notifications) were checked for
+  unchanged transparency and rendering.
+
+### Deployment and recovery evidence
+
+- Transition `20261230T215150Z-c1a6b08e` at
+  `<state-root>/theme-manager/transitions/20261230T215150Z-c1a6b08e`
+  (applied `2026-12-30T21:51:50Z`; transition content digest
+  `32eb84ed5e05f7bfbd376e1c6cb4e8f2429a13c72ca3540b0d8c229a01584c6d`).
+  `kde-appearance` replaced exactly 2 files (`widgets/bar_meter_horizontal.svg`,
+  `widgets/slider.svg`), 0 creates, 0 removals, 184 unchanged, 0 conflicts,
+  verified `105/105` files, `76/76` symlinks and `5/5` keys; package digest
+  `8b4647868c813017c88d5d7b9a1dd89e3c03110f023c0f13366a57dcb097fc17`,
+  source manifest SHA-256
+  `7a7862aebaca527c9e736dd98aa63979927157de6bf919657d27e865c0006ba3`.
+  The canonical `build/kde-appearance-stage` was rebuilt and reports
+  `updateAvailable: false`; all 36 live style files are byte-identical to the
+  repository.
+- Pre-change `kde-appearance` backup
+  `20261230T215150Z-theme-pre-change-20261230T215150Z-c1a6b08e` contains 186
+  entries (105 files + 76 symlink states + 5 key states), content digest
+  `7a8b0c9d7ef50ea0974a55ecc039a90c6a8eafaa7194f354965d42c17cd97182`,
+  previous package digest
+  `dee6b2ebe8c744fffb92e08df86b8d4a42ade7445b0427e4b8d7612b881853dd`;
+  `verify --backup` passed and restore dry-run planned exactly 2 replacements,
+  0 creates/removals, 184 unchanged, 0 conflicts and a state write with no
+  target side effects.
+- Neighboring domains: `kde-plasma` unchanged (`9/9` keys, backup digest
+  `4b10a6239457aa46e0c88790c0511f0b72e5a712ae4230d4186cbcb4f9d44912`),
+  `topbar` unchanged (`45/45` files, backup digest
+  `b7df0c34acb20fa314bcf362b20fc24dfe305a139cd2a5510ffdb302575aabf2`),
+  `dolphin` unchanged (`4/4` files + `24/24` settings, backup digest
+  `d78edaa8384a9028ed91aa348287ef840319d6b355d02c54d9f6f951de31275b`),
+  `ghostty` unchanged (`1/1` file, backup digest
+  `c15bb4ba85ec5b2f406105c40f85a84c323b3c99f41d04a7cbd252d1494b29cc`); all
+  backup verifies and restore dry-runs passed with only unchanged entries.
+  `dock` remained applied with only its known non-bit-reproducible generated
+  plugin `.so` rebuilt (1 replacement, 1 unchanged drop-in, backup digest
+  `e1a5c8b96d28e39dfc345030e8a11996d0ac1ae0fef475c5c2d569471caa4644`,
+  installed digest `d0edd0065e3865a236e63c31483670e228a13b9756a0aca4f71a1e32a8b7977e`;
+  QML and manifest unchanged, `updateAvailable: true` remains the documented
+  generated-artifact caveat).
+- Preservation checks: approved Dark Glass opacity values and blur behavior
+  unchanged; panel geometry remains top bar height 32 non-floating and bottom
+  Dock height 36 floating; Meta launcher shortcut, Ghostty, Dolphin, Breeze
+  QMenu, KWin blur effect and unrelated domains were not edited. This is
+  runtime technical verification; user visual acceptance of the indicator
+  restoration is not claimed.
 
 ## DarkForest Aurorae window decoration refinement (2026-12-28)
 

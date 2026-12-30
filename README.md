@@ -180,7 +180,9 @@ Six domains are genuinely supported today:
   `TopBarStyle`/`TrayStyle` fill tokens were reduced (base module/tray fill 5%,
   hover 14%, pressed 22%) so modules integrate into the translucent DarkForest
   panel without changing geometry, module order, weather states, popup
-  lifecycle or applet behavior.
+  lifecycle or applet behavior. The 2026-12-30 indicator SVG fix restored
+  progress-bar/slider frames used by OSD gauges and Plasma controls without
+  changing those Top Bar files.
 - **KDE Appearance (`kde-appearance`)** — manages a narrow reviewed subset:
   Forest color scheme, DarkForest Aurorae decoration (refined 12 px corners,
   1 px outline, icon-free hover-only semantic controls, translucent titlebar
@@ -319,8 +321,14 @@ dependency notes, and remaining caveats.
     `plasmarc [Theme] name=DarkForest`. On 2026-12-29 the theme manager
     deployed the strong Dark Glass / seam-free Plasma Style update and Top Bar
     module/tray token reduction (transition `20261229T021742Z-4ab7d8d7`);
-    manual visual acceptance of the strong Dark Glass Plasma Style, seam fix,
-    Top Bar integration, refined window decoration, and cursor is pending. The old cursor
+    the strong Dark Glass transparency was visually approved by the user on
+    2026-12-30. On 2026-12-30 transition `20261230T215150Z-c1a6b08e` fixed
+    zero-height slice placeholders in `widgets/bar_meter_horizontal.svg` and
+    `widgets/slider.svg` that had hidden OSD gauges and Plasma slider/progress
+    controls, restoring them without changing the approved opacity tier.
+    Manual visual acceptance of the refined window decoration, cursor theme,
+    seam fix, Top Bar integration, and the indicator restoration remains
+    pending. The old cursor
     selection and managed assets were removed; the earlier visual acceptance
     does not carry forward. See
     [`docs/kde-appearance.md`](docs/kde-appearance.md), the

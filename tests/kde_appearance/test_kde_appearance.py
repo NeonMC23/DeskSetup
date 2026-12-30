@@ -1843,6 +1843,21 @@ class KdeAppearanceTests(unittest.TestCase):
             "No-seam geometry",
             "moduleColor",
             "appTileColor",
+            "DarkForest indicator SVG regression fix (2026-12-30)",
+            "20261230T215150Z-c1a6b08e",
+            "2026-12-30T21:51:50Z",
+            "32eb84ed5e05f7bfbd376e1c6cb4e8f2429a13c72ca3540b0d8c229a01584c6d",
+            "8b4647868c813017c88d5d7b9a1dd89e3c03110f023c0f13366a57dcb097fc17",
+            "7a7862aebaca527c9e736dd98aa63979927157de6bf919657d27e865c0006ba3",
+            "7a8b0c9d7ef50ea0974a55ecc039a90c6a8eafaa7194f354965d42c17cd97182",
+            "b7df0c34acb20fa314bcf362b20fc24dfe305a139cd2a5510ffdb302575aabf2",
+            "4b10a6239457aa46e0c88790c0511f0b72e5a712ae4230d4186cbcb4f9d44912",
+            "e1a5c8b96d28e39dfc345030e8a11996d0ac1ae0fef475c5c2d569471caa4644",
+            "bar_meter_horizontal.svg",
+            "slider.svg",
+            "hasElementPrefix",
+            "0.01",
+            "zero-height",
         )
         normalized = re.sub(r"\s+", " ", doc)
         for term in required_terms:
@@ -2253,6 +2268,54 @@ class KdeAppearanceTests(unittest.TestCase):
                 if "ColorScheme-Background" in child.attrib.get("class", "")
             )
             self.assertIn("A 12,12", fill.attrib["d"], corner)
+
+        # Regression guard: no SVG rect may have zero width or height.
+        # QSvgRenderer::boundsOnElement() returns invalid bounds for zero-sized
+        # rects, KSvg::Svg::hasElementPrefix() then becomes false, and FrameSvg
+        # skips the whole prefix (which hid bar_meter_horizontal progress bars
+        # and slider grooves/tracks in the live desktop).
+        for rel, root in svg_roots.items():
+            for el in root.iter():
+                if el.tag.split("}")[-1] != "rect":
+                    continue
+                width = float(el.attrib.get("width", "0") or 0)
+                height = float(el.attrib.get("height", "0") or 0)
+                self.assertGreater(width, 0, (rel, el.attrib))
+                self.assertGreater(height, 0, (rel, el.attrib))
+                for attr in ("width", "height"):
+                    self.assertNotEqual(
+                        (el.attrib.get(attr) or "").strip(),
+                        "0",
+                        (rel, el.attrib),
+                    )
+        # Full-height 6 px bar/slider frames must keep valid transparent
+        # 0.01-height placeholders for their zero-thickness slices.
+        for rel, prefixes in (
+            ("widgets/bar_meter_horizontal.svg", ("bar-inactive", "bar-active")),
+            ("widgets/slider.svg", ("groove", "groove-highlight")),
+        ):
+            root = svg_roots[rel]
+            for prefix in prefixes:
+                for part in ("left", "center", "right"):
+                    group = next(
+                        el for el in root.iter()
+                        if el.attrib.get("id") == f"{prefix}-{part}"
+                    )
+                    rects = [child for child in group if child.tag.split("}")[-1] == "rect"]
+                    self.assertEqual(len(rects), 1, (rel, prefix, part))
+                    placeholder = rects[0]
+                    self.assertEqual(placeholder.attrib.get("height"), "0.01", (rel, prefix, part))
+                    self.assertEqual(placeholder.attrib.get("fill"), "none", (rel, prefix, part))
+                    self.assertEqual(placeholder.attrib.get("stroke"), "none", (rel, prefix, part))
+                    self.assertEqual(placeholder.attrib.get("class"), None, (rel, prefix, part))
+            # And the top/bottom/corner slices remain real visible frames.
+            for prefix in prefixes:
+                for part in ("top", "bottom", "topleft", "topright", "bottomleft", "bottomright"):
+                    group = next(
+                        el for el in root.iter()
+                        if el.attrib.get("id") == f"{prefix}-{part}"
+                    )
+                    self.assertTrue(list(group), (rel, prefix, part))
 
         # Hint margins preserve panel/Kickoff/PlasmaComponents layout metrics.
         def hint_size(rel, element_id, attr):

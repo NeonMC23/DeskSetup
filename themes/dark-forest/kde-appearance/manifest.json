@@ -959,8 +959,8 @@
       "origin": "original-dark-forest-project-asset",
       "license": "MIT",
       "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
-      "sha256": "f8a9c7bb3059b50eee3b800cd58c0f3dc085bb4ecd0b2d06f0bb019280469317",
-      "size": 4058
+      "sha256": "eb2f2ed555c5bcb9d301d1c1e5a180e6333c374d342341aed1a9b856b10c10bb",
+      "size": 3803
     },
     {
       "source": "plasma/desktoptheme/DarkForest/widgets/button.svg",
@@ -1069,8 +1069,8 @@
       "origin": "original-dark-forest-project-asset",
       "license": "MIT",
       "licenseEvidence": "Original Dark Forest Plasma Style asset; package metadata.json declares MIT and README states original SVG geometry with no copied third-party theme files.",
-      "sha256": "46658062b0351adb6104c9c3dd95fe2fce4170963a9d34db6f68ef21dcc47329",
-      "size": 5836
+      "sha256": "a3eb945c7c24e3eeb566a21c3a37c8b26d1b0d3f1616f05b69dc33a5a23d13eb",
+      "size": 5581
     },
     {
       "source": "plasma/desktoptheme/DarkForest/widgets/switch.svg",
