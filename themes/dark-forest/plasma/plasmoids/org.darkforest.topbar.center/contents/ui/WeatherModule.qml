@@ -28,8 +28,10 @@ PlasmaCore.ToolTipArea {
         && source.data !== null && source.data !== undefined
         && source.data.current !== null && source.data.current !== undefined
     readonly property real iconSize: style.iconSize
-    readonly property real contentGap: 4
-    readonly property real temperatureWidth: 30
+    // Keep the temperature tucked close to the weather icon while retaining
+    // right-aligned temperature text for stable digit updates.
+    readonly property real contentGap: 2
+    readonly property real temperatureWidth: 24
     readonly property real horizontalPadding: 8
     readonly property var currentData: ready ? source.data.current : null
     readonly property var weatherInfo: (ready && currentData !== null)

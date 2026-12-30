@@ -60,7 +60,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original Phase 12 repository source; MIT-licensed under owner confirmation.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies.",
-      "sha256": "70e4955008713ec86c78c4567cf1ddbc6dd0977a6424c4be5e0e5a4e01a177bf"
+      "sha256": "27d20fb4409ea61d3a04676e279aa9b4b7157254ddaa9c44393527ed441beb14"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.activewindow/contents/ui/ActiveWindowFormat.js",
@@ -82,7 +82,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original Phase 12 repository source; MIT-licensed under owner confirmation.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies.",
-      "sha256": "85e6309d097f906d445c10055f96410322e52910301f732c3517a5ad47ec5313"
+      "sha256": "8484c10baa1a4c797e2d33360720902e473a09ef0a89fc9de2b20bcb3cf867c2"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.activewindow/contents/ui/ActiveWindowModel.qml",
@@ -104,7 +104,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original Phase 12 repository source; MIT-licensed under owner confirmation.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies.",
-      "sha256": "ef0b6258b3d03d4a09e00183bd21d2f38248d23628e381df23218e410a768379"
+      "sha256": "10d370d5e1b7a070254542d12dfe11f4d420d5234bb3bffba62f6655c8b2f195"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.activewindow/metadata.json",
@@ -187,12 +187,12 @@
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/MediaVisualizer.qml",
       "component": "center",
       "type": "qml",
-      "role": "Eight-band stereo audio visualizer component",
+      "role": "Ten-bar stereo audio visualizer component driven by eight DFAudio bands",
       "kind": "source",
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "4be2a42c14cf8139b3aa5563dfaebed1d25589f881adc08877cbe7931b1ce555"
+      "sha256": "44a9fed50b6d7256dae482b1dd28b9be0b0d97012d579f63deca5c64500050c0"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/PopupState.qml",
@@ -236,7 +236,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "4e2db31843790b39126cecc8184dcff9d908e9af7afce0a40a53b4eb3437207d"
+      "sha256": "3254aa07cef8f0e19108fef882e8c344d2e7b182964d6089c0b1537b45cf8c61"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/WeatherPopup.qml",
@@ -525,8 +525,8 @@
       "sha256": "39bdc56ab240cdb798989c8dc1d0a09ecc24d7186ae7c93a5121b6932209c602"
     }
   ],
-  "revision": "phase-12-activewindow",
-  "revisionDate": "2026-12-26",
+  "revision": "targeted-topbar-refinements",
+  "revisionDate": "2026-12-30",
   "historicalBaselineCommit": "f19c1fb5c826afd9ce84d11a479d6fb68de66df9",
-  "revisionNote": "Checksums and licenseProvenance track canonical repository sources after MIT licensing formalization and Phase 12 Active Window Indicator addition. The pre-MIT Milestone 0 baseline remains in Git history; live installed Plasma files were not modified."
+  "revisionNote": "Checksums track canonical repository sources after MIT licensing formalization, Phase 12 Active Window Indicator addition, and the 2026-12-30 targeted Top Bar refinements (weather spacing, ten-bar visualizers, active-window title display). The pre-MIT Milestone 0 baseline remains in Git history."
 }

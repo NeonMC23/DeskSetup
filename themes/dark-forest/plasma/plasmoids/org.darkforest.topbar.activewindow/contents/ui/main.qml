@@ -16,7 +16,7 @@ PlasmoidItem {
 
     readonly property int maxWindowWidth: {
         var value = Number(Plasmoid.configuration.maxWidth);
-        return Number.isFinite(value) ? Math.max(120, Math.min(480, Math.round(value))) : 260;
+        return Number.isFinite(value) ? Math.max(120, Math.min(480, Math.round(value))) : 480;
     }
 
     Layout.fillHeight: true

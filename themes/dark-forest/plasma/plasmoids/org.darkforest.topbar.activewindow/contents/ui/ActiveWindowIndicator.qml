@@ -19,7 +19,7 @@ Item {
     property string windowTitle: ""
     property var decoration: null
     property bool isMinimized: false
-    property real maxWidth: 260
+    property real maxWidth: 480
 
     signal activateRequested()
 
@@ -61,7 +61,7 @@ Item {
     readonly property real minimumSecondaryWidth: 40
     readonly property real configuredMaxWidth: {
         var value = Number(maxWidth);
-        return Number.isFinite(value) ? Math.max(120, Math.min(480, Math.round(value))) : 260;
+        return Number.isFinite(value) ? Math.max(120, Math.min(480, Math.round(value))) : 480;
     }
     readonly property bool hovered: mouse.containsMouse
     readonly property bool focused: mouse.activeFocus
@@ -94,22 +94,29 @@ Item {
         text: root.secondaryText
     }
 
+    // Round advances up so Text controls never elide by a sub-pixel when the
+    // full title is intended to fit in the layout-assigned integer width.
+    readonly property real primaryAdvanceWidth: Math.ceil(primaryMetrics.advanceWidth)
+    readonly property real secondaryAdvanceWidth: Math.ceil(secondaryMetrics.advanceWidth)
     readonly property real naturalWidth: {
         if (!hasActiveWindow) {
             return 0;
         }
         var secondaryWidth = root.secondaryText.length > 0
-            ? root.iconTextGap * 2 + root.separatorWidth + secondaryMetrics.advanceWidth
+            ? root.iconTextGap * 2 + root.separatorWidth + root.secondaryAdvanceWidth
             : 0;
         return root.horizontalPadding * 2 + root.iconSize + root.iconTextGap
-            + primaryMetrics.advanceWidth + secondaryWidth;
+            + root.primaryAdvanceWidth + secondaryWidth;
     }
     readonly property real baseMinimumWidth: horizontalPadding * 2 + iconSize + iconTextGap + minimumTextWidth
     readonly property real minimumWidth: hasActiveWindow
         ? Math.min(configuredMaxWidth, baseMinimumWidth)
         : 0
+    // Reserve a small slack so panel widget margins/integer rounding do not
+    // take a few pixels from an otherwise exact full-title fit.
+    readonly property real layoutSlackWidth: 10
     readonly property real preferredWidth: hasActiveWindow
-        ? Math.max(minimumWidth, Math.min(configuredMaxWidth, naturalWidth))
+        ? Math.max(minimumWidth, Math.min(configuredMaxWidth, naturalWidth + layoutSlackWidth))
         : 0
     readonly property real maximumWidth: hasActiveWindow
         ? Math.max(minimumWidth, configuredMaxWidth)
@@ -117,17 +124,25 @@ Item {
     readonly property real innerWidth: Math.max(0, width - horizontalPadding * 2)
     readonly property real primaryOnlyAvailable: Math.max(0, innerWidth - iconSize - iconTextGap)
     readonly property real bothAvailable: Math.max(0, innerWidth - iconSize - iconTextGap * 3 - separatorWidth)
+    // When the natural content width fits (including short titles whose text
+    // is narrower than minimumSecondaryWidth), show the complete title rather
+    // than rejecting it against a fixed secondary minimum.
+    readonly property bool fullContentFits: secondaryText.length > 0
+        && naturalWidth <= width + 1.5
     readonly property bool showSecondary: secondaryText.length > 0
-        && bothAvailable >= (minimumTextWidth + minimumSecondaryWidth)
+        && (fullContentFits || bothAvailable >= (minimumTextWidth + minimumSecondaryWidth))
     readonly property real primaryTextWidth: {
-        if (!showSecondary) {
-            return Math.min(primaryMetrics.advanceWidth, primaryOnlyAvailable);
+        if (fullContentFits) {
+            return primaryAdvanceWidth;
         }
-        return Math.min(primaryMetrics.advanceWidth,
+        if (!showSecondary) {
+            return Math.min(primaryAdvanceWidth, primaryOnlyAvailable);
+        }
+        return Math.min(primaryAdvanceWidth,
             Math.max(minimumTextWidth, bothAvailable - minimumSecondaryWidth));
     }
     readonly property real secondaryTextWidth: showSecondary
-        ? Math.max(0, bothAvailable - primaryTextWidth)
+        ? Math.min(secondaryAdvanceWidth, Math.max(0, bothAvailable - primaryTextWidth))
         : 0
 
     visible: hasActiveWindow
@@ -222,7 +237,7 @@ Item {
                 id: secondaryLabel
                 objectName: "activeWindowSecondaryText"
                 visible: root.showSecondary
-                Layout.preferredWidth: Math.min(root.secondaryTextWidth, secondaryMetrics.advanceWidth)
+                Layout.preferredWidth: Math.min(root.secondaryTextWidth, root.secondaryAdvanceWidth)
                 Layout.maximumWidth: root.secondaryTextWidth
                 Layout.alignment: Qt.AlignVCenter
                 text: root.secondaryText

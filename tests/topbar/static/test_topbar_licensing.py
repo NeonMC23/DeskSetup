@@ -146,10 +146,12 @@ class TopbarLicensingTests(unittest.TestCase):
             REPO / "tests/topbar/build/test_topbar_staging.py",
             REPO / "tests/topbar/activewindow/ActiveWindowTests.qml",
             REPO / "tests/topbar/activewindow/test_topbar_activewindow.py",
+            REPO / "tests/topbar/center/CenterRefinementTests.qml",
+            REPO / "tests/topbar/center/test_topbar_center.py",
             REPO / "tools/topbar/lifecycle.py",
             REPO / "tests/topbar/lifecycle/test_topbar_lifecycle.py",
         ]
-        self.assertEqual(len(requirement_files), 45)
+        self.assertEqual(len(requirement_files), 47)
         for path in requirement_files:
             text = path.read_text(encoding="utf-8")
             head = "\n".join(text.splitlines()[:6])

@@ -325,6 +325,77 @@ class TopbarSourceTests(unittest.TestCase):
         self.assertIn("https://api.open-meteo.com/v1/forecast", weather_api)
         self.assertIn("https://geocoding-api.open-meteo.com/v1/search", weather_api)
 
+    def test_targeted_topbar_refinements(self):
+        center_ui = PLASMOIDS / "org.darkforest.topbar.center/contents/ui"
+        weather = (center_ui / "WeatherModule.qml").read_text(encoding="utf-8")
+        self.assertIn("readonly property real contentGap: 2", weather)
+        self.assertIn("readonly property real temperatureWidth: 24", weather)
+        self.assertIn("readonly property real iconSize: style.iconSize", weather)
+        self.assertIn("implicitHeight: style.moduleHeight", weather)
+        self.assertIn("spacing: module.contentGap", weather)
+        self.assertIn("horizontalAlignment: Text.AlignRight", weather)
+        self.assertIn("anchors.verticalCenter: parent.verticalCenter", weather)
+        self.assertIn("font.pixelSize: module.style.bodyPixelSize", weather)
+
+        visualizer = (center_ui / "MediaVisualizer.qml").read_text(encoding="utf-8")
+        self.assertIn("readonly property int bandsPerChannel: 8", visualizer)
+        self.assertIn("readonly property int barCount: bandsPerChannel + 2", visualizer)
+        self.assertIn("readonly property real barWidth: 3", visualizer)
+        self.assertIn("readonly property real barGap: 1", visualizer)
+        self.assertIn("readonly property real maxHeight: 16", visualizer)
+        self.assertIn("implicitHeight: 22", visualizer)
+        self.assertIn("function bandForBar(index)", visualizer)
+        self.assertIn("function bandLevel(index)", visualizer)
+        self.assertIn("return leftChannel ? position : (bandsPerChannel - 1) - position;", visualizer)
+        self.assertIn("var fraction = band - lower;", visualizer)
+
+        center_main = (center_ui / "main.qml").read_text(encoding="utf-8")
+        self.assertEqual(center_main.count("MediaVisualizer {"), 2)
+        self.assertIn("leftChannel: true", center_main)
+        self.assertIn("leftChannel: false", center_main)
+
+        indicator = (
+            PLASMOIDS
+            / "org.darkforest.topbar.activewindow/contents/ui/ActiveWindowIndicator.qml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("property real maxWidth: 480", indicator)
+        self.assertIn("Math.max(120, Math.min(480, Math.round(value))) : 480", indicator)
+        self.assertIn("readonly property bool fullContentFits", indicator)
+        self.assertIn("naturalWidth <= width + 1.5", indicator)
+        self.assertIn("fullContentFits || bothAvailable >= (minimumTextWidth + minimumSecondaryWidth)", indicator)
+        active_main = (
+            PLASMOIDS
+            / "org.darkforest.topbar.activewindow/contents/ui/main.qml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("Math.max(120, Math.min(480, Math.round(value))) : 480", active_main)
+        active_xml = ET.parse(
+            PLASMOIDS
+            / "org.darkforest.topbar.activewindow/contents/config/main.xml"
+        ).getroot()
+        entries = active_xml.find(f"{XML_NS}group").findall(f"{XML_NS}entry")
+        max_width = next(e for e in entries if e.attrib["name"] == "maxWidth")
+        self.assertEqual((max_width.find(f"{XML_NS}default").text or "").strip(), "480")
+        for path in (
+            REPO / "tests/topbar/center/CenterRefinementTests.qml",
+            REPO / "tests/topbar/center/test_topbar_center.py",
+        ):
+            self.assertTrue(path.is_file(), f"missing targeted center test: {path}")
+        topbar_doc = TOPBAR_DOC.read_text(encoding="utf-8")
+        for term in (
+            "Targeted visual refinements (2026-12-30)",
+            "10 bars per side",
+            "contentGap",
+            "temperatureWidth",
+            "default 480",
+            "fullContentFits",
+            "20261230T230305Z-d5432524",
+            "516b5f88e70292eedaeac9343e371349f5d2578fa54bc64bd0665993398e102d",
+            "18ade91e02c31a394648bb3467701aab886430e6741bddfc9ca7fcb09e3ba23f",
+            "45/45",
+            "updateAvailable: false",
+        ):
+            self.assertIn(term, topbar_doc)
+
     def test_no_forbidden_private_runtime_or_generated_content(self):
         forbidden = {
             "personal absolute path": re.compile(r"/(?:home|Users)/[A-Za-z0-9._-]+"),

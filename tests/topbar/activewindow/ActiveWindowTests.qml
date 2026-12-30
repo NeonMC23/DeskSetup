@@ -153,6 +153,15 @@ TestCase {
             windowTitle: "Window"
             maxWidth: 220
         }
+
+        ActiveWindow.ActiveWindowIndicator {
+            id: defaultIndicator
+            visible: false
+            style: tokens
+            hasActiveWindow: true
+            appName: "Default"
+            windowTitle: "Default Width"
+        }
     }
 
     readonly property var surfaceRect: findChildByObjectName(indicator, "activeWindowSurface")
@@ -448,7 +457,113 @@ TestCase {
         indicatorMouseArea.focus = false;
     }
 
-    function test_07_clean_summary() {
+    function test_07_full_title_display_for_short_medium_and_long_titles() {
+        resetMock();
+        indicator.maxWidth = 480;
+        check(defaultIndicator.maxWidth === 480, "default maxWidth allows additional title space");
+        check(indicator.configuredMaxWidth === 480, "configured maxWidth uses expanded default");
+
+        var mediumTitle = "Quarterly budget review and planning notes";
+        var longTitle = "An extraordinarily long browser window title with many details that must elide gracefully without pushing neighbors";
+
+        // Short title: must display completely even though its advance width
+        // is below the old minimumSecondaryWidth threshold.
+        mockModel.activeTask = makeWindow({
+            appName: "Dolphin",
+            appId: "org.kde.dolphin",
+            windowTitle: "Home",
+            decoration: "dolphin"
+        });
+        wait(30);
+        indicator.width = indicator.preferredWidth;
+        wait(30);
+        check(indicator.fullContentFits, "short title fits naturally");
+        check(indicator.showSecondary, "short title is shown");
+        check(secondaryLabel.visible, "short title label visible");
+        check(!secondaryLabel.truncated, "short title is not truncated");
+        check(secondaryLabel.width + 1.5 >= secondaryLabel.implicitWidth, "short title gets full width");
+
+        // Medium title: expands beyond the former 260 default and stays full.
+        mockModel.activeTask = makeWindow({
+            appName: "Kate",
+            appId: "org.kde.kate",
+            windowTitle: mediumTitle,
+            decoration: "kate"
+        });
+        wait(30);
+        indicator.width = indicator.preferredWidth;
+        wait(30);
+        check(indicator.preferredWidth > 260, "medium title uses available width beyond old default");
+        check(indicator.preferredWidth <= 480, "medium title respects maxWidth");
+        check(indicator.fullContentFits, "medium title fits naturally");
+        check(indicator.showSecondary, "medium title is shown");
+        check(!secondaryLabel.truncated, "medium title is not truncated");
+        check(secondaryLabel.width + 1.5 >= secondaryLabel.implicitWidth, "medium title gets full width");
+        check(primaryLabel.x + primaryLabel.width <= indicator.width, "medium primary stays inside");
+        check(secondaryLabel.x + secondaryLabel.width <= indicator.width, "medium secondary stays inside");
+
+        // Title changes on the same window update width/content bindings.
+        var mutable = makeWindow({
+            appName: "Kate",
+            appId: "org.kde.kate",
+            windowTitle: "notes.txt",
+            decoration: "kate"
+        });
+        mockModel.activeTask = mutable;
+        wait(30);
+        var shortWidth = indicator.preferredWidth;
+        check(indicator.secondaryText === "notes.txt", "title change baseline resolved");
+        mutable.values[Qt.DisplayRole] = mediumTitle + " updated";
+        mockModel.dataChanged(mutable, mutable, [Qt.DisplayRole]);
+        wait(30);
+        indicator.width = indicator.preferredWidth;
+        wait(30);
+        check(indicator.secondaryText === mediumTitle + " updated", "title change updates text");
+        check(indicator.preferredWidth > shortWidth, "title change grows indicator width");
+        check(!secondaryLabel.truncated, "updated medium title remains untruncated");
+
+        // Application switches recompute width and full title display.
+        mockModel.activeTask = makeWindow({
+            appName: "Firefox",
+            appId: "firefox",
+            windowTitle: mediumTitle,
+            decoration: "firefox"
+        });
+        wait(30);
+        indicator.width = indicator.preferredWidth;
+        wait(30);
+        check(indicator.primaryText === "Firefox", "application switch updates primary label");
+        check(!secondaryLabel.truncated, "medium title remains full after app switch");
+        check(indicator.preferredWidth <= 480, "app switch width respects maxWidth");
+
+        // Genuinely long titles cap at maxWidth and elide gracefully.
+        mockModel.activeTask = makeWindow({
+            appName: "Firefox",
+            appId: "firefox",
+            windowTitle: longTitle,
+            decoration: "firefox"
+        });
+        wait(30);
+        indicator.width = indicator.preferredWidth;
+        wait(30);
+        check(indicator.preferredWidth <= 480, "long title capped at expanded maxWidth");
+        check(indicator.showSecondary, "long title is shown elided");
+        check(secondaryLabel.elide === Text.ElideRight, "long title uses right ellipsis");
+        check(secondaryLabel.truncated, "long title is gracefully truncated");
+        check(primaryLabel.x + primaryLabel.width <= indicator.width, "long primary does not overflow");
+        check(secondaryLabel.x + secondaryLabel.width <= indicator.width, "long secondary does not overflow");
+
+        // Narrow constrained width keeps the existing hide-title fallback.
+        indicator.width = 120;
+        wait(30);
+        check(!indicator.showSecondary, "long title hidden when width is too narrow");
+        check(!secondaryLabel.visible, "secondary label hidden when width is too narrow");
+        check(primaryLabel.x + primaryLabel.width <= indicator.width, "narrow primary stays inside");
+
+        indicator.maxWidth = 260;
+    }
+
+    function test_99_clean_summary() {
         check(passed > 0 && failed === 0, "active window assertions completed");
         console.log("ACTIVE_WINDOW_TESTS passed=" + passed + " failed=" + failed);
     }

@@ -583,6 +583,7 @@ python3 tests/kde_appearance/test_kde_appearance.py
 python3 tests/topbar/static/test_topbar_sources.py
 python3 tests/topbar/static/test_topbar_licensing.py
 python3 tests/topbar/activewindow/test_topbar_activewindow.py
+python3 tests/topbar/center/test_topbar_center.py
 python3 tests/topbar/build/test_topbar_staging.py
 python3 tests/topbar/lifecycle/test_topbar_lifecycle.py
 ```

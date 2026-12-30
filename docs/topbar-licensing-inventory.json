@@ -463,6 +463,8 @@
         "tests/topbar/static/test_topbar_licensing.py",
         "tests/topbar/activewindow/ActiveWindowTests.qml",
         "tests/topbar/activewindow/test_topbar_activewindow.py",
+        "tests/topbar/center/test_topbar_center.py",
+        "tests/topbar/center/CenterRefinementTests.qml",
         "tools/topbar/lifecycle.py",
         "tests/topbar/lifecycle/test_topbar_lifecycle.py"
       ],

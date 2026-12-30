@@ -182,7 +182,12 @@ Six domains are genuinely supported today:
   panel without changing geometry, module order, weather states, popup
   lifecycle or applet behavior. The 2026-12-30 indicator SVG fix restored
   progress-bar/slider frames used by OSD gauges and Plasma controls without
-  changing those Top Bar files.
+  changing those Top Bar files. A later 2026-12-30 refinement tightened the
+  weather icon/temperature gap, increased both audio visualizers to 10 bars
+  per side from the same 8 DFAudio bands, and expanded the Active Window
+  Indicator to show full short/medium titles within a 480 px default cap
+  (deployed through theme transitions ending at
+  `20261230T230305Z-d5432524`, with the pre-refinement backup retained).
 - **KDE Appearance (`kde-appearance`)** — manages a narrow reviewed subset:
   Forest color scheme, DarkForest Aurorae decoration (refined 12 px corners,
   1 px outline, icon-free hover-only semantic controls, translucent titlebar

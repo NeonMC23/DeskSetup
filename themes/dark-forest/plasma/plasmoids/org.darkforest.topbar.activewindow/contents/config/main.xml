@@ -5,6 +5,6 @@
   <kcfgfile name=""/>
   <group name="General">
     <entry name="surfaceIntensity" type="Int"><default>100</default></entry>
-    <entry name="maxWidth" type="Int"><default>260</default></entry>
+    <entry name="maxWidth" type="Int"><default>480</default></entry>
   </group>
 </kcfg>

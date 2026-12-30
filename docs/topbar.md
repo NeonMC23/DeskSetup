@@ -2,10 +2,12 @@
 
 Status: **Top Bar lifecycle integration complete (Milestone 2.3); MIT
 licensing formalized; Phase 12 Active Window Indicator implemented and
-manually accepted.** The repository contains the canonical Dark Forest Top Bar
-source, isolated build/staging pipeline, and a Top Bar-specific lifecycle for
-install, update, backup, restore, verification, status, recovery, and dry-run
-planning. The lifecycle never deploys or edits panels automatically;
+manually accepted; targeted visual refinements applied 2026-12-30
+(weather icon/temperature spacing, ten-bar stereo visualizers, expanded
+full-title active-window display).** The repository contains the canonical
+Dark Forest Top Bar source, isolated build/staging pipeline, and a Top Bar-
+specific lifecycle for install, update, backup, restore, verification, status,
+recovery, and dry-run planning. The lifecycle never deploys or edits panels automatically;
 machine-specific installation state, backups, and panel state stay outside the
 repository.
 
@@ -157,8 +159,9 @@ The left-section Active Window Indicator is implemented as the dedicated
 - works through Plasma's Wayland-compatible TaskManager model instead of
   X11-only window inspection;
 - resolves application name (`AppName`, then `GenericName`, then readable
-  `AppId`), window title when distinct and space permits, and application
-  decoration with a fallback icon/name for missing metadata;
+  `AppId`), the window title when distinct (full when it fits, graceful right
+  ellipsis only for genuinely long titles), and application decoration with a
+  fallback icon/name for missing metadata;
 - hides safely when no valid active window exists, including disappearance,
   desktop transitions, invalid indices, launchers, and startup entries;
 - keeps minimized windows identifiable and provides a tooltip state;
@@ -167,8 +170,12 @@ The left-section Active Window Indicator is implemented as the dedicated
   visual states;
 - uses only shared `TopBarStyle` tokens (Kirigami/Plasma theme-aware colors,
   typography, radii, and animation durations), with no hardcoded palette;
-- offers `maxWidth` (default 260, clamped 120–480) to constrain long titles
-  while preserving an elided application name in narrow layouts;
+- offers `maxWidth` (default 480, clamped 120–480) so short and medium titles
+  use the available left-side spacer fully; genuinely long titles cap at
+  `maxWidth` with right ellipsis, while narrow layouts retain an elided
+  application name;`fullContentFits` shows short titles even below the old
+  40 px secondary minimum, and title changes/application switches recompute
+  labels and width without moving the centered modules;
 - is isolated from the accepted center composition, which remains
   **MONOL → MPRIS → Clock → Weather → rightVisualizer**.
 
@@ -179,9 +186,119 @@ python3 tests/topbar/activewindow/test_topbar_activewindow.py
 ```
 
 The QML suite covers active-window changes, identity/icon resolution, missing
-metadata fallback, long titles and constrained geometry, rapid switching,
-window disappearance/desktop transitions, minimized windows, theme-token
-bindings, and hover/pressed/focus/keyboard interaction states.
+metadata fallback, short/medium/long titles and constrained geometry, title
+changes and application switches, rapid switching, window disappearance/desktop
+transitions, minimized windows, theme-token bindings, and hover/pressed/focus/
+keyboard interaction states.
+
+## Targeted visual refinements (2026-12-30)
+
+Narrowly scoped changes preserve module order, panel geometry, spacing outside
+the noted pairs, animations, popup lifecycle, weather outline, Dark Glass
+tokens and palette independence:
+
+- **Weather module spacing**: `WeatherModule.qml` reduces `contentGap` from
+  4 px to 2 px and tightens the right-aligned `temperatureWidth` slot from
+  30 px to 24 px so the temperature sits substantially closer to its weather
+  icon. The 15 px icon size, 12 px DemiBold temperature typography, 24 px
+  module height, vertical centering, behavior, settings, tooltip, popup and
+  all other spacing remain unchanged. Positive and negative two-digit
+  temperatures fit the slot (runtime-verified).
+- **MONOL / MONOR waveform bars**: each `MediaVisualizer` renders
+  **10 bars per side** (exactly two more than the previous eight bars).
+  DFAudio still provides eight real bands per channel (`bandsPerChannel: 8`);
+  `barCount: bandsPerChannel + 2` samples that same low-to-high band span at
+  ten evenly spaced positions with linear interpolation between neighboring
+  bands, and the right visualizer mirrors the positions. Bar width 3 px, gap
+  1 px, idle/max heights (2/16 px), implicit height 22 px, colors, opacity,
+  animation timings/easing and live level reactivity are unchanged; the
+  center section grows by 16 px total and remains non-overlapping.
+- **Active Window Indicator title display**: default `maxWidth` increases from
+  260 to 480 (still clamped 120–480) so short and medium titles fit in the
+  available left spacer while the centered composition stays fixed. A
+  `fullContentFits` path shows complete short titles whose width is below the
+  former `minimumSecondaryWidth` threshold and prevents primary/title width
+  rounding truncation when the natural width fits; genuinely long titles cap
+  at `maxWidth` and elide with `Text.ElideRight` without overflow. Title
+  changes (`dataChanged`), application switches, missing-metadata fallbacks
+  and narrow-layout hiding remain handled by the existing bindings/model.
+- **Targeted tests**: `tests/topbar/center/test_topbar_center.py` /
+  `CenterRefinementTests.qml` verify 10-bar symmetry, interpolation/audio
+  reactivity and weather spacing/height/typography at runtime in isolation;
+  `ActiveWindowTests.qml` adds short/medium/long-title, title-change and
+  application-switch assertions; `test_topbar_sources.py` checks the canonical
+  metrics/imports/inventory.
+
+### Validation and deployment (2026-12-30)
+
+- **Runtime weather check**: the live module rendered the unchanged 15×15 px
+  icon and 12 px DemiBold temperature on the same vertical center with the
+  temperature ink gap reduced from 18 px to 13 px at 1920×1080 (the 24 px
+  temperature slot still fits both `11°` and `-20°`); module height remained
+  24 px inside the 32 px panel, and the weather popup still opens.
+- **Runtime visualizer/audio check**: idle and active capture at 1920×1080
+  found exactly 10 bars in MONOL (x=706..744) and exactly 10 bars in MONOR
+  (x=1173..1211), each 3 px wide with 1 px gaps, 39 px content width and
+  unchanged 22 px implicit height. A temporary loudness-varying multi-tone
+  playback produced changing bar heights across captures with mirrored
+  left/right heights, confirming live audio reactivity; the temporary player
+  was then closed.
+- **Runtime active-window checks**: short title `Home` rendered fully at
+  width 111 px; medium `Quarterly budget review and planning notes` rendered
+  fully at width 311 px (beyond the old 260 px default); a genuinely long
+  title capped at 474 px effective panel width with a right ellipsis. During
+  those probes center/tray/show-desktop geometry stayed fixed
+  (center x≈664, tray x=1390, show-desktop x=1885; left spacer adjusted
+  422→222→59 px), and no overlap occurred. Changing the title live from
+  `notes.txt` to the medium title grew the indicator 125→311 px and displayed
+  the full text; activating Firefox switched identity/title with the full
+  title visible.
+- **Deployment**: final theme-manager transition
+  `20261230T230305Z-d5432524` at
+  `<state-root>/theme-manager/transitions/20261230T230305Z-d5432524`
+  (applied `2026-12-30T23:03:06Z`; transition content digest
+  `846c1f0658dd8f8cb83c1b5e272b2b7aa4275048950d10f90a9d1e752b74c13b`).
+  Final `topbar` step replaced `ActiveWindowIndicator.qml` (1 replace,
+  44 unchanged, 0 conflicts) on top of the first refinement transition
+  `20261230T225334Z-e28478c7` (5 source files: weather, visualizer and active
+  window files); both transition sets and backups remain recorded in the
+  theme state. Topbar installed package digest
+  `516b5f88e70292eedaeac9343e371349f5d2578fa54bc64bd0665993398e102d`,
+  source manifest SHA-256
+  `c792023dc470a4b56bb509bf10fd3732191cae0832c0ea59bc7421fc20c4ba7b`,
+  source inventory SHA-256
+  `88ed570917e060a813aa67d9fe95d16b67636754c380dad3010dd1694c1fe06a`;
+  `verify` reports 45/45 files and `updateAvailable: false` after rebuilding
+  and validating `build/topbar-stage` (45 files, 2 generated).
+- **Recovery points**: final-transition `topbar` backup
+  `20261230T230305Z-theme-pre-change-20261230T230305Z-d5432524` contains 45
+  entries, content digest
+  `18ade91e02c31a394648bb3467701aab886430e6741bddfc9ca7fcb09e3ba23f`,
+  previous package digest
+  `eb6c36ce2821e41bdb9c6c1573323811caf48b2224264ce12544bc5d2116954d`;
+  backup verify passed and restore dry-run planned exactly 1 replacement and
+  44 unchanged with no side effects. The earliest refinement backup
+  `20261230T225334Z-theme-pre-change-20261230T225334Z-e28478c7`
+  (digest `f2a6f6554a91e3b4126d30f43403a3b6e42e13fa6107f30e8c2074351fb0c34b`,
+  previous package digest `001eca3c86f7e71fb77cb9e4bcb77d04cb597c007c0caeadd85a11774e45791f`)
+  also verified and restores the pre-refinement 5-file state in dry-run.
+  Final-transition neighboring domains were unchanged (`kde-appearance`
+  backup `e97709138f4ea7dd11ab97af59cef166ebdd839419f3fe81e1ae45a4c856ea8b`,
+  `kde-plasma` backup
+  `6cd236a5b9b9d0704f32e6f3c5658c59c4dd5c4d071fa40f63753611dc1f453f`,
+  `dolphin` backup
+  `1af8cf9301810dce3ae926815aca502d06f97f026ad94940c96c28898b938f7d`,
+  `ghostty` backup
+  `61795806c95f34e12d720d7ce983659d00e371dd9c320ecf45391a9e333ccfc7`);
+  `dock` again rebuilt only its known non-bit-reproducible generated plugin
+  `.so` (backup
+  `13dfc6f0e5f6d378e0dcad29f8ac23520afdf4a6058fa6861fe214f6a46b22c4`).
+  All backup verifies and restore dry-runs passed.
+- **Preservation**: `plasma-plasmashell.service` was restarted after each
+  deployed QML batch to load the updated applets (no unit/config edits);
+  panel geometry remains top bar height 32 (not floating) and Dock height 36
+  (floating), module order unchanged, Meta shortcut, Ghostty, Dolphin, KWin
+  blur, Dark Glass Plasma Style and all unrelated domains untouched.
 
 ## Build and staging pipeline
 
@@ -294,6 +411,7 @@ Run the repository-only Top Bar test suites from the repository root:
 python3 tests/topbar/static/test_topbar_sources.py
 python3 tests/topbar/static/test_topbar_licensing.py
 python3 tests/topbar/activewindow/test_topbar_activewindow.py
+python3 tests/topbar/center/test_topbar_center.py
 python3 tests/topbar/build/test_topbar_staging.py
 python3 tests/topbar/lifecycle/test_topbar_lifecycle.py
 ```

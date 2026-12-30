@@ -11,10 +11,13 @@ Item {
     property bool active: false
     property bool leftChannel: true
 
+    // DFAudio exposes eight real frequency bands per channel. Render ten bars
+    // per side by sampling the same low-to-high band span with two additional
+    // symmetrically spaced positions, then mirror the right channel.
     readonly property int bandsPerChannel: 8
     readonly property real barWidth: 3
     readonly property real barGap: 1
-    readonly property int barCount: bandsPerChannel
+    readonly property int barCount: bandsPerChannel + 2
     readonly property real contentWidth: barCount * barWidth + (barCount - 1) * barGap
     readonly property real idleHeight: 2
     readonly property real maxHeight: 16
@@ -26,7 +29,11 @@ Item {
                                  : i18nc("@info:accessibility", "Right audio channel")
 
     function bandForBar(index) {
-        return leftChannel ? index : (bandsPerChannel - 1 - index);
+        if (barCount <= 1) {
+            return 0;
+        }
+        var position = index * (bandsPerChannel - 1) / (barCount - 1);
+        return leftChannel ? position : (bandsPerChannel - 1) - position;
     }
 
     function channelLevel(band) {
@@ -78,7 +85,15 @@ Item {
     }
 
     function bandLevel(index) {
-        return channelLevel(bandForBar(index));
+        var band = bandForBar(index);
+        var lower = Math.max(0, Math.min(bandsPerChannel - 1, Math.floor(band)));
+        var upper = Math.max(0, Math.min(bandsPerChannel - 1, Math.ceil(band)));
+        var lowerLevel = channelLevel(lower);
+        if (lower === upper) {
+            return lowerLevel;
+        }
+        var fraction = band - lower;
+        return lowerLevel + (channelLevel(upper) - lowerLevel) * fraction;
     }
 
     Item {
