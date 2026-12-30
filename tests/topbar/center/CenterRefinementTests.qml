@@ -135,7 +135,12 @@ TestCase {
         check(leftVisualizer.contentWidth === 39, "ten-bar content width preserves 3 px bars and 1 px gaps");
         check(leftVisualizer.contentWidth === rightVisualizer.contentWidth, "both visualizer widths match");
         check(leftVisualizer.implicitHeight === 22, "visualizer height unchanged");
-        check(leftVisualizer.maxHeight === 16 && leftVisualizer.idleHeight === 2, "bar height bounds unchanged");
+        check(leftVisualizer.maxHeight === 19 && leftVisualizer.idleHeight === 2, "bar height bounds refined");
+        check(leftVisualizer.maxHeight <= leftVisualizer.implicitHeight - 2, "bars remain centered without clipping");
+        check(leftVisualizer.maxHeight / 16 >= 1.15 && leftVisualizer.maxHeight / 16 <= 1.20,
+            "active amplitude increased by approximately 15-20%");
+        check(leftVisualizer.maxHeight === rightVisualizer.maxHeight, "both visualizers share amplitude");
+        check(leftVisualizer.idleHeight === 2, "idle bar stays subtle at 2 px");
 
         for (var i = 0; i < leftVisualizer.barCount; ++i) {
             var leftLevel = leftVisualizer.bandLevel(i);

@@ -342,8 +342,10 @@ class TopbarSourceTests(unittest.TestCase):
         self.assertIn("readonly property int barCount: bandsPerChannel + 2", visualizer)
         self.assertIn("readonly property real barWidth: 3", visualizer)
         self.assertIn("readonly property real barGap: 1", visualizer)
-        self.assertIn("readonly property real maxHeight: 16", visualizer)
+        self.assertIn("readonly property real maxHeight: 19", visualizer)
+        self.assertIn("readonly property real idleHeight: 2", visualizer)
         self.assertIn("implicitHeight: 22", visualizer)
+        self.assertIn("height: visualizer.implicitHeight", visualizer)
         self.assertIn("function bandForBar(index)", visualizer)
         self.assertIn("function bandLevel(index)", visualizer)
         self.assertIn("return leftChannel ? position : (bandsPerChannel - 1) - position;", visualizer)
@@ -393,6 +395,11 @@ class TopbarSourceTests(unittest.TestCase):
             "18ade91e02c31a394648bb3467701aab886430e6741bddfc9ca7fcb09e3ba23f",
             "45/45",
             "updateAvailable: false",
+            "Waveform amplitude refinement (2026-12-31)",
+            "maxHeight === 19",
+            "20261230T232023Z-c7f42417",
+            "1f43d65d8c40802dd9a409b4978cd0d19f2c9eec5e9594a5e7c7dea3f5687c11",
+            "4eb363f7ce892dc34b1a573b22af00ff44325672a99c2944fbf8f3639d050149",
         ):
             self.assertIn(term, topbar_doc)
 

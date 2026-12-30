@@ -192,7 +192,7 @@
       "publicInclusion": "candidate",
       "publicInclusionNote": "Original project work confirmed by owner as MIT-licensed in Milestone 2.2; canonical repository source.",
       "licenseProvenance": "MIT (SPDX-License-Identifier: MIT; Copyright (c) 2026 NeonMC23); repository LICENSE applies to original project source; third-party dependencies retain their own licenses.",
-      "sha256": "44a9fed50b6d7256dae482b1dd28b9be0b0d97012d579f63deca5c64500050c0"
+      "sha256": "91076610feac9e6e7675202f2e001cef31da1093e28f27ae057f5c5dff86e686"
     },
     {
       "path": "plasma/plasmoids/org.darkforest.topbar.center/contents/ui/PopupState.qml",

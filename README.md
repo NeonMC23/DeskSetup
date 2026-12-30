@@ -184,8 +184,10 @@ Six domains are genuinely supported today:
   progress-bar/slider frames used by OSD gauges and Plasma controls without
   changing those Top Bar files. A later 2026-12-30 refinement tightened the
   weather icon/temperature gap, increased both audio visualizers to 10 bars
-  per side from the same 8 DFAudio bands, and expanded the Active Window
-  Indicator to show full short/medium titles within a 480 px default cap
+  per side from the same 8 DFAudio bands with a slightly taller active
+  amplitude (2/19 px while keeping 22 px height), and expanded the Active
+  Window Indicator to show full short/medium titles within a 480 px default
+  cap
   (deployed through theme transitions ending at
   `20261230T230305Z-d5432524`, with the pre-refinement backup retained).
 - **KDE Appearance (`kde-appearance`)** — manages a narrow reviewed subset:

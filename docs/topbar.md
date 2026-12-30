@@ -210,9 +210,12 @@ tokens and palette independence:
   `barCount: bandsPerChannel + 2` samples that same low-to-high band span at
   ten evenly spaced positions with linear interpolation between neighboring
   bands, and the right visualizer mirrors the positions. Bar width 3 px, gap
-  1 px, idle/max heights (2/16 px), implicit height 22 px, colors, opacity,
-  animation timings/easing and live level reactivity are unchanged; the
-  center section grows by 16 px total and remains non-overlapping.
+  1 px, idle height 2 px, implicit height 22 px, colors, opacity, animation
+  timings/easing and live level reactivity are unchanged; the active peak
+  height was refined from 16 px to 19 px (+18.75%, within the requested
+  15–20% amplitude adjustment) while bars remain vertically centered inside
+  the unchanged 22 px component without clipping. The center section grows by
+  16 px total and remains non-overlapping.
 - **Active Window Indicator title display**: default `maxWidth` increases from
   260 to 480 (still clamped 120–480) so short and medium titles fit in the
   available left spacer while the centered composition stays fixed. A
@@ -299,6 +302,71 @@ tokens and palette independence:
   panel geometry remains top bar height 32 (not floating) and Dock height 36
   (floating), module order unchanged, Meta shortcut, Ghostty, Dolphin, KWin
   blur, Dark Glass Plasma Style and all unrelated domains untouched.
+
+### Waveform amplitude refinement (2026-12-31)
+
+`MediaVisualizer.qml` increases the active peak bar height from 16 px to
+19 px (+18.75%, within the requested 15–20% amplitude adjustment) by changing
+`maxHeight` to 19; the 2 px idle bar, 3 px bar width, 1 px gap, 10 bars per
+side, band mapping/interpolation, colors, opacity, 70/120 ms animations and
+22 px implicit height are unchanged. The bars container now centers inside
+the full 22 px height so idle bars keep their exact pixel rows and the
+19 px peak remains vertically centered with 1.5 px top/bottom margins and no
+clipping. No DFAudio backend/plugin source or other Top Bar module was
+modified.
+
+- **Runtime validation (1920×1080)**: idle screenshots showed exactly 10
+  bars per side, all 2 px tall on rows 15–16 (same as before); multi-tone
+  playback produced 10 visible responsive bars per side across captures,
+  heights changed on every capture, mirrored heights matched within 1–2 px
+  capture rounding, vertical centers stayed at 15.5–16.0 px inside the 22 px
+  component, and observed peak height reached 14 px versus 12 px in the
+  pre-refinement capture (configured peak 19 px vs 16 px). Temporary player
+  was closed and sink volume left restored.
+- **Tests**: full suite passed — 18 modules / 149 tests, 0 failures; center
+  QML tests assert `maxHeight === 19`, 16→19 ratio within 15–20%, shared
+  amplitude, unchanged 22 px height, 2 px idle height and 10-bar symmetry.
+- **Deployment**: final transition `20261230T232023Z-c7f42417` at
+  `<state-root>/theme-manager/transitions/20261230T232023Z-c7f42417`
+  (applied `2026-12-30T23:20:23Z`; content digest
+  `665c783631a7a7334dd486059bdc210bfeb213d89054c3e299f764c177fbd1dc`)
+  replaced only `MediaVisualizer.qml` (1 replace, 44 unchanged, 0 conflicts)
+  on top of `20261230T231828Z-87c13e9a`. Top Bar installed package digest
+  `1f43d65d8c40802dd9a409b4978cd0d19f2c9eec5e9594a5e7c7dea3f5687c11`,
+  source manifest SHA-256
+  `4b0d024963df37ca5cfda2feaed150d8fed19e7bfd1410116f68867811958c59`,
+  source inventory SHA-256
+  `bcaeadd6fbcd77f349912d15a37e3f689612387fbc8f270cfaf8b5fe2c9e086c`;
+  stage rebuilt/validated (45 files, 2 generated), status 45/45 verified,
+  `updateAvailable: false`.
+- **Recovery**: final-transition Top Bar backup
+  `20261230T232023Z-theme-pre-change-20261230T232023Z-c7f42417` has 45
+  entries, content digest
+  `4eb363f7ce892dc34b1a573b22af00ff44325672a99c2944fbf8f3639d050149`,
+  previous package digest
+  `08522e878c2dc71e9eba4a6076d288e88132401478123a969b891e2da8e2f247`;
+  backup verify and restore dry-run (1 replacement, 44 unchanged) passed.
+  Pre-amplitude backup
+  `20261230T231828Z-theme-pre-change-20261230T231828Z-87c13e9a`
+  (digest `c30a798389cbd35c054a5625691c421aa7fa0103382effb6cbc21013a17e8a9a`,
+  previous package digest
+  `516b5f88e70292eedaeac9343e371349f5d2578fa54bc64bd0665993398e102d`)
+  also verified and restores the prior 16 px amplitude in dry-run.
+  Neighboring final-transition domains were unchanged (`kde-appearance`
+  backup `7eb0a450d0ec0b39dfba937b83fdb8270c6dde3a6e870e7836ee3c882f4fbe30`,
+  `kde-plasma` backup
+  `960ececa7ecae8bf8b4fc69ad5b32a24b2a1f36396024b78a624482caed91f95`,
+  `dolphin` backup
+  `3fae27f374c2f623f213688366dcd560a9ac45255df24e9fb88723cc80286006`,
+  `ghostty` backup
+  `67170d36b94426f0450f83fb11fd33151801e4a418db30a2014a0b998e339275`);
+  `dock` rebuilt only its known non-bit-reproducible generated `.so`.
+  The earlier amplitude rollout transition had detected and repaired
+  pre-existing Dolphin `dolphinrc [General] LockPanels=false` drift through
+  the theme manager (1 create; effective behavior unchanged); the final
+  transition left Dolphin unchanged. All backup verifies and restore dry-runs
+  passed. No audio backend, DFAudio, Plasma Style, Dock QML, Ghostty,
+  Dolphin, KWin or GTK configuration was edited.
 
 ## Build and staging pipeline
 

@@ -20,7 +20,9 @@ Item {
     readonly property int barCount: bandsPerChannel + 2
     readonly property real contentWidth: barCount * barWidth + (barCount - 1) * barGap
     readonly property real idleHeight: 2
-    readonly property real maxHeight: 16
+    // +18.75% active peak amplitude (16 -> 19 px) while keeping the 2 px
+    // idle bar and 22 px overall implicit height unchanged and centered.
+    readonly property real maxHeight: 19
 
     implicitWidth: contentWidth
     implicitHeight: 22
@@ -101,7 +103,10 @@ Item {
 
         anchors.centerIn: parent
         width: visualizer.contentWidth
-        height: visualizer.maxHeight
+        // Center bars inside the full 22 px visualizer height so the 2 px idle
+        // bar keeps its exact pixel placement and the taller 19 px peak has
+        // equal 1.5 px margins without clipping.
+        height: visualizer.implicitHeight
 
         Repeater {
             model: visualizer.barCount
