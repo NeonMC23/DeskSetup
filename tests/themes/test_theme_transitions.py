@@ -669,11 +669,7 @@ class ThemeTransitionTests(unittest.TestCase):
             base = Path(tmp)
             repo_copy = base / "repo-copy"
             resource_dir = repo_copy / "resources/override/kde-plasma"
-            resource_dir.mkdir(parents=True)
-            shutil.copyfile(
-                REPO / KDE_PLASMA_RESOURCE / "manifest.json",
-                resource_dir / "manifest.json",
-            )
+            shutil.copytree(REPO / KDE_PLASMA_RESOURCE, resource_dir)
             themes = repo_copy / "themes"
             write_theme(
                 themes,
@@ -692,11 +688,21 @@ class ThemeTransitionTests(unittest.TestCase):
             applied_kwinrc = (roots.config_root / "kwinrc").read_text(encoding="utf-8")
             self.assertIn("glideEnabled=false", applied_kwinrc)
             self.assertIn("scaleEnabled=true", applied_kwinrc)
-            self.assertIn("Duration=340", applied_kwinrc)
-            self.assertIn("magiclampEnabled=true", applied_kwinrc)
+            self.assertIn("magiclampEnabled=false", applied_kwinrc)
+            self.assertIn("darkforestgeometryEnabled=true", applied_kwinrc)
+            self.assertIn("Duration=200", applied_kwinrc)
+            self.assertIn("InScale=0.94", applied_kwinrc)
+            self.assertIn("OutScale=0.96", applied_kwinrc)
+            self.assertIn("Duration=220", applied_kwinrc)
+            effect_file = (
+                roots.target_root
+                / "kwin/effects/darkforestgeometry/contents/code/main.js"
+            )
+            self.assertTrue(effect_file.is_file())
             restored = manager.restore_previous(roots)
             self.assertTrue(restored["ok"], restored)
             self.assertFalse((roots.config_root / "kwinrc").exists())
+            self.assertFalse(effect_file.exists())
 
             # Real Top Bar + Ghostty adapter round-trip with isolated roots.
             theme_dir2 = base / "real-themes"

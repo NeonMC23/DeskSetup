@@ -153,9 +153,27 @@ class KdePlasmaDomainTests(unittest.TestCase):
         validate_manifest(manifest)
         self.assertEqual(manifest["license"], "MIT")
         self.assertEqual(manifest["domain"], DOMAIN_ID)
-        self.assertEqual(manifest["files"], [])
+        expected_files = {
+            "effects/darkforestgeometry/metadata.json": "kwin/effects/darkforestgeometry/metadata.json",
+            "effects/darkforestgeometry/contents/config/main.xml": "kwin/effects/darkforestgeometry/contents/config/main.xml",
+            "effects/darkforestgeometry/contents/code/main.js": "kwin/effects/darkforestgeometry/contents/code/main.js",
+        }
+        self.assertEqual(len(manifest["files"]), 3)
+        self.assertEqual(
+            {entry["source"]: entry["target"] for entry in manifest["files"]},
+            expected_files,
+        )
+        for entry in manifest["files"]:
+            self.assertEqual(entry["mode"], "0644")
+            self.assertEqual(entry["origin"], "original-dark-forest-project-asset")
+            self.assertEqual(entry["license"], "MIT")
+            self.assertTrue(entry["role"])
+            self.assertTrue(entry["licenseEvidence"])
+            source_path = SOURCE_DIR / entry["source"]
+            self.assertEqual(sha256_file(source_path), entry["sha256"])
+            self.assertEqual(source_path.stat().st_size, entry["size"])
         self.assertEqual(manifest["ownedDirectories"], [])
-        self.assertEqual(len(manifest["settings"]), 22)
+        self.assertEqual(len(manifest["settings"]), 23)
         self.assertEqual(
             {
                 (e["configFile"], e["group"], e["key"]): e["value"]
@@ -168,7 +186,10 @@ class KdePlasmaDomainTests(unittest.TestCase):
             for path in SOURCE_DIR.rglob("*")
             if path.is_file() or path.is_symlink()
         }
-        self.assertEqual(actual_sources, {"manifest.json"})
+        self.assertEqual(
+            actual_sources,
+            {"manifest.json", *expected_files},
+        )
         for entry in manifest["settings"]:
             self.assertEqual(entry["origin"], "reviewed-portable-kde-plasma-preference")
             self.assertEqual(entry["license"], "MIT")
@@ -186,10 +207,20 @@ class KdePlasmaDomainTests(unittest.TestCase):
         for path in (
             REPO / "tools/desksetup/domains/kde_plasma.py",
             REPO / "tests/kde_plasma/test_kde_plasma.py",
+            SOURCE_DIR / "effects/darkforestgeometry/contents/config/main.xml",
+            SOURCE_DIR / "effects/darkforestgeometry/contents/code/main.js",
         ):
-            head = "\n".join(path.read_text(encoding="utf-8").splitlines()[:6])
+            head = "\n".join(path.read_text(encoding="utf-8").splitlines()[:8])
             self.assertIn("SPDX-License-Identifier: MIT", head)
             self.assertIn("Copyright (c) 2026 NeonMC23", head)
+        metadata = json.loads(
+            (SOURCE_DIR / "effects/darkforestgeometry/metadata.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(metadata["KPlugin"]["License"], "MIT")
+        self.assertEqual(metadata["KPlugin"]["Id"], "darkforestgeometry")
+        self.assertFalse(metadata["KPlugin"]["EnabledByDefault"])
 
     def test_02_global_cli_five_domain_status_and_registration(self):
         registry = builtin_registry()
@@ -272,11 +303,11 @@ class KdePlasmaDomainTests(unittest.TestCase):
         build = self.build_payload
         self.assertTrue(build["ok"])
         stage = build["domains"][0]["result"]["stage"]
-        self.assertEqual(stage["fileCount"], 0)
-        self.assertEqual(stage["settingCount"], 22)
+        self.assertEqual(stage["fileCount"], 3)
+        self.assertEqual(stage["settingCount"], 23)
         self.assertEqual(stage["packageDigest"], self.stage_digest)
-        self.assertEqual(self.stage_manifest["files"], [])
-        self.assertEqual(len(self.stage_manifest["settings"]), 22)
+        self.assertEqual(len(self.stage_manifest["files"]), 3)
+        self.assertEqual(len(self.stage_manifest["settings"]), 23)
         self.assertEqual(
             self.stage_manifest["sourceManifest"]["sha256"], sha256_file(MANIFEST_PATH)
         )
@@ -400,7 +431,13 @@ class KdePlasmaDomainTests(unittest.TestCase):
                     "plasmarc [Theme] name",
                 },
             )
-            self.assertEqual(len(result["changes"]["create"]), 18)
+            self.assertEqual(len(result["changes"]["create"]), 22)
+            for target in (
+                "kwin/effects/darkforestgeometry/metadata.json",
+                "kwin/effects/darkforestgeometry/contents/config/main.xml",
+                "kwin/effects/darkforestgeometry/contents/code/main.js",
+            ):
+                self.assertIn(target, result["changes"]["create"])
             self.assertFalse(result["backup"]["required"])
             self.assertEqual(snapshot_tree(root), before)
 
@@ -418,8 +455,8 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertTrue(adopted["ok"])
             result = adopted["domains"][0]["result"]
             self.assertTrue(result["verification"]["ok"])
-            self.assertEqual(result["verification"]["checkedFiles"], 0)
-            self.assertEqual(result["verification"]["checkedSettings"], 22)
+            self.assertEqual(result["verification"]["checkedFiles"], 3)
+            self.assertEqual(result["verification"]["checkedSettings"], 23)
             kwin_text = (config / "kwinrc").read_text(encoding="utf-8")
             plasma_text = (config / "plasmarc").read_text(encoding="utf-8")
             self.assertIn("FocusPolicy=ClickToFocus", kwin_text)
@@ -441,8 +478,20 @@ class KdePlasmaDomainTests(unittest.TestCase):
                 (backups[0] / "BACKUP_MANIFEST.json").read_text(encoding="utf-8")
             )
             entries = {entry["id"]: entry for entry in manifest["entries"]}
-            self.assertEqual(len(entries), 22)
-            self.assertTrue(all(e["kind"] == "setting" for e in entries.values()))
+            self.assertEqual(len(entries), 26)
+            self.assertEqual(
+                sum(1 for e in entries.values() if e["kind"] == "file"), 3
+            )
+            self.assertEqual(
+                sum(1 for e in entries.values() if e["kind"] == "setting"), 23
+            )
+            for target in (
+                "kwin/effects/darkforestgeometry/metadata.json",
+                "kwin/effects/darkforestgeometry/contents/config/main.xml",
+                "kwin/effects/darkforestgeometry/contents/code/main.js",
+            ):
+                self.assertEqual(entries[target]["kind"], "file")
+                self.assertIn(target, entries)
             self.assertEqual(
                 entries["kwinrc [Plugins] glideEnabled"]["origin"],
                 "adopted-existing",
@@ -472,6 +521,12 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertEqual((config / "kwinrc").stat().st_mode & 0o777, 0o600)
             self.assertEqual((config / "plasmarc").stat().st_mode & 0o777, 0o640)
             self.assertFalse((state_dir / "installation.json").exists())
+            for target in (
+                "kwin/effects/darkforestgeometry/metadata.json",
+                "kwin/effects/darkforestgeometry/contents/config/main.xml",
+                "kwin/effects/darkforestgeometry/contents/code/main.js",
+            ):
+                self.assertFalse((root / "share" / target).exists())
             status_after, _ = self.run_json(["status", *args])
             self.assertEqual(status_after["domains"][0]["status"], "unmanaged")
 
@@ -500,8 +555,8 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertTrue(installed["ok"])
             result = installed["domains"][0]["result"]
             self.assertTrue(result["verification"]["ok"])
-            self.assertEqual(result["verification"]["checkedFiles"], 0)
-            self.assertEqual(result["verification"]["checkedSettings"], 22)
+            self.assertEqual(result["verification"]["checkedFiles"], 3)
+            self.assertEqual(result["verification"]["checkedSettings"], 23)
             preinstall_backup = Path(result["backup"]["destination"])
             config = xdg_config
             kwin_path = config / "kwinrc"
@@ -513,12 +568,19 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertIn("name=DarkForest", plasma_path.read_text(encoding="utf-8"))
             self.assertIn("ButtonsOnLeft=", kwin_path.read_text(encoding="utf-8"))
             self.assertIn("ButtonsOnRight=IAX", kwin_path.read_text(encoding="utf-8"))
+            main_js = (
+                root / "share with spaces"
+                / "kwin/effects/darkforestgeometry/contents/code/main.js"
+            )
+            self.assertTrue(main_js.is_file())
+            self.assertIn("DarkForestGeometryEffect", main_js.read_text(encoding="utf-8"))
+            self.assertEqual(main_js.stat().st_mode & 0o777, 0o644)
 
             status, _ = self.run_json(["status", *args], env=env)
             domain = status["domains"][0]
             self.assertEqual(domain["status"], "installed")
-            self.assertEqual(domain["details"]["managedFiles"], 0)
-            self.assertEqual(domain["details"]["managedSettings"], 22)
+            self.assertEqual(domain["details"]["managedFiles"], 3)
+            self.assertEqual(domain["details"]["managedSettings"], 23)
             self.assertTrue(domain["details"]["verification"]["ok"])
             self.assertEqual(
                 [item["package"] for item in domain["details"]["externalPrerequisites"]],
@@ -534,8 +596,8 @@ class KdePlasmaDomainTests(unittest.TestCase):
                 env=env,
             )
             self.assertTrue(verify["ok"])
-            self.assertEqual(verify["domains"][0]["result"]["checkedFiles"], 0)
-            self.assertEqual(verify["domains"][0]["result"]["checkedSettings"], 22)
+            self.assertEqual(verify["domains"][0]["result"]["checkedFiles"], 3)
+            self.assertEqual(verify["domains"][0]["result"]["checkedSettings"], 23)
 
             backup, _ = self.run_json(
                 [
@@ -548,19 +610,22 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertTrue(backup["ok"])
             backup_result = backup["domains"][0]["result"]
             self.assertTrue(backup_result["verified"])
-            self.assertEqual(backup_result["backup"]["entryCount"], 22)
-            self.assertEqual(backup_result["backup"]["fileCount"], 0)
-            self.assertEqual(backup_result["backup"]["settingCount"], 22)
+            self.assertEqual(backup_result["backup"]["entryCount"], 26)
+            self.assertEqual(backup_result["backup"]["fileCount"], 3)
+            self.assertEqual(backup_result["backup"]["settingCount"], 23)
             backup_dir = Path(backup_result["backup"]["destination"])
             self.assertTrue(backup_dir.name.endswith("-cli-kde-plasma-test"))
 
-            # Tamper a key and remove another; verify/status must detect drift.
+            # Tamper a key and a managed file, and remove another key;
+            # verify/status must detect drift.
             original_kwin = kwin_path.read_text(encoding="utf-8")
             kwin_path.write_text(
                 original_kwin.replace("BorderSize=Tiny", "BorderSize=Normal")
                 .replace("scaleEnabled=true\n", ""),
                 encoding="utf-8",
             )
+            original_main_js = main_js.read_text(encoding="utf-8")
+            main_js.write_text(original_main_js + "\n// drift\n", encoding="utf-8")
             drift, _ = self.run_json(
                 [
                     "verify", "--domain", DOMAIN_ID,
@@ -578,6 +643,10 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertIn(
                 "kwinrc [org.kde.kdecoration2] BorderSize",
                 [item["setting"] for item in drift_result["modifiedSettings"]],
+            )
+            self.assertEqual(
+                [item["path"] for item in drift_result["modified"]],
+                ["kwin/effects/darkforestgeometry/contents/code/main.js"],
             )
             degraded, _ = self.run_json(["status", *args], env=env)
             self.assertEqual(degraded["domains"][0]["status"], "incomplete")
@@ -599,8 +668,11 @@ class KdePlasmaDomainTests(unittest.TestCase):
                 ["kwinrc [Plugins] scaleEnabled"],
             )
             self.assertEqual(
-                dry_result["changes"]["replace"],
-                ["kwinrc [org.kde.kdecoration2] BorderSize"],
+                set(dry_result["changes"]["replace"]),
+                {
+                    "kwin/effects/darkforestgeometry/contents/code/main.js",
+                    "kwinrc [org.kde.kdecoration2] BorderSize",
+                },
             )
             self.assertEqual(snapshot_tree(xdg_config), before_dry)
 
@@ -619,6 +691,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             )
             self.assertIn("BorderSize=Tiny", kwin_path.read_text(encoding="utf-8"))
             self.assertIn("scaleEnabled=true", kwin_path.read_text(encoding="utf-8"))
+            self.assertEqual(main_js.read_text(encoding="utf-8"), original_main_js)
             verified, _ = self.run_json(
                 [
                     "verify", "--domain", DOMAIN_ID,
@@ -628,7 +701,8 @@ class KdePlasmaDomainTests(unittest.TestCase):
                 env=env,
             )
             self.assertTrue(verified["ok"])
-            self.assertEqual(verified["domains"][0]["result"]["checkedSettings"], 22)
+            self.assertEqual(verified["domains"][0]["result"]["checkedFiles"], 3)
+            self.assertEqual(verified["domains"][0]["result"]["checkedSettings"], 23)
 
             before_recover = snapshot_tree(root)
             recover_dry, _ = self.run_json(
@@ -659,6 +733,12 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertTrue(preinstall_restore["ok"])
             self.assertFalse(kwin_path.exists())
             self.assertFalse(plasma_path.exists())
+            for target in (
+                "kwin/effects/darkforestgeometry/metadata.json",
+                "kwin/effects/darkforestgeometry/contents/config/main.xml",
+                "kwin/effects/darkforestgeometry/contents/code/main.js",
+            ):
+                self.assertFalse((root / "share with spaces" / target).exists())
             self.assertFalse(
                 (root / "state with spaces/kde-plasma/installation.json").exists()
             )
@@ -679,6 +759,9 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.run_json(["install", *args, "--use-existing-stage"])
             kwin_path = config / "kwinrc"
             plasma_path = config / "plasmarc"
+            effect_js = root / "share/kwin/effects/darkforestgeometry/contents/code/main.js"
+            original_js = effect_js.read_text(encoding="utf-8")
+            effect_js.write_text(original_js + "\n// drift\n", encoding="utf-8")
             kwin_path.write_text(
                 kwin_path.read_text(encoding="utf-8").replace(
                     "BorderSize=Tiny", "BorderSize=Normal"
@@ -703,10 +786,12 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertEqual(
                 set(result["changes"]["replace"]),
                 {
+                    "kwin/effects/darkforestgeometry/contents/code/main.js",
                     "kwinrc [org.kde.kdecoration2] BorderSize",
                     "plasmarc [Theme] name",
                 },
             )
+            self.assertEqual(effect_js.read_text(encoding="utf-8"), original_js)
             self.assertIn("BorderSize=Tiny", kwin_path.read_text(encoding="utf-8"))
             self.assertIn("FocusPolicy=ClickToFocus", kwin_path.read_text(encoding="utf-8"))
             self.assertIn("name=DarkForest", plasma_path.read_text(encoding="utf-8"))
@@ -758,6 +843,9 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertIn("rollback=success", str(caught.exception))
             self.assertFalse((root / "config/kwinrc").exists())
             self.assertFalse((root / "config/plasmarc").exists())
+            self.assertFalse(
+                (root / "share/kwin/effects/darkforestgeometry/metadata.json").exists()
+            )
             self.assertFalse((root / "state/kde-plasma/installation.json").exists())
             self.assertEqual(
                 resources.pending_transactions(root / "state/kde-plasma"), []
@@ -780,12 +868,15 @@ class KdePlasmaDomainTests(unittest.TestCase):
                 state_dir,
                 domain_id=DOMAIN_ID,
                 previous_installation=installation,
-                files=[],
+                files=installation["files"],
                 settings=installation["settings"],
-                owned_directories=[],
+                owned_directories=installation.get("ownedDirectories", []),
                 label="simulated-interrupted",
             )
             kwin_path = root / "config/kwinrc"
+            effect_js = root / "share/kwin/effects/darkforestgeometry/contents/code/main.js"
+            original_js = effect_js.read_text(encoding="utf-8")
+            effect_js.write_text(original_js + "\n// drift\n", encoding="utf-8")
             kwin_path.write_text(
                 kwin_path.read_text(encoding="utf-8").replace(
                     "BorderSize=Tiny", "BorderSize=Normal"
@@ -827,8 +918,11 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertTrue(dry_result["dryRun"])
             self.assertFalse(dry_result["recovered"])
             self.assertEqual(
-                dry_result["changes"]["replace"],
-                ["kwinrc [org.kde.kdecoration2] BorderSize"],
+                set(dry_result["changes"]["replace"]),
+                {
+                    "kwin/effects/darkforestgeometry/contents/code/main.js",
+                    "kwinrc [org.kde.kdecoration2] BorderSize",
+                },
             )
             self.assertEqual(snapshot_tree(root), before)
 
@@ -843,6 +937,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             verified, _ = self.run_json(["verify", *args])
             self.assertTrue(verified["ok"])
             self.assertIn("BorderSize=Tiny", kwin_path.read_text(encoding="utf-8"))
+            self.assertEqual(effect_js.read_text(encoding="utf-8"), original_js)
             after, _ = self.run_json(["status", *args])
             self.assertEqual(after["domains"][0]["status"], "installed")
             self.assertFalse(after["domains"][0]["details"]["pendingRecovery"])
@@ -902,7 +997,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
         self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")
         self.assertNotIn("/tmp/" + "opencode", doc)
         self.assertNotIn("20261226T135054Z", doc)
-        self.assertIn("KDE / Plasma Settings manages 22 reviewed portable", normalized_readme)
+        self.assertIn("KDE / Plasma Settings manages 23 reviewed portable", normalized_readme)
         self.assertIn("deployed through the global CLI on 2026-12-26", normalized_readme)
         self.assertIn("current state only (future changes expected)", normalized_readme)
         self.assertIn("deployed through the global CLI on 2026-12-26", " ".join(cli_doc.split()))
@@ -919,11 +1014,13 @@ class KdePlasmaDomainTests(unittest.TestCase):
             "manually accepted for the current state only",
             "future changes are expected",
             "configurations/kde-plasma/resources/",
-            "Managed configuration keys (22 keys, 0 managed files)",
+            "Managed configuration keys and effect files (23 keys, 3 managed files)",
             "glideEnabled", "magiclampEnabled", "scaleEnabled", "squashEnabled",
             "maximizeEnabled", "fullscreenEnabled", "slideEnabled", "slidingpopupsEnabled",
             "fadingpopupsEnabled", "wobblywindowsEnabled", "Effect-scale", "InScale",
-            "OutScale", "Effect-magiclamp", "AnimationDuration", "Effect-slide", "HorizontalGap", "VerticalGap", "SlideBackground",
+            "OutScale", "Effect-darkforestgeometry", "darkforestgeometryEnabled",
+            "metadata.json", "main.xml", "main.js", "Effect-slide", "HorizontalGap",
+            "VerticalGap", "SlideBackground",
             "BorderSize", "BorderSizeAuto", "ButtonsOnLeft", "ButtonsOnRight",
             "plasmarc", "Theme", "name", "DarkForest",
             "LGPL-2.0-or-later",
@@ -977,6 +1074,12 @@ class KdePlasmaDomainTests(unittest.TestCase):
             "source": "x", "target": "y", "role": "x", "origin": "x",
             "license": "MIT", "licenseEvidence": "x", "sha256": "0" * 64, "size": 1,
         }))
+        expect_invalid(lambda m: m["files"].pop())
+        expect_invalid(lambda m: m["files"][0].__setitem__("target", "elsewhere/x"))
+        expect_invalid(lambda m: m["files"][0].__setitem__("mode", "0755"))
+        expect_invalid(lambda m: m["files"][0].__setitem__("origin", "upstream"))
+        expect_invalid(lambda m: m["files"][0].__setitem__("license", "GPL-3.0"))
+        expect_invalid(lambda m: m.__setitem__("sources", ["x"]))
         expect_invalid(lambda m: m.__setitem__("ownedDirectories", ["kwin"]))
         expect_invalid(lambda m: m["settings"].pop())
         expect_invalid(lambda m: m["settings"][0].__setitem__("value", "false"))
@@ -1043,26 +1146,41 @@ class KdePlasmaDomainTests(unittest.TestCase):
             ("kwinrc", "Plugins", "scaleEnabled"): "true",
             ("kwinrc", "Plugins", "glideEnabled"): "false",
             ("kwinrc", "Plugins", "squashEnabled"): "false",
-            ("kwinrc", "Plugins", "magiclampEnabled"): "true",
+            ("kwinrc", "Plugins", "magiclampEnabled"): "false",
+            ("kwinrc", "Plugins", "darkforestgeometryEnabled"): "true",
             ("kwinrc", "Plugins", "maximizeEnabled"): "true",
             ("kwinrc", "Plugins", "fullscreenEnabled"): "true",
             ("kwinrc", "Plugins", "slideEnabled"): "true",
             ("kwinrc", "Plugins", "slidingpopupsEnabled"): "true",
             ("kwinrc", "Plugins", "fadingpopupsEnabled"): "true",
             ("kwinrc", "Plugins", "wobblywindowsEnabled"): "false",
-            ("kwinrc", "Effect-scale", "Duration"): "340",
-            ("kwinrc", "Effect-scale", "InScale"): "0.82",
-            ("kwinrc", "Effect-scale", "OutScale"): "0.84",
-            ("kwinrc", "Effect-magiclamp", "AnimationDuration"): "320",
-            ("kwinrc", "Effect-slide", "HorizontalGap"): "96",
-            ("kwinrc", "Effect-slide", "VerticalGap"): "48",
+            ("kwinrc", "Effect-scale", "Duration"): "200",
+            ("kwinrc", "Effect-scale", "InScale"): "0.94",
+            ("kwinrc", "Effect-scale", "OutScale"): "0.96",
+            ("kwinrc", "Effect-darkforestgeometry", "Duration"): "220",
+            ("kwinrc", "Effect-slide", "HorizontalGap"): "0",
+            ("kwinrc", "Effect-slide", "VerticalGap"): "0",
             ("kwinrc", "Effect-slide", "SlideBackground"): "true",
         }
         for key, value in expected_motion.items():
             self.assertEqual(settings.get(key), value, key)
+        self.assertNotIn(("kwinrc", "Effect-magiclamp", "AnimationDuration"), settings)
         # Reduced motion is a native user preference, deliberately not a managed key.
         self.assertNotIn(("kwinrc", "KDE", "AnimationDurationFactor"), settings)
         self.assertNotIn(("kdeglobals", "KDE", "AnimationDurationFactor"), settings)
+        files = {entry["target"]: entry for entry in manifest["files"]}
+        self.assertEqual(
+            set(files),
+            {
+                "kwin/effects/darkforestgeometry/metadata.json",
+                "kwin/effects/darkforestgeometry/contents/config/main.xml",
+                "kwin/effects/darkforestgeometry/contents/code/main.js",
+            },
+        )
+        self.assertEqual(
+            files["kwin/effects/darkforestgeometry/contents/code/main.js"]["sha256"],
+            "ce21ab150ac428a927319840c598e4ca7ac9f1e8fa0cf615882c2a93ef7b1263",
+        )
 
         motion_doc = (REPO / "docs/kwin-motion.md").read_text(encoding="utf-8")
         normalized = " ".join(motion_doc.split())
@@ -1075,17 +1193,25 @@ class KdePlasmaDomainTests(unittest.TestCase):
             "Maximize",
             "Fullscreen",
             "Slide",
-            "Glide",
+            "glide",
             "Magic Lamp",
-            "Wobbly Windows",
+            "Wobbly disabled",
             "AnimationDurationFactor",
             "kwriteconfig6 --file kwinrc --group KDE --key AnimationDurationFactor 0",
             "reduced motion",
             "No native generic effect",
+            "DarkForestGeometryEffect",
+            "OutCubic",
+            "WindowForceBlurRole",
             "20261231T002336Z-d3a09b77",
             "20261231T010023Z-5c071c54",
-            "22/22",
-            "d775e7ae9ed946602f4f03519880e46491af75faff51fe11310f464d8020033d",
+            "20261231T012950Z-db06c2b2",
+            "20261231T013924Z-30484aec",
+            "3/3",
+            "23/23",
+            "903f2ad2eb86c8e509a8b8255f496d5252280ba17f1918ec85b12197ed063e43",
+            "50453e0822a0d5071d97278f0acd4bbc476e0e5858fdc31640fc71ddbbbe6d56",
+            "f3c2e6b9a05b375516022c1ac6188c8dd89bba9582585c02e0fd9b6514f354da",
             "Squash framebuffer warning investigation",
             "zero framebuffer warnings",
             "GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT",
@@ -1102,6 +1228,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
         self.assertIn("docs/kwin-motion.md", readme)
         self.assertIn("kwin-motion.md", plasma_doc)
         self.assertIn("KWin window motion selection deployment (2026-12-31)", plasma_doc)
+        self.assertIn("Restrained geometry motion and custom effect deployment (2026-12-31)", plasma_doc)
 
 
 if __name__ == "__main__":

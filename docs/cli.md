@@ -50,7 +50,7 @@ tools/topbar/lifecycle.py         existing canonical Top Bar lifecycle
 tools/topbar/build_stage.py       existing canonical Top Bar build pipeline
 themes/dark-forest/kde-appearance/  reviewed KDE appearance resources + manifest
 configurations/dolphin/resources/   reviewed Dolphin manifest + activation assets
-configurations/kde-plasma/resources/ reviewed keys-only KDE/Plasma manifest
+configurations/kde-plasma/resources/ reviewed KDE/Plasma manifest + effect package
 configurations/dock/resources/   dock QML + native Task Manager plugin sources
 configurations/ghostty/resources/ reviewed portable Ghostty config + manifest
 ```
@@ -305,26 +305,31 @@ Example:
 ## KDE / Plasma integration
 
 The `kde-plasma` domain is implemented in `tools/desksetup/domains/kde_plasma.py`
-and registered beside the existing three domains. It is a keys-only domain
-using `tools/desksetup/managed_resources.py` for 22 reviewed portable keys:
+and registered beside the existing domains. It uses
+`tools/desksetup/managed_resources.py` for 23 reviewed portable keys and 3
+managed original effect files:
 
-- 10 native KWin window motion/effect flags in `kwinrc [Plugins]`
+- 11 native KWin window motion/effect flags in `kwinrc [Plugins]`
   (`scaleEnabled`, `glideEnabled`, `squashEnabled`, `magiclampEnabled`,
-  `maximizeEnabled`, `fullscreenEnabled`, `slideEnabled`,
-  `slidingpopupsEnabled`, `fadingpopupsEnabled`, `wobblywindowsEnabled`);
-- 3 supported Scale effect options in `kwinrc [Effect-scale]` (`Duration=340`,
-  `InScale=0.82`, `OutScale=0.84`), 1 Magic Lamp option in
-  `kwinrc [Effect-magiclamp]` (`AnimationDuration=320`) and 3 Slide options in
-  `kwinrc [Effect-slide]` (`HorizontalGap=96`, `VerticalGap=48`,
+  `darkforestgeometryEnabled`, `maximizeEnabled`, `fullscreenEnabled`,
+  `slideEnabled`, `slidingpopupsEnabled`, `fadingpopupsEnabled`,
+  `wobblywindowsEnabled`);
+- 3 supported Scale effect options in `kwinrc [Effect-scale]` (`Duration=200`,
+  `InScale=0.94`, `OutScale=0.96`), 1 geometry effect duration in
+  `kwinrc [Effect-darkforestgeometry]` (`Duration=220`) and 3 Slide options in
+  `kwinrc [Effect-slide]` (`HorizontalGap=0`, `VerticalGap=0`,
   `SlideBackground=true`);
 - 4 DarkForest-compatible decoration keys in
   `kwinrc [org.kde.kdecoration2]` (`BorderSize`, `BorderSizeAuto`,
   `ButtonsOnLeft`, `ButtonsOnRight`);
 - 1 managed Plasma style selection in `plasmarc [Theme] name=DarkForest`,
   selecting the `kde-appearance`-owned original DarkForest Plasma Style;
-- 0 managed files; external `kwin`, `plasma-workspace`, and `libplasma`
-  components remain non-bundled LGPL prerequisites (long-tail Plasma assets
-  fall back to the distribution `default` style).
+- 3 original MIT-licensed KWin scripted effect files under
+  `<target-root>/kwin/effects/darkforestgeometry/` (`metadata.json`,
+  `contents/config/main.xml`, `contents/code/main.js`);
+- external `kwin`, `plasma-workspace`, and `libplasma` components remain
+  non-bundled LGPL prerequisites (long-tail Plasma assets fall back to the
+  distribution `default` style).
 
 No panels/widgets/activities, display/GPU state, hardware/input device tuning,
 wallpaper paths, fonts/font rendering, locale, bookmarks/history, sessions,
@@ -542,12 +547,14 @@ Genuinely supported today:
   24 reviewed `dolphinrc` display/view keys; bookmarks, sessions, per-directory
   metadata, personal-path launcher content, and full live config copies are
   excluded.
-- **KDE / Plasma (`kde-plasma`)**: build/validate zero-file manifest, status,
-  install, update, backup, verify, restore, and recovery for 22 reviewed
-  portable keys across `kwinrc` and `plasmarc` (expressive native KWin window
-  motion flags/options, decoration border/button layout, default Plasma
-  style); panels/widgets, hardware/display, wallpaper, fonts, locale, personal
-  state, and full config copies are excluded.
+- **KDE / Plasma (`kde-plasma`)**: build/validate the allowlisted manifest and
+  three-file original KWin effect package, status, install, update, backup,
+  verify, restore, and recovery for 23 reviewed portable keys across `kwinrc`
+  and `plasmarc` plus `darkforestgeometry` (restrained native KWin window
+  motion flags/options, 220 ms OutCubic snap/minimize/restore effect,
+  decoration border/button layout, default Plasma style); panels/widgets,
+  hardware/display, wallpaper, fonts, locale, personal state, full config
+  copies, and third-party assets are excluded.
 - **Dock (`dock`)**: build/stage the user-local native Task Manager plugin with
   embedded Dark Forest QML, generate the scoped systemd drop-in, and run
   status, install, update, backup, verify, restore, and recovery with
@@ -602,7 +609,7 @@ dry-run safety, conflicts/adoption, backup/verify/restore/update/recovery
 behavior, platform/state helpers, license headers, and multi-domain
 registration. The KDE appearance and Dolphin suites add manifest/licensing
 boundaries, config-root/data-root staging, managed executable modes,
-keys-only/missing-file domains, source integrity, lifecycle safety, settings
+allowlisted-file/missing-file domains, source integrity, lifecycle safety, settings
 preservation, adoption, rollback, interrupted recovery, portable activation
 behavior (space/XDG/missing-QSS fallback/desktop launch), and their
 documentation invariants. The dock suite adds source/licensing/provenance

@@ -9,25 +9,36 @@ backup. On 2026-12-28 the `plasmarc [Theme] name` selection was updated to the
 managed **DarkForest** Plasma Style (assets owned by `kde-appearance`) through
 the Dark Forest theme manager; manual visual acceptance of the new style is
 pending. On 2026-12-31 the domain was extended with native KWin window
-motion/effect selection and supported effect options (first 21-key restrained
-deployment, then refined to 22 keys with expressive Scale, Magic Lamp, Slide
-and warning elimination); see the dedicated [`docs/kwin-motion.md`](kwin-motion.md)
-record for the audit, candidate comparison, selected native effects, operation
-coverage, reduced-motion configuration and runtime evidence.
+motion/effect selection and one original three-file KWin scripted effect
+package. The final current state restores the restrained native baseline
+(Scale 200 ms 0.94/0.96, Slide gaps 0/0) and adds `darkforestgeometry`
+(220 ms OutCubic) for quick-tile/snap geometry and restrained Dock-target
+minimize/restore, while native Maximize/Fullscreen/Scale/Slide/Sliding Popups/
+Fading Popups remain enabled and Magic Lamp/Squash/Glide/Wobbly stay disabled.
+It manages **23 reviewed keys plus 3 managed effect files**; the earlier
+expressive 22-key configuration is superseded. See
+[`docs/kwin-motion.md`](kwin-motion.md) for the audit, architecture, custom
+effect behavior, operation coverage, reduced-motion configuration and runtime
+evidence.
 
 ## Purpose and ownership boundaries
 
-The domain manages a deliberately narrow, keys-only subset of portable KDE
-Plasma/KWin settings. It edits exact single-line keys while preserving all
-unrelated configuration content, never copies full KDE configuration files, and
-does not bundle third-party assets.
+The domain manages a deliberately narrow subset of portable KDE Plasma/KWin
+settings plus one original three-file KWin scripted effect package. It edits
+exact single-line keys while preserving all unrelated configuration content,
+installs only the exact allowlisted effect source files under
+`<target-root>/kwin/effects/darkforestgeometry/`, never copies full KDE
+configuration files, and bundles no third-party code or assets (the effect
+source is an original MIT-licensed DeskSetup asset; KWin remains an external
+LGPL host).
 
 It does not manage panels, widgets, panel IDs, applets, activities, virtual
-desktops, tiling, display/output/GPU state, hardware/input devices, wallpaper,
-fonts, font rendering, locale, bookmarks, history, sessions, window geometry,
-MIME associations, shortcuts, notifications, security settings, or terminal
-configuration. Existing `topbar`, `kde-appearance`, and `dolphin` ownership is
-preserved without overlap.
+desktops, tiling state, display/output/GPU state, hardware/input devices,
+wallpaper, fonts, font rendering, locale, bookmarks, history, sessions,
+per-window geometry/session state, MIME associations, shortcuts,
+notifications, security settings, or terminal configuration. Existing
+`topbar`, `kde-appearance`, and `dolphin` ownership is preserved without
+overlap.
 
 ## GTK synchronization boundary
 
@@ -52,7 +63,7 @@ Audit baseline: `478741749d7cacf16483f0f854c6fadc3434a74b` (version
 - Audit was read-only; no live files were modified and no private values/paths
   were copied into repository resources.
 
-## Managed configuration keys (22 keys, 0 managed files)
+## Managed configuration keys and effect files (23 keys, 3 managed files)
 
 Canonical source root: `configurations/kde-plasma/resources/`.
 
@@ -60,45 +71,58 @@ Canonical manifest: `configurations/kde-plasma/resources/manifest.json`.
 
 | File | Group | Key | Portable value | Rationale |
 |---|---|---|---|---|
-| `kwinrc` | `Plugins` | `scaleEnabled` | `true` | Use KWin Scale for expressive 2D window open/close |
+| `kwinrc` | `Plugins` | `scaleEnabled` | `true` | Restore restrained 2D window open/close |
 | `kwinrc` | `Plugins` | `glideEnabled` | `false` | Disable Glide 3D tilt/travel and reversed easing |
 | `kwinrc` | `Plugins` | `squashEnabled` | `false` | Disable center-only Squash and its zero-size Blur warnings |
-| `kwinrc` | `Plugins` | `magiclampEnabled` | `true` | Use Magic Lamp spatial minimize/restore travel |
+| `kwinrc` | `Plugins` | `magiclampEnabled` | `false` | Disable old-fashioned curved warp minimize/restore |
+| `kwinrc` | `Plugins` | `darkforestgeometryEnabled` | `true` | Enable original Dark Forest geometry/minimize scripted effect |
 | `kwinrc` | `Plugins` | `maximizeEnabled` | `true` | Keep native maximize/restore geometry animation |
 | `kwinrc` | `Plugins` | `fullscreenEnabled` | `true` | Keep native fullscreen geometry animation |
 | `kwinrc` | `Plugins` | `slideEnabled` | `true` | Keep native virtual-desktop slide transition |
 | `kwinrc` | `Plugins` | `slidingpopupsEnabled` | `true` | Keep native sliding popup/notification transition |
 | `kwinrc` | `Plugins` | `fadingpopupsEnabled` | `true` | Keep native popup/menu fade transition |
 | `kwinrc` | `Plugins` | `wobblywindowsEnabled` | `false` | Keep move/resize stable without wobble |
-| `kwinrc` | `Effect-scale` | `Duration` | `340` | 340 ms open/close transition (scaled by global animation speed) |
-| `kwinrc` | `Effect-scale` | `InScale` | `0.82` | Expressive 82% opening scale |
-| `kwinrc` | `Effect-scale` | `OutScale` | `0.84` | Expressive 84% closing scale |
-| `kwinrc` | `Effect-magiclamp` | `AnimationDuration` | `320` | 320 ms spatial minimize/restore (scaled by global animation speed) |
-| `kwinrc` | `Effect-slide` | `HorizontalGap` | `96` | Clear 96 px separation/travel between horizontal desktops |
-| `kwinrc` | `Effect-slide` | `VerticalGap` | `48` | Clear 48 px separation/travel between vertical desktops |
+| `kwinrc` | `Effect-scale` | `Duration` | `200` | Restore restrained 200 ms open/close (scaled by global speed) |
+| `kwinrc` | `Effect-scale` | `InScale` | `0.94` | Restore restrained 94% opening scale |
+| `kwinrc` | `Effect-scale` | `OutScale` | `0.96` | Restore restrained 96% closing scale |
+| `kwinrc` | `Effect-darkforestgeometry` | `Duration` | `220` | 220 ms OutCubic geometry and minimize/restore motion |
+| `kwinrc` | `Effect-slide` | `HorizontalGap` | `0` | Restore seamless horizontal desktop sliding |
+| `kwinrc` | `Effect-slide` | `VerticalGap` | `0` | Restore seamless vertical desktop sliding |
 | `kwinrc` | `Effect-slide` | `SlideBackground` | `true` | Slide the desktop background with desktops |
 | `kwinrc` | `org.kde.kdecoration2` | `BorderSize` | `Tiny` | Matches accepted 1 px DarkForest window frame |
 | `kwinrc` | `org.kde.kdecoration2` | `BorderSizeAuto` | `false` | Keep explicit border sizing |
 | `kwinrc` | `org.kde.kdecoration2` | `ButtonsOnLeft` | empty | Keep titlebar left button area empty |
 | `kwinrc` | `org.kde.kdecoration2` | `ButtonsOnRight` | `IAX` | Accepted Minimize/Maximize/Close right order |
 | `plasmarc` | `Theme` | `name` | `DarkForest` | Select the managed DarkForest Plasma Style whose assets are owned by `kde-appearance` |
-No managed files are installed by this domain. The `DarkForest` Plasma Style
-assets referenced by `plasmarc [Theme] name` are managed separately by
-`kde-appearance` under `plasma/desktoptheme/DarkForest`; this domain remains
-keys-only. No full `kwinrc`, `plasmarc`, `kdeglobals`, `kcminputrc`, or
-`plasma-localerc` copies are stored in the repository or domain backups.
+
+Managed original effect package files (mode `0644`, origin
+`original-dark-forest-project-asset`, license `MIT`):
+
+| Source under `configurations/kde-plasma/resources/` | Target under `<target-root>/` | SHA-256 | Size |
+|---|---|---|---:|
+| `effects/darkforestgeometry/metadata.json` | `kwin/effects/darkforestgeometry/metadata.json` | `f38c3ee62fb2bb9846320ce5e36daaf84c9d4dbf786aacba19729299f6d47166` | 432 |
+| `effects/darkforestgeometry/contents/config/main.xml` | `kwin/effects/darkforestgeometry/contents/config/main.xml` | `f5c81e0fe9939b40cf8a6a3dd08f37e2b24814504311a5173f8cca765f4d347a` | 506 |
+| `effects/darkforestgeometry/contents/code/main.js` | `kwin/effects/darkforestgeometry/contents/code/main.js` | `ce21ab150ac428a927319840c598e4ca7ac9f1e8fa0cf615882c2a93ef7b1263` | 12554 |
+
+The `DarkForest` Plasma Style assets referenced by `plasmarc [Theme] name`
+are managed separately by `kde-appearance` under
+`plasma/desktoptheme/DarkForest`. No full `kwinrc`, `plasmarc`, `kdeglobals`,
+`kcminputrc`, or `plasma-localerc` copies are stored in the repository or
+domain backups; backups store managed file payload metadata/checksums and key
+states, never full live configuration files.
 
 ### Compatibility assumptions and dependencies
 
 - Accepted environment uses KDE Plasma 6 / KWin 6.8-series:
   `kwin 6.8.4-3.1`, `plasma-workspace 6.8.4-1.1`,
   `plasma-desktop 6.8.4-1.1`, `libplasma 6.8.4-1.1`.
-- KWin built-in effects (scale, magiclamp, maximize, fullscreen, slide,
-  slidingpopups, fadingpopups, plus disabled glide/squash/wobblywindows) and
+- KWin built-in effects (scale, maximize, fullscreen, slide, slidingpopups,
+  fadingpopups, plus disabled magiclamp/squash/glide/wobblywindows) and
   long-tail Plasma Style fallback metadata/assets are supplied by the installed
-  external KDE components; none are bundled or relicensed by this keys-only
-  domain. The selected DarkForest Plasma Style package itself is original
-  MIT-licensed artwork managed by `kde-appearance`.
+  external KDE components; none are bundled or relicensed by this domain. KWin
+  is also the external scripted-effect host for the original managed
+  `darkforestgeometry` package. The selected DarkForest Plasma Style package
+  itself is original MIT-licensed artwork managed by `kde-appearance`.
 - All three external components are `LGPL-2.0-or-later` and remain external
   prerequisites in the manifest.
 - Restarting KWin/Plasma is never automatic. Applying settings may require a
@@ -110,20 +134,23 @@ keys-only. No full `kwinrc`, `plasmarc`, `kdeglobals`, `kcminputrc`, or
 
 ## Provenance and licensing
 
-- Repository-owned content is the declarative manifest, documentation, and the
+- Repository-owned content is the declarative manifest, documentation, the
+  original three-file `darkforestgeometry` KWin scripted effect source, and the
   original DarkForest Plasma Style assets (owned by `kde-appearance`) under the
   repository MIT license.
 - KWin, plasma-workspace, plasma-desktop, and libplasma are external
   `LGPL-2.0-or-later` components; their binaries, built-in effects, and default
   fallback theme assets are not distributed by DeskSetup.
 - The key names/values are portable configuration declarations referencing
-  installed KDE behavior; no third-party code or assets are copied.
+  installed KDE behavior. The custom effect is original DeskSetup-authored
+  JavaScript/XML/JSON metadata invoking only the documented KWin scripted
+  effect API; no third-party code or assets are copied or relicensed.
 
 ## Audit classification and exclusions
 
 ### Portable defaults selected
 
-The 22 keys above only.
+The 23 keys and 3 original effect files above only.
 
 ### Machine-specific settings excluded
 
@@ -182,19 +209,23 @@ Supported capabilities (all genuinely implemented):
   and `unavailable`, reporting managed file/setting counts, verification,
   unmanaged settings, staging, backups, recovery state, and external
   prerequisites.
-- `build` — validates the zero-file manifest and writes a deterministic
-  staging manifest (`build/kde-plasma-stage/` by default; 0 files, 9 settings).
+- `build` — validates the allowlisted manifest and managed effect sources, then
+  writes a deterministic staging manifest (`build/kde-plasma-stage/` by
+  default; 3 files + 23 settings in the current state).
 - `validate` — validates an existing stage against the canonical manifest.
-- `install` — plans/applies exact key create/replace/remove actions; dry-run
-  previews; conflicts on existing unmanaged managed-key values unless adopted.
-- `update` — requires a managed installation; repairs drift/updates keys with
-  pre-update backup, journal, verification, and rollback; identical packages
-  are safe no-ops.
-- `backup` — creates integrity-checked snapshots of managed key states and
-  config-file existence/mode metadata, never full config files.
-- `verify` — verifies installed keys/config-file states or a backup.
+- `install` — plans/applies exact key and allowlisted file create/replace/remove
+  actions; dry-run previews; conflicts on existing unmanaged managed-key values
+  unless adopted.
+- `update` — requires a managed installation; repairs key/file drift and updates
+  with pre-update backup, journal, verification, and rollback; identical
+  packages are safe no-ops.
+- `backup` — creates integrity-checked snapshots of managed key states, managed
+  effect file checksums/sizes/modes/existence, and config-file existence/mode
+  metadata; never full live config files.
+- `verify` — verifies installed keys/files or a backup.
 - `restore` — previews/applies exact key/file-state restoration, preserving
-  unrelated settings; supports rollback on failure.
+  unrelated settings and removing files newly created by an operation when
+  appropriate; supports rollback on failure.
 - `recover` — previews/applies recovery from interrupted deployment journals.
 
 State layout:
@@ -203,7 +234,7 @@ State layout:
 <state-root>/kde-plasma/
 ├── installation.json
 ├── backups/<timestamp>-<label>/
-│   └── BACKUP_MANIFEST.json      # key states + config-file existence/mode
+│   └── BACKUP_MANIFEST.json      # key states + file states + config-file modes
 └── transactions/<id>.json
 ```
 
@@ -285,8 +316,8 @@ python3 tests/topbar/lifecycle/test_topbar_lifecycle.py
 ```
 
 KDE/Plasma tests use isolated temporary target/config/state/stage roots and
-cover manifest/licensing boundaries, zero-file staging, missing config
-files/groups, paths with spaces and arbitrary `HOME`/`XDG_CONFIG_HOME`,
+cover manifest/licensing boundaries, three-file allowlisted staging, missing
+config files/groups, paths with spaces and arbitrary `HOME`/`XDG_CONFIG_HOME`,
 conflict detection and adoption, exact-key isolation and preservation of
 unrelated keys/wallpaper paths, backup/restore, fresh-file absence restoration,
 update drift/no-op, automatic rollback, interrupted recovery, and four-domain
@@ -455,12 +486,62 @@ candidate comparison, timing/amplitude details, runtime evidence and the
 native Magic Lamp/Maximize/Fullscreen caveats are recorded in
 [`docs/kwin-motion.md`](kwin-motion.md).
 
+## Restrained geometry motion and custom effect deployment (2026-12-31)
+
+The final 2026-12-31 refinement restored the restrained native baseline and
+added the original `darkforestgeometry` scripted effect. It was deployed in
+two theme-manager transitions:
+
+- `20261231T012950Z-db06c2b2` (applied `2026-12-31T01:29:50Z`) replaced the
+  expressive motion keys, added `darkforestgeometryEnabled=true` and
+  `[Effect-darkforestgeometry] Duration=220`, removed
+  `[Effect-magiclamp] AnimationDuration`, restored Scale `200/0.94/0.96` and
+  Slide gaps `0/0`, and created the three managed effect files. `kde-plasma`
+  moved from 22 keys + 0 files to 23 keys + 3 files; post-deploy verification
+  passed `3/3` files and `23/23` settings.
+- `20261231T013924Z-30484aec` (final, applied `2026-12-31T01:39:25Z`,
+  `ok: true`, `status: applied`, transition content digest
+  `903f2ad2eb86c8e509a8b8255f496d5252280ba17f1918ec85b12197ed063e43`)
+  replaced only `kwin/effects/darkforestgeometry/contents/code/main.js` with
+  the finalized interactive move/resize guard: 1 replacement, 25 unchanged,
+  0 creates/removes/conflicts. Final verification passed `3/3` files and
+  `23/23` settings (`managed-ok`); package digest
+  `5c1c48457367269c0b49b5839dcf0cba15ded282b67650ac28e5dfef9f3e08d5`,
+  source manifest SHA-256
+  `4619c5ea77edff1f0b67edae92b93fac1ac5ddb0311cb58eb15bb72d1ca3a473`.
+  Live deployed `kwinrc` SHA-256 is
+  `f3c2e6b9a05b375516022c1ac6188c8dd89bba9582585c02e0fd9b6514f354da`.
+
+The final `kde-plasma` pre-change backup
+`20261231T013924Z-theme-pre-change-20261231T013924Z-30484aec` contains 26
+entries (3 files + 23 settings), content digest
+`50453e0822a0d5071d97278f0acd4bbc476e0e5858fdc31640fc71ddbbbe6d56`, and
+previous package digest
+`f09f3a363fd3ddf890afd2c102c1179909df88c354bf58677d06db643dda74f1`.
+Backup verification passed and restore dry-run planned exactly 1 replacement
+(`main.js`), 25 unchanged, 0 conflicts and no side effects. Earlier
+transition `20261231T012950Z-db06c2b2`'s 27-entry pre-change backup also
+verified and restored cleanly. Neighboring final backups verified:
+`topbar` 45 entries, `kde-appearance` 186 entries, `dolphin` 28 entries,
+`ghostty` 1 entry, and `dock` 2 entries (known non-bit-reproducible generated
+plugin rebuild only). Live activation used `/KWin reconfigure` plus
+`org.kde.kwin.Effects` `loadEffect`/`reconfigureEffect`; no service restart,
+package change, or unrelated desktop edit occurred. Restored restrained
+settings, custom effect behavior, actual Meta+Arrow chord measurements, rapid
+snap/minimize tests, mixed-window tests, reduced-motion evidence and remaining
+limitations are recorded in [`docs/kwin-motion.md`](kwin-motion.md). Manual
+visual acceptance remains pending.
+
 ## Limitations and future extensions
 
-Keys-only domain; no managed files or bundled assets. KWin effect and Plasma
-style behavior depends on compatible external KDE components; no automatic
-KWin/Plasma restart. Broader KDE/Plasma configuration, fonts/font rendering,
-wallpaper, panels/widgets/activities, look-and-feel aggregation, hardware/
-display profiles, locale, and other applications remain outside scope. Future
-extension should add only individually reviewed keys with verified portability
-and ownership.
+Narrow domain managing only the reviewed 23 keys and 3 original effect files;
+no third-party assets are bundled. KWin effect and Plasma style behavior
+depends on compatible external KDE components; no automatic KWin/Plasma
+restart. The custom effect intentionally relies on documented KWin scripted
+effect APIs and carries the documented single-output/no-generic-native-geometry
+limitations; manual visual acceptance of the current motion is pending.
+Broader KDE/Plasma configuration, fonts/font rendering, wallpaper,
+panels/widgets/activities, look-and-feel aggregation, hardware/display
+profiles, locale, and other applications remain outside scope. Future
+extension should add only individually reviewed keys/files with verified
+portability and ownership.

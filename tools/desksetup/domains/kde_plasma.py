@@ -2,12 +2,13 @@
 # Copyright (c) 2026 NeonMC23
 """Portable KDE / Plasma settings domain (Milestone 8).
 
-Manages a deliberately narrow keys-only subset of portable KWin and Plasma
-settings: native KWin window motion/effect flags and supported effect options,
+Manages a deliberately narrow subset of portable KWin and Plasma settings
+(native KWin window motion/effect flags and supported effect options,
 DarkForest-compatible decoration border/button keys, and the managed
-DarkForest Plasma style selection. No files, panels, activities, hardware,
-wallpaper, fonts, or personal state are managed; the Plasma Style assets are
-owned by kde-appearance.
+DarkForest Plasma style selection) plus one original three-file KWin scripted
+effect package for restrained window geometry and minimize/restore motion. No
+panels, activities, hardware, wallpaper, fonts, or personal state are managed;
+the Plasma Style assets are owned by kde-appearance.
 """
 
 from __future__ import annotations
@@ -47,9 +48,8 @@ KDE_PLASMA_DESCRIPTOR = DomainDescriptor(
     id=DOMAIN_ID,
     name="KDE / Plasma Settings",
     description=(
-        "Reviewed portable KWin/Plasma settings subset: native window motion "
-        "effect flags/options, decoration border/button layout, and DarkForest "
-        "Plasma style selection"
+        "Reviewed portable KWin/Plasma settings subset plus the original "
+        "Dark Forest scripted geometry/minimize effect package"
     ),
     capabilities=KDE_PLASMA_CAPABILITIES,
     expected_environment="Linux + KDE Plasma 6 (KWin 6.8+)",
@@ -59,19 +59,20 @@ EXPECTED_SETTINGS = {
     ('kwinrc', 'Plugins', 'scaleEnabled'): 'true',
     ('kwinrc', 'Plugins', 'glideEnabled'): 'false',
     ('kwinrc', 'Plugins', 'squashEnabled'): 'false',
-    ('kwinrc', 'Plugins', 'magiclampEnabled'): 'true',
+    ('kwinrc', 'Plugins', 'magiclampEnabled'): 'false',
+    ('kwinrc', 'Plugins', 'darkforestgeometryEnabled'): 'true',
     ('kwinrc', 'Plugins', 'maximizeEnabled'): 'true',
     ('kwinrc', 'Plugins', 'fullscreenEnabled'): 'true',
     ('kwinrc', 'Plugins', 'slideEnabled'): 'true',
     ('kwinrc', 'Plugins', 'slidingpopupsEnabled'): 'true',
     ('kwinrc', 'Plugins', 'fadingpopupsEnabled'): 'true',
     ('kwinrc', 'Plugins', 'wobblywindowsEnabled'): 'false',
-    ('kwinrc', 'Effect-scale', 'Duration'): '340',
-    ('kwinrc', 'Effect-scale', 'InScale'): '0.82',
-    ('kwinrc', 'Effect-scale', 'OutScale'): '0.84',
-    ('kwinrc', 'Effect-magiclamp', 'AnimationDuration'): '320',
-    ('kwinrc', 'Effect-slide', 'HorizontalGap'): '96',
-    ('kwinrc', 'Effect-slide', 'VerticalGap'): '48',
+    ('kwinrc', 'Effect-scale', 'Duration'): '200',
+    ('kwinrc', 'Effect-scale', 'InScale'): '0.94',
+    ('kwinrc', 'Effect-scale', 'OutScale'): '0.96',
+    ('kwinrc', 'Effect-darkforestgeometry', 'Duration'): '220',
+    ('kwinrc', 'Effect-slide', 'HorizontalGap'): '0',
+    ('kwinrc', 'Effect-slide', 'VerticalGap'): '0',
     ('kwinrc', 'Effect-slide', 'SlideBackground'): 'true',
     ('kwinrc', 'org.kde.kdecoration2', 'BorderSize'): 'Tiny',
     ('kwinrc', 'org.kde.kdecoration2', 'BorderSizeAuto'): 'false',
@@ -97,13 +98,55 @@ def validate_manifest(manifest: dict) -> None:
         raise resources.ResourceLifecycleError(
             "kde-plasma manifest provenance summary is required"
         )
-    if manifest.get("files") != []:
-        raise resources.ResourceLifecycleError(
-            "kde-plasma domain is keys-only and must not manage files"
-        )
     if resources.normalize_owned_directories(manifest.get("ownedDirectories")) != []:
         raise resources.ResourceLifecycleError(
             "kde-plasma manifest must not claim owned directories"
+        )
+    if manifest.get("sources") or manifest.get("generatedFiles") or manifest.get("symlinks"):
+        raise resources.ResourceLifecycleError(
+            "kde-plasma manifest must not declare build sources, generated files or symlinks"
+        )
+    expected_files = {
+        "effects/darkforestgeometry/metadata.json": "kwin/effects/darkforestgeometry/metadata.json",
+        "effects/darkforestgeometry/contents/config/main.xml": "kwin/effects/darkforestgeometry/contents/config/main.xml",
+        "effects/darkforestgeometry/contents/code/main.js": "kwin/effects/darkforestgeometry/contents/code/main.js",
+    }
+    files = manifest.get("files", [])
+    if not isinstance(files, list) or len(files) != len(expected_files):
+        raise resources.ResourceLifecycleError(
+            "kde-plasma manifest must manage exactly the three Dark Forest geometry effect files"
+        )
+    seen_sources = set()
+    for entry in files:
+        if not isinstance(entry, dict):
+            raise resources.ResourceLifecycleError("kde-plasma file entry must be an object")
+        source = entry.get("source")
+        target = entry.get("target")
+        if expected_files.get(source) != target:
+            raise resources.ResourceLifecycleError(
+                f"unapproved kde-plasma managed effect file mapping: {source} -> {target}"
+            )
+        seen_sources.add(source)
+        if entry.get("mode") != "0644":
+            raise resources.ResourceLifecycleError(
+                f"kde-plasma effect file must use mode 0644: {source}"
+            )
+        if entry.get("origin") != "original-dark-forest-project-asset":
+            raise resources.ResourceLifecycleError(
+                f"kde-plasma effect file must be classified as an original project asset: {source}"
+            )
+        if entry.get("license") != "MIT":
+            raise resources.ResourceLifecycleError(
+                f"kde-plasma effect file must declare MIT licensing: {source}"
+            )
+        for key in ("role", "licenseEvidence"):
+            if not isinstance(entry.get(key), str) or not entry[key]:
+                raise resources.ResourceLifecycleError(
+                    f"missing kde-plasma effect file metadata {key}: {source}"
+                )
+    if seen_sources != set(expected_files):
+        raise resources.ResourceLifecycleError(
+            "kde-plasma manifest effect file set is incomplete"
         )
     settings = resources.normalize_settings(manifest.get("settings"))
     actual_settings = {
@@ -174,8 +217,18 @@ def _expected_manifest_brief(source_dir: Path = SOURCE_DIR) -> dict:
     manifest, _ = resources.load_source_manifest(
         source_dir / "manifest.json", DOMAIN_ID, validator=validate_manifest
     )
+    files = []
+    for entry in sorted(manifest["files"], key=lambda item: item["target"]):
+        item = {
+            "path": entry["target"],
+            "sha256": entry["sha256"],
+            "size": entry["size"],
+        }
+        item.update(resources.file_root_fields(entry))
+        item.update(resources.file_mode_fields(entry))
+        files.append(item)
     return {
-        "files": [],
+        "files": files,
         "settings": resources.normalize_settings(manifest.get("settings")),
         "ownedDirectories": [],
         "prerequisites": manifest.get("prerequisites", []),
@@ -410,9 +463,9 @@ class KdePlasmaDomain(DomainAdapter):
                     state_dir,
                     domain_id=DOMAIN_ID,
                     previous_installation=installation,
-                    files=[],
+                    files=installation["files"],
                     settings=installation["settings"],
-                    owned_directories=[],
+                    owned_directories=installation.get("ownedDirectories", []),
                     label=label,
                 )
                 resources.verify_backup(destination, domain_id=DOMAIN_ID)
@@ -426,7 +479,7 @@ class KdePlasmaDomain(DomainAdapter):
                         "destination": str(destination),
                         "created": True,
                         "entryCount": len(backup_manifest.get("entries", [])),
-                        "fileCount": 0,
+                        "fileCount": len(installation["files"]),
                         "settingCount": len(installation["settings"]),
                         "packageDigest": backup_manifest.get("packageDigest"),
                         "contentDigest": backup_manifest.get("contentDigest"),
@@ -461,7 +514,9 @@ class KdePlasmaDomain(DomainAdapter):
                         "ok": True,
                         "backupDir": str(backup_dir),
                         "entryCount": len(entries),
-                        "fileCount": 0,
+                        "fileCount": sum(
+                            1 for item in entries if item.get("kind") == "file"
+                        ),
                         "settingCount": sum(
                             1 for item in entries if item.get("kind") == "setting"
                         ),

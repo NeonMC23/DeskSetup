@@ -4,10 +4,10 @@
   "domain": "kde-plasma",
   "hashAlgorithm": "sha256",
   "name": "Dark Forest KDE / Plasma Portable Settings",
-  "description": "Narrow reviewed portable subset of exact KWin and Plasma config keys, including expressive native KWin window motion/effect selection and the managed DarkForest Plasma Style owned by kde-appearance; no files or machine-specific state.",
+  "description": "Narrow reviewed portable subset of exact KWin and Plasma config keys plus one original KWin scripted geometry/minimize effect package, including native window motion settings and the managed DarkForest Plasma Style owned by kde-appearance; no full config files or machine-specific state.",
   "license": "MIT",
   "provenance": {
-    "summary": "Declarative selection of 22 reviewed portable KDE Plasma settings: expressive native KWin window motion/effect flags and supported effect options, DarkForest-compatible decoration keys, and the DarkForest Plasma Style selection whose assets are managed by kde-appearance; KWin, Plasma components, and built-in theme/effect metadata remain external LGPL-licensed components and are never bundled.",
+    "summary": "Declarative selection of 23 reviewed portable KDE Plasma settings and one original three-file KWin scripted effect package for modern restrained window geometry and minimize/restore motion, DarkForest-compatible decoration keys, and the DarkForest Plasma Style selection whose assets are managed by kde-appearance; KWin, Plasma components, and built-in theme/effect metadata remain external LGPL-licensed components and are never bundled.",
     "excluded": [
       "Panel layouts, panel IDs, widget instances, applet configs, and panel runtime state",
       "Activities, activity UUIDs, virtual desktop layouts, tiling state, and screen mappings",
@@ -32,7 +32,7 @@
       "license": "LGPL-2.0-or-later",
       "bundled": false,
       "managedAssets": false,
-      "purpose": "KWin 6 compositor provides the built-in effect flags, supported effect options, and window-decoration settings managed in kwinrc."
+      "purpose": "KWin 6 compositor provides the native effect flags, supported effect options, scripted-effect host, and window-decoration settings managed by this domain."
     },
     {
       "id": "plasma-workspace",
@@ -59,14 +59,48 @@
       "purpose": "Provides the distribution-owned default Plasma Style fallback assets consumed when DarkForest omits long-tail elements; theme assets are never bundled by kde-plasma."
     }
   ],
-  "files": [],
+  "files": [
+    {
+      "source": "effects/darkforestgeometry/metadata.json",
+      "target": "kwin/effects/darkforestgeometry/metadata.json",
+      "mode": "0644",
+      "role": "KWin scripted effect package metadata for Dark Forest window geometry and minimize motion",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original DeskSetup-authored KWin scripted effect source; no third-party code or assets are copied; KWin remains an external LGPL-licensed host.",
+      "sha256": "f38c3ee62fb2bb9846320ce5e36daaf84c9d4dbf786aacba19729299f6d47166",
+      "size": 432
+    },
+    {
+      "source": "effects/darkforestgeometry/contents/config/main.xml",
+      "target": "kwin/effects/darkforestgeometry/contents/config/main.xml",
+      "mode": "0644",
+      "role": "KWin scripted effect configuration schema (Duration)",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original DeskSetup-authored KWin scripted effect source; no third-party code or assets are copied; KWin remains an external LGPL-licensed host.",
+      "sha256": "f5c81e0fe9939b40cf8a6a3dd08f37e2b24814504311a5173f8cca765f4d347a",
+      "size": 506
+    },
+    {
+      "source": "effects/darkforestgeometry/contents/code/main.js",
+      "target": "kwin/effects/darkforestgeometry/contents/code/main.js",
+      "mode": "0644",
+      "role": "KWin scripted effect implementation for smooth geometry transitions and restrained minimize/restore",
+      "origin": "original-dark-forest-project-asset",
+      "license": "MIT",
+      "licenseEvidence": "Original DeskSetup-authored KWin scripted effect source; no third-party code or assets are copied; KWin remains an external LGPL-licensed host.",
+      "sha256": "ce21ab150ac428a927319840c598e4ca7ac9f1e8fa0cf615882c2a93ef7b1263",
+      "size": 12554
+    }
+  ],
   "settings": [
     {
       "configFile": "kwinrc",
       "group": "Plugins",
       "key": "scaleEnabled",
       "value": "true",
-      "role": "Use the KWin Scale effect for expressive 2D window opening and closing",
+      "role": "Restore restrained 2D window open/close scaling",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -75,7 +109,7 @@
       "group": "Plugins",
       "key": "glideEnabled",
       "value": "false",
-      "role": "Disable the KWin Glide effect to avoid 3D tilt and travel on window open/close",
+      "role": "Disable the KWin Glide 3D open/close effect",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -84,7 +118,7 @@
       "group": "Plugins",
       "key": "squashEnabled",
       "value": "false",
-      "role": "Disable the KWin Squash center-only minimize/restore effect",
+      "role": "Disable native Squash minimize/restore to avoid center collapse and recurring blur warnings",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -92,8 +126,17 @@
       "configFile": "kwinrc",
       "group": "Plugins",
       "key": "magiclampEnabled",
+      "value": "false",
+      "role": "Disable the old-fashioned Magic Lamp warp",
+      "origin": "reviewed-portable-kde-plasma-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "kwinrc",
+      "group": "Plugins",
+      "key": "darkforestgeometryEnabled",
       "value": "true",
-      "role": "Use the KWin Magic Lamp effect for spatial minimize and restore toward the task bar",
+      "role": "Enable the original Dark Forest geometry/minimize scripted KWin effect",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -102,7 +145,7 @@
       "group": "Plugins",
       "key": "maximizeEnabled",
       "value": "true",
-      "role": "Keep the native KWin maximize and restore geometry animation",
+      "role": "Keep the restrained native KWin maximize and restore animation",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -111,7 +154,7 @@
       "group": "Plugins",
       "key": "fullscreenEnabled",
       "value": "true",
-      "role": "Keep the native KWin fullscreen geometry animation",
+      "role": "Keep the native KWin fullscreen animation",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -120,7 +163,7 @@
       "group": "Plugins",
       "key": "slideEnabled",
       "value": "true",
-      "role": "Keep the native KWin sliding virtual-desktop transition",
+      "role": "Keep the native KWin virtual-desktop slide transition",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -129,7 +172,7 @@
       "group": "Plugins",
       "key": "slidingpopupsEnabled",
       "value": "true",
-      "role": "Keep the native sliding popup and notification transition",
+      "role": "Keep the native sliding popup/notification transition",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -138,7 +181,7 @@
       "group": "Plugins",
       "key": "fadingpopupsEnabled",
       "value": "true",
-      "role": "Keep the native fade transition for popup menus and utility windows",
+      "role": "Keep the native popup/menu fade transition",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -147,7 +190,7 @@
       "group": "Plugins",
       "key": "wobblywindowsEnabled",
       "value": "false",
-      "role": "Keep normal window movement and resizing stable without wobble",
+      "role": "Keep move/resize stable without wobble",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -155,8 +198,8 @@
       "configFile": "kwinrc",
       "group": "Effect-scale",
       "key": "Duration",
-      "value": "340",
-      "role": "Use a 340 ms open/close scale+fade transition subject to the global animation speed",
+      "value": "200",
+      "role": "Restore the earlier restrained 200 ms open/close transition subject to global animation speed",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -164,8 +207,8 @@
       "configFile": "kwinrc",
       "group": "Effect-scale",
       "key": "InScale",
-      "value": "0.82",
-      "role": "Open windows from a noticeable 82% scale instead of the restrained 94% baseline",
+      "value": "0.94",
+      "role": "Restore the earlier restrained 94% opening scale",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -173,17 +216,17 @@
       "configFile": "kwinrc",
       "group": "Effect-scale",
       "key": "OutScale",
-      "value": "0.84",
-      "role": "Close windows toward a noticeable 84% scale instead of the restrained 96% baseline",
+      "value": "0.96",
+      "role": "Restore the earlier restrained 96% closing scale",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
     {
       "configFile": "kwinrc",
-      "group": "Effect-magiclamp",
-      "key": "AnimationDuration",
-      "value": "320",
-      "role": "Use a 320 ms native Magic Lamp minimize/restore transition subject to the global animation speed",
+      "group": "Effect-darkforestgeometry",
+      "key": "Duration",
+      "value": "220",
+      "role": "Use a subtle 220 ms OutCubic geometry transition for snapping/minimize/restore",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -191,8 +234,8 @@
       "configFile": "kwinrc",
       "group": "Effect-slide",
       "key": "HorizontalGap",
-      "value": "96",
-      "role": "Add a 96 px gap between horizontally sliding virtual desktops for clearer spatial motion",
+      "value": "0",
+      "role": "Restore seamless horizontal desktop sliding without a gap",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -200,8 +243,8 @@
       "configFile": "kwinrc",
       "group": "Effect-slide",
       "key": "VerticalGap",
-      "value": "48",
-      "role": "Add a 48 px gap between vertically sliding virtual desktops for clearer spatial motion",
+      "value": "0",
+      "role": "Restore seamless vertical desktop sliding without a gap",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -210,7 +253,7 @@
       "group": "Effect-slide",
       "key": "SlideBackground",
       "value": "true",
-      "role": "Translate the desktop background with sliding virtual desktops",
+      "role": "Slide the desktop background with virtual desktops",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },

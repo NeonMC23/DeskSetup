@@ -1,0 +1,16 @@
+{
+  "KPackageStructure": "KWin/Effect",
+  "KPlugin": {
+    "Authors": [
+      {"Name": "Dark Forest"}
+    ],
+    "Category": "Appearance",
+    "Description": "Smooth geometry transitions for Dark Forest window snapping, minimize and restore",
+    "EnabledByDefault": false,
+    "Id": "darkforestgeometry",
+    "License": "MIT",
+    "Name": "Dark Forest Window Geometry"
+  },
+  "X-KDE-Ordering": 60,
+  "X-Plasma-API": "javascript"
+}
