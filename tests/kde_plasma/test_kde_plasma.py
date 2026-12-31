@@ -155,7 +155,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
         self.assertEqual(manifest["domain"], DOMAIN_ID)
         self.assertEqual(manifest["files"], [])
         self.assertEqual(manifest["ownedDirectories"], [])
-        self.assertEqual(len(manifest["settings"]), 9)
+        self.assertEqual(len(manifest["settings"]), 21)
         self.assertEqual(
             {
                 (e["configFile"], e["group"], e["key"]): e["value"]
@@ -273,10 +273,10 @@ class KdePlasmaDomainTests(unittest.TestCase):
         self.assertTrue(build["ok"])
         stage = build["domains"][0]["result"]["stage"]
         self.assertEqual(stage["fileCount"], 0)
-        self.assertEqual(stage["settingCount"], 9)
+        self.assertEqual(stage["settingCount"], 21)
         self.assertEqual(stage["packageDigest"], self.stage_digest)
         self.assertEqual(self.stage_manifest["files"], [])
-        self.assertEqual(len(self.stage_manifest["settings"]), 9)
+        self.assertEqual(len(self.stage_manifest["settings"]), 21)
         self.assertEqual(
             self.stage_manifest["sourceManifest"]["sha256"], sha256_file(MANIFEST_PATH)
         )
@@ -373,7 +373,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             config.mkdir(parents=True)
             original_kwin = (
                 "[Windows]\nFocusPolicy=ClickToFocus\n"
-                "[Plugins]\nglideEnabled=false\nmagiclampEnabled=true\n"
+                "[Plugins]\nglideEnabled=true\nmagiclampEnabled=true\n"
                 "[org.kde.kdecoration2]\nBorderSize=Normal\n"
             )
             original_plasma = (
@@ -400,7 +400,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
                     "plasmarc [Theme] name",
                 },
             )
-            self.assertEqual(len(result["changes"]["create"]), 5)
+            self.assertEqual(len(result["changes"]["create"]), 17)
             self.assertFalse(result["backup"]["required"])
             self.assertEqual(snapshot_tree(root), before)
 
@@ -419,11 +419,12 @@ class KdePlasmaDomainTests(unittest.TestCase):
             result = adopted["domains"][0]["result"]
             self.assertTrue(result["verification"]["ok"])
             self.assertEqual(result["verification"]["checkedFiles"], 0)
-            self.assertEqual(result["verification"]["checkedSettings"], 9)
+            self.assertEqual(result["verification"]["checkedSettings"], 21)
             kwin_text = (config / "kwinrc").read_text(encoding="utf-8")
             plasma_text = (config / "plasmarc").read_text(encoding="utf-8")
             self.assertIn("FocusPolicy=ClickToFocus", kwin_text)
-            self.assertIn("glideEnabled=true", kwin_text)
+            self.assertIn("glideEnabled=false", kwin_text)
+            self.assertIn("scaleEnabled=true", kwin_text)
             self.assertIn("BorderSize=Tiny", kwin_text)
             self.assertIn("usersWallpapers=/tmp/example-wallpaper.jpg", plasma_text)
             self.assertIn("name=DarkForest", plasma_text)
@@ -440,14 +441,14 @@ class KdePlasmaDomainTests(unittest.TestCase):
                 (backups[0] / "BACKUP_MANIFEST.json").read_text(encoding="utf-8")
             )
             entries = {entry["id"]: entry for entry in manifest["entries"]}
-            self.assertEqual(len(entries), 9)
+            self.assertEqual(len(entries), 21)
             self.assertTrue(all(e["kind"] == "setting" for e in entries.values()))
             self.assertEqual(
                 entries["kwinrc [Plugins] glideEnabled"]["origin"],
                 "adopted-existing",
             )
             self.assertEqual(
-                entries["kwinrc [Plugins] glideEnabled"]["value"], "false"
+                entries["kwinrc [Plugins] glideEnabled"]["value"], "true"
             )
             self.assertEqual(
                 entries["plasmarc [Theme] name"]["origin"], "adopted-existing"
@@ -500,7 +501,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             result = installed["domains"][0]["result"]
             self.assertTrue(result["verification"]["ok"])
             self.assertEqual(result["verification"]["checkedFiles"], 0)
-            self.assertEqual(result["verification"]["checkedSettings"], 9)
+            self.assertEqual(result["verification"]["checkedSettings"], 21)
             preinstall_backup = Path(result["backup"]["destination"])
             config = xdg_config
             kwin_path = config / "kwinrc"
@@ -517,7 +518,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             domain = status["domains"][0]
             self.assertEqual(domain["status"], "installed")
             self.assertEqual(domain["details"]["managedFiles"], 0)
-            self.assertEqual(domain["details"]["managedSettings"], 9)
+            self.assertEqual(domain["details"]["managedSettings"], 21)
             self.assertTrue(domain["details"]["verification"]["ok"])
             self.assertEqual(
                 [item["package"] for item in domain["details"]["externalPrerequisites"]],
@@ -534,7 +535,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             )
             self.assertTrue(verify["ok"])
             self.assertEqual(verify["domains"][0]["result"]["checkedFiles"], 0)
-            self.assertEqual(verify["domains"][0]["result"]["checkedSettings"], 9)
+            self.assertEqual(verify["domains"][0]["result"]["checkedSettings"], 21)
 
             backup, _ = self.run_json(
                 [
@@ -547,9 +548,9 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertTrue(backup["ok"])
             backup_result = backup["domains"][0]["result"]
             self.assertTrue(backup_result["verified"])
-            self.assertEqual(backup_result["backup"]["entryCount"], 9)
+            self.assertEqual(backup_result["backup"]["entryCount"], 21)
             self.assertEqual(backup_result["backup"]["fileCount"], 0)
-            self.assertEqual(backup_result["backup"]["settingCount"], 9)
+            self.assertEqual(backup_result["backup"]["settingCount"], 21)
             backup_dir = Path(backup_result["backup"]["destination"])
             self.assertTrue(backup_dir.name.endswith("-cli-kde-plasma-test"))
 
@@ -557,7 +558,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             original_kwin = kwin_path.read_text(encoding="utf-8")
             kwin_path.write_text(
                 original_kwin.replace("BorderSize=Tiny", "BorderSize=Normal")
-                .replace("glideEnabled=true\n", ""),
+                .replace("scaleEnabled=true\n", ""),
                 encoding="utf-8",
             )
             drift, _ = self.run_json(
@@ -571,7 +572,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             )
             drift_result = drift["domains"][0]["result"]
             self.assertIn(
-                "kwinrc [Plugins] glideEnabled",
+                "kwinrc [Plugins] scaleEnabled",
                 drift_result["missingSettings"],
             )
             self.assertIn(
@@ -595,7 +596,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             dry_result = restore_dry["domains"][0]["result"]
             self.assertEqual(
                 dry_result["changes"]["create"],
-                ["kwinrc [Plugins] glideEnabled"],
+                ["kwinrc [Plugins] scaleEnabled"],
             )
             self.assertEqual(
                 dry_result["changes"]["replace"],
@@ -617,7 +618,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
                 restore_apply["domains"][0]["result"]["verification"]["ok"]
             )
             self.assertIn("BorderSize=Tiny", kwin_path.read_text(encoding="utf-8"))
-            self.assertIn("glideEnabled=true", kwin_path.read_text(encoding="utf-8"))
+            self.assertIn("scaleEnabled=true", kwin_path.read_text(encoding="utf-8"))
             verified, _ = self.run_json(
                 [
                     "verify", "--domain", DOMAIN_ID,
@@ -627,7 +628,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
                 env=env,
             )
             self.assertTrue(verified["ok"])
-            self.assertEqual(verified["domains"][0]["result"]["checkedSettings"], 9)
+            self.assertEqual(verified["domains"][0]["result"]["checkedSettings"], 21)
 
             before_recover = snapshot_tree(root)
             recover_dry, _ = self.run_json(
@@ -901,7 +902,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
         self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")
         self.assertNotIn("/tmp/" + "opencode", doc)
         self.assertNotIn("20261226T135054Z", doc)
-        self.assertIn("KDE / Plasma Settings manages nine reviewed portable", normalized_readme)
+        self.assertIn("KDE / Plasma Settings manages 21 reviewed portable", normalized_readme)
         self.assertIn("deployed through the global CLI on 2026-12-26", normalized_readme)
         self.assertIn("current state only (future changes expected)", normalized_readme)
         self.assertIn("deployed through the global CLI on 2026-12-26", " ".join(cli_doc.split()))
@@ -918,8 +919,11 @@ class KdePlasmaDomainTests(unittest.TestCase):
             "manually accepted for the current state only",
             "future changes are expected",
             "configurations/kde-plasma/resources/",
-            "Managed configuration keys (9 keys, 0 managed files)",
+            "Managed configuration keys (21 keys, 0 managed files)",
             "glideEnabled", "magiclampEnabled", "scaleEnabled", "squashEnabled",
+            "maximizeEnabled", "fullscreenEnabled", "slideEnabled", "slidingpopupsEnabled",
+            "fadingpopupsEnabled", "wobblywindowsEnabled", "Effect-scale", "InScale",
+            "OutScale", "Effect-slide", "HorizontalGap", "VerticalGap", "SlideBackground",
             "BorderSize", "BorderSizeAuto", "ButtonsOnLeft", "ButtonsOnRight",
             "plasmarc", "Theme", "name", "DarkForest",
             "LGPL-2.0-or-later",
@@ -1028,6 +1032,72 @@ class KdePlasmaDomainTests(unittest.TestCase):
                     use_existing=False,
                     validator=validate_manifest,
                 )
+
+    def test_12_window_motion_selection_reduced_motion_and_docs(self):
+        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        settings = {
+            (entry["configFile"], entry["group"], entry["key"]): entry["value"]
+            for entry in manifest["settings"]
+        }
+        expected_motion = {
+            ("kwinrc", "Plugins", "scaleEnabled"): "true",
+            ("kwinrc", "Plugins", "glideEnabled"): "false",
+            ("kwinrc", "Plugins", "squashEnabled"): "true",
+            ("kwinrc", "Plugins", "magiclampEnabled"): "false",
+            ("kwinrc", "Plugins", "maximizeEnabled"): "true",
+            ("kwinrc", "Plugins", "fullscreenEnabled"): "true",
+            ("kwinrc", "Plugins", "slideEnabled"): "true",
+            ("kwinrc", "Plugins", "slidingpopupsEnabled"): "true",
+            ("kwinrc", "Plugins", "fadingpopupsEnabled"): "true",
+            ("kwinrc", "Plugins", "wobblywindowsEnabled"): "false",
+            ("kwinrc", "Effect-scale", "Duration"): "200",
+            ("kwinrc", "Effect-scale", "InScale"): "0.94",
+            ("kwinrc", "Effect-scale", "OutScale"): "0.96",
+            ("kwinrc", "Effect-slide", "HorizontalGap"): "0",
+            ("kwinrc", "Effect-slide", "VerticalGap"): "0",
+            ("kwinrc", "Effect-slide", "SlideBackground"): "true",
+        }
+        for key, value in expected_motion.items():
+            self.assertEqual(settings.get(key), value, key)
+        # Reduced motion is a native user preference, deliberately not a managed key.
+        self.assertNotIn(("kwinrc", "KDE", "AnimationDurationFactor"), settings)
+        self.assertNotIn(("kdeglobals", "KDE", "AnimationDurationFactor"), settings)
+
+        motion_doc = (REPO / "docs/kwin-motion.md").read_text(encoding="utf-8")
+        normalized = " ".join(motion_doc.split())
+        for term in (
+            "KWin Window Motion & Animation System",
+            "Installed-environment audit",
+            "KWin 6.8.4",
+            "Scale",
+            "Squash",
+            "Maximize",
+            "Fullscreen",
+            "Slide",
+            "Glide",
+            "Magic Lamp",
+            "Wobbly Windows",
+            "AnimationDurationFactor",
+            "kwriteconfig6 --file kwinrc --group KDE --key AnimationDurationFactor 0",
+            "reduced motion",
+            "no native generic effect",
+            "20261231T002336Z-d3a09b77",
+            "21/21",
+            "c2f4e59f9e2e8eab1ed2b6130b910f8f033758862717d75794b0f0098bc8d896",
+            "GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT",
+            "Technical validation",
+            "manual visual acceptance",
+            "pending",
+        ):
+            self.assertIn(term, normalized, term)
+        self.assertNotRegex(motion_doc, r"/home/[A-Za-z0-9._-]+")
+        self.assertNotIn("/tmp/" + "opencode", motion_doc)
+
+        readme = (REPO / "README.md").read_text(encoding="utf-8")
+        plasma_doc = (REPO / "docs/kde-plasma.md").read_text(encoding="utf-8")
+        self.assertIn("docs/kwin-motion.md", readme)
+        self.assertIn("kwin-motion.md", plasma_doc)
+        self.assertIn("KWin window motion selection deployment (2026-12-31)", plasma_doc)
 
 
 if __name__ == "__main__":

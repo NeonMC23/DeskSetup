@@ -97,6 +97,8 @@ Top-level directories:
   deployment evidence, and manual acceptance record.
 - `docs/kde-plasma.md` — KDE/Plasma settings audit, owned keys, exclusions,
   compatibility, lifecycle, and examples.
+- `docs/kwin-motion.md` — native KWin window motion selection, operation
+  coverage, reduced-motion commands, runtime evidence, and limitations.
 - `docs/dock.md` — dock provenance/licensing, compatibility, portable plugin
   build, deployment, lifecycle, safety and clean-machine prerequisites.
 - `docs/ghostty.md` — Ghostty scope, accepted settings, external dependencies,
@@ -217,12 +219,12 @@ Six domains are genuinely supported today:
   explicit `dolphinrc` display/view keys; bookmarks, sessions, per-directory
   metadata, personal-path launcher content, and full live config copies are
   excluded.
-- **KDE / Plasma Settings (`kde-plasma`)** — manages nine reviewed portable
-  keys across `kwinrc` and `plasmarc` (built-in KWin effect flags, decoration
-  border/button layout, and `DarkForest` Plasma Style selection whose assets
-  are owned by `kde-appearance`), as a keys-only domain with no bundled assets;
-  panels/widgets, hardware/display, wallpaper, fonts, locale, personal state,
-  and full config copies are excluded.
+- **KDE / Plasma Settings (`kde-plasma`)** — manages 21 reviewed portable
+  keys across `kwinrc` and `plasmarc` (native KWin window motion effect
+  flags/options, decoration border/button layout, and `DarkForest` Plasma
+  Style selection whose assets are owned by `kde-appearance`), as a keys-only
+  domain with no bundled assets; panels/widgets, hardware/display, wallpaper,
+  fonts, locale, personal state, and full config copies are excluded.
 - **Dock (`dock`)** — builds and manages a user-local native Plasma Task
   Manager plugin with the accepted Dark Forest dock QML embedded, plus a scoped
   systemd drop-in for `QT_PLUGIN_PATH`; panel/applet layout, launcher lists,
@@ -249,7 +251,8 @@ appearance ownership, licensing boundaries, and lifecycle details are in
 lifecycle details are in [`docs/dolphin.md`](docs/dolphin.md), with
 activation/deployment evidence in [`docs/dolphin-activation.md`](docs/dolphin-activation.md);
 portable KDE/Plasma settings are documented in
-[`docs/kde-plasma.md`](docs/kde-plasma.md); the dock domain, upstream source
+[`docs/kde-plasma.md`](docs/kde-plasma.md), with the KWin window motion
+system in [`docs/kwin-motion.md`](docs/kwin-motion.md); the dock domain, upstream source
 provenance, compatibility and deployment architecture are documented in
 [`docs/dock.md`](docs/dock.md); the Ghostty domain scope, external
 dependencies, conflict protection and validation workflows are documented in
@@ -351,13 +354,20 @@ dependency notes, and remaining caveats.
     visually accepted by the user (manual acceptance evidence, current state
     only). See [`docs/dolphin.md`](docs/dolphin.md) and
     [`docs/dolphin-activation.md`](docs/dolphin-activation.md).
-  - KDE / Plasma Settings manages nine reviewed portable `kwinrc`/`plasmarc`
-    keys as a keys-only domain; deployed through the global CLI on 2026-12-26
-    and manually accepted for the current state only (future changes expected).
-    On 2026-12-28 it selected the `kde-appearance`-owned DarkForest Plasma
-    Style (`plasmarc [Theme] name=DarkForest`) through the theme manager;
-    manual visual acceptance of the Plasma Style is pending. See
-    [`docs/kde-plasma.md`](docs/kde-plasma.md).
+  - KDE / Plasma Settings manages 21 reviewed portable `kwinrc`/`plasmarc`
+    keys as a keys-only domain; originally deployed through the global CLI on
+    2026-12-26 with nine keys and manually accepted for the current state only
+    (future changes expected). On 2026-12-28 it selected the
+    `kde-appearance`-owned DarkForest Plasma Style (`plasmarc [Theme]
+    name=DarkForest`) through the theme manager; manual visual acceptance of
+    the Plasma Style is pending. On 2026-12-31 it gained the native KWin window
+    motion selection (Scale open/close, Squash minimize/restore, native
+    maximize/fullscreen/slide/popup effects, disabled Glide/Magic Lamp/wobble)
+    plus supported Scale/Slide options and tested reduced-motion commands; see
+    [`docs/kde-plasma.md`](docs/kde-plasma.md) and
+    [`docs/kwin-motion.md`](docs/kwin-motion.md). Deployed through transition
+    `20261231T002336Z-d3a09b77` on 2026-12-31; manual visual acceptance is
+    pending.
   - Dock builds and manages a user-local native Task Manager plugin with the
     accepted Dark Forest dock QML embedded and a scoped systemd `QT_PLUGIN_PATH`
     drop-in; implementation and tests are complete and isolated, with live

@@ -166,7 +166,7 @@ class ThemeTransitionTests(unittest.TestCase):
             config = roots.config_root
             config.mkdir(parents=True)
             kwinrc = config / "kwinrc"
-            kwin_original = b"[Plugins]\nglideEnabled=false\nCustomKey=keep\n"
+            kwin_original = b"[Plugins]\nglideEnabled=true\nCustomKey=keep\n"
             kwinrc.write_bytes(kwin_original)
             os.chmod(kwinrc, 0o640)
             dolphin_qss = config / "dolphin/forest.qss"
@@ -689,10 +689,10 @@ class ThemeTransitionTests(unittest.TestCase):
             )
             applied = manager.apply_theme("override", roots)
             self.assertTrue(applied["ok"], applied)
-            self.assertIn(
-                "glideEnabled=true",
-                (roots.config_root / "kwinrc").read_text(encoding="utf-8"),
-            )
+            applied_kwinrc = (roots.config_root / "kwinrc").read_text(encoding="utf-8")
+            self.assertIn("glideEnabled=false", applied_kwinrc)
+            self.assertIn("scaleEnabled=true", applied_kwinrc)
+            self.assertIn("Duration=200", applied_kwinrc)
             restored = manager.restore_previous(roots)
             self.assertTrue(restored["ok"], restored)
             self.assertFalse((roots.config_root / "kwinrc").exists())
@@ -884,10 +884,9 @@ class ThemeTransitionTests(unittest.TestCase):
             self.assertEqual(repaired["activeTheme"], "stable")
             self.assertEqual(repaired["previousActiveTheme"], "stable")
             self.assertTrue(Path(repaired["recoveryPoint"]).is_dir())
-            self.assertIn(
-                "glideEnabled=true",
-                kwinrc.read_text(encoding="utf-8"),
-            )
+            repaired_kwinrc = kwinrc.read_text(encoding="utf-8")
+            self.assertIn("glideEnabled=false", repaired_kwinrc)
+            self.assertIn("scaleEnabled=true", repaired_kwinrc)
             self.assertTrue(any(event[1] == "snapshot" for event in events))
             self.assertEqual(
                 len(list(transitions_dir.glob("*/TRANSITION.json"))),

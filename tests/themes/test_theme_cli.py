@@ -140,7 +140,8 @@ class ThemeCliTests(unittest.TestCase):
             self.assertIn("Theme applied: CLI Theme (cli-theme)", apply_proc.stdout)
             kwinrc = xdg_config / "kwinrc"
             self.assertTrue(kwinrc.is_file())
-            self.assertIn("glideEnabled=true", kwinrc.read_text(encoding="utf-8"))
+            self.assertIn("scaleEnabled=true", kwinrc.read_text(encoding="utf-8"))
+            self.assertIn("glideEnabled=false", kwinrc.read_text(encoding="utf-8"))
             state_file = home / ".local/state/desksetup/theme-manager/state.json"
             state = json.loads(state_file.read_text(encoding="utf-8"))
             self.assertEqual(state["activeTheme"], "cli-theme")
@@ -174,7 +175,7 @@ class ThemeCliTests(unittest.TestCase):
             self.assertFalse(kwinrc.exists())
 
             xdg_config.mkdir(parents=True, exist_ok=True)
-            kwinrc.write_text("[Custom]\nKeep=yes\n[Plugins]\nglideEnabled=false\n", encoding="utf-8")
+            kwinrc.write_text("[Custom]\nKeep=yes\n[Plugins]\nglideEnabled=true\n", encoding="utf-8")
             conflict = run(["--theme", "cli-theme"], expect=1)
             self.assertIn("failed", conflict.stdout.lower())
             self.assertIn("conflict", conflict.stdout.lower())
@@ -183,7 +184,7 @@ class ThemeCliTests(unittest.TestCase):
             self.assertTrue(json.loads(adopted.stdout)["ok"])
             run(["--restore", "--json"])
             self.assertIn("[Custom]\nKeep=yes", kwinrc.read_text(encoding="utf-8"))
-            self.assertIn("glideEnabled=false", kwinrc.read_text(encoding="utf-8"))
+            self.assertIn("glideEnabled=true", kwinrc.read_text(encoding="utf-8"))
 
     def test_13_interactive_conflict_prompt_and_cancel(self):
         with tempfile.TemporaryDirectory(prefix="theme-cli-conflict-") as tmp:
@@ -194,7 +195,7 @@ class ThemeCliTests(unittest.TestCase):
             config = roots.config_root
             config.mkdir(parents=True)
             kwinrc = config / "kwinrc"
-            original = "[Custom]\nKeep=yes\n[Plugins]\nglideEnabled=false\n"
+            original = "[Custom]\nKeep=yes\n[Plugins]\nglideEnabled=true\n"
             kwinrc.write_text(original, encoding="utf-8")
             manager = self.make_manager(themes)
             out, err = io.StringIO(), io.StringIO()

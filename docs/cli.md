@@ -306,10 +306,15 @@ Example:
 
 The `kde-plasma` domain is implemented in `tools/desksetup/domains/kde_plasma.py`
 and registered beside the existing three domains. It is a keys-only domain
-using `tools/desksetup/managed_resources.py` for nine reviewed portable keys:
+using `tools/desksetup/managed_resources.py` for 21 reviewed portable keys:
 
-- 4 built-in KWin effect flags in `kwinrc [Plugins]`
-  (`glideEnabled`, `magiclampEnabled`, `scaleEnabled`, `squashEnabled`);
+- 10 native KWin window motion/effect flags in `kwinrc [Plugins]`
+  (`scaleEnabled`, `glideEnabled`, `squashEnabled`, `magiclampEnabled`,
+  `maximizeEnabled`, `fullscreenEnabled`, `slideEnabled`,
+  `slidingpopupsEnabled`, `fadingpopupsEnabled`, `wobblywindowsEnabled`);
+- 3 supported Scale effect options in `kwinrc [Effect-scale]` (`Duration`,
+  `InScale`, `OutScale`) and 3 Slide options in `kwinrc [Effect-slide]`
+  (`HorizontalGap`, `VerticalGap`, `SlideBackground`);
 - 4 DarkForest-compatible decoration keys in
   `kwinrc [org.kde.kdecoration2]` (`BorderSize`, `BorderSizeAuto`,
   `ButtonsOnLeft`, `ButtonsOnRight`);
@@ -536,10 +541,11 @@ Genuinely supported today:
   metadata, personal-path launcher content, and full live config copies are
   excluded.
 - **KDE / Plasma (`kde-plasma`)**: build/validate zero-file manifest, status,
-  install, update, backup, verify, restore, and recovery for nine reviewed
-  portable keys across `kwinrc` and `plasmarc` (KWin effect flags, decoration
-  border/button layout, default Plasma style); panels/widgets, hardware/display,
-  wallpaper, fonts, locale, personal state, and full config copies are excluded.
+  install, update, backup, verify, restore, and recovery for 21 reviewed
+  portable keys across `kwinrc` and `plasmarc` (native KWin window motion
+  effect flags/options, decoration border/button layout, default Plasma
+  style); panels/widgets, hardware/display, wallpaper, fonts, locale, personal
+  state, and full config copies are excluded.
 - **Dock (`dock`)**: build/stage the user-local native Task Manager plugin with
   embedded Dark Forest QML, generate the scoped systemd drop-in, and run
   status, install, update, backup, verify, restore, and recovery with

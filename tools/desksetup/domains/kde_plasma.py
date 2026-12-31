@@ -3,11 +3,11 @@
 """Portable KDE / Plasma settings domain (Milestone 8).
 
 Manages a deliberately narrow keys-only subset of portable KWin and Plasma
-settings: accepted built-in window effect flags, DarkForest-compatible
-decoration border/button keys, and the managed DarkForest Plasma style
-selection. No files, panels, activities, hardware, wallpaper, fonts, or
-personal state are managed; the Plasma Style assets are owned by
-kde-appearance.
+settings: native KWin window motion/effect flags and supported effect options,
+DarkForest-compatible decoration border/button keys, and the managed
+DarkForest Plasma style selection. No files, panels, activities, hardware,
+wallpaper, fonts, or personal state are managed; the Plasma Style assets are
+owned by kde-appearance.
 """
 
 from __future__ import annotations
@@ -47,18 +47,31 @@ KDE_PLASMA_DESCRIPTOR = DomainDescriptor(
     id=DOMAIN_ID,
     name="KDE / Plasma Settings",
     description=(
-        "Reviewed portable KWin/Plasma settings subset: built-in effect flags, "
-        "decoration border/button layout, and DarkForest Plasma style selection"
+        "Reviewed portable KWin/Plasma settings subset: native window motion "
+        "effect flags/options, decoration border/button layout, and DarkForest "
+        "Plasma style selection"
     ),
     capabilities=KDE_PLASMA_CAPABILITIES,
     expected_environment="Linux + KDE Plasma 6 (KWin 6.8+)",
 )
 
 EXPECTED_SETTINGS = {
-    ("kwinrc", "Plugins", "glideEnabled"): "true",
-    ("kwinrc", "Plugins", "magiclampEnabled"): "true",
-    ("kwinrc", "Plugins", "scaleEnabled"): "false",
-    ("kwinrc", "Plugins", "squashEnabled"): "false",
+    ("kwinrc", "Plugins", "scaleEnabled"): "true",
+    ("kwinrc", "Plugins", "glideEnabled"): "false",
+    ("kwinrc", "Plugins", "squashEnabled"): "true",
+    ("kwinrc", "Plugins", "magiclampEnabled"): "false",
+    ("kwinrc", "Plugins", "maximizeEnabled"): "true",
+    ("kwinrc", "Plugins", "fullscreenEnabled"): "true",
+    ("kwinrc", "Plugins", "slideEnabled"): "true",
+    ("kwinrc", "Plugins", "slidingpopupsEnabled"): "true",
+    ("kwinrc", "Plugins", "fadingpopupsEnabled"): "true",
+    ("kwinrc", "Plugins", "wobblywindowsEnabled"): "false",
+    ("kwinrc", "Effect-scale", "Duration"): "200",
+    ("kwinrc", "Effect-scale", "InScale"): "0.94",
+    ("kwinrc", "Effect-scale", "OutScale"): "0.96",
+    ("kwinrc", "Effect-slide", "HorizontalGap"): "0",
+    ("kwinrc", "Effect-slide", "VerticalGap"): "0",
+    ("kwinrc", "Effect-slide", "SlideBackground"): "true",
     ("kwinrc", "org.kde.kdecoration2", "BorderSize"): "Tiny",
     ("kwinrc", "org.kde.kdecoration2", "BorderSizeAuto"): "false",
     ("kwinrc", "org.kde.kdecoration2", "ButtonsOnLeft"): "",
@@ -98,7 +111,7 @@ def validate_manifest(manifest: dict) -> None:
     }
     if actual_settings != EXPECTED_SETTINGS:
         raise resources.ResourceLifecycleError(
-            "kde-plasma manifest settings differ from the approved nine-key selection"
+            "kde-plasma manifest settings differ from the approved portable key selection"
         )
     raw_by_id = {
         (item.get("configFile"), item.get("group"), item.get("key")): item

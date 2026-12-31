@@ -8,7 +8,11 @@ explicit adoption of the nine existing reviewed keys and a required pre-install
 backup. On 2026-12-28 the `plasmarc [Theme] name` selection was updated to the
 managed **DarkForest** Plasma Style (assets owned by `kde-appearance`) through
 the Dark Forest theme manager; manual visual acceptance of the new style is
-pending.
+pending. On 2026-12-31 the domain was extended with native KWin window
+motion/effect selection and supported effect options (21 keys total); see the
+dedicated [`docs/kwin-motion.md`](kwin-motion.md) record for the audit,
+selected native effects, operation coverage, reduced-motion configuration and
+runtime evidence.
 
 ## Purpose and ownership boundaries
 
@@ -47,7 +51,7 @@ Audit baseline: `478741749d7cacf16483f0f854c6fadc3434a74b` (version
 - Audit was read-only; no live files were modified and no private values/paths
   were copied into repository resources.
 
-## Managed configuration keys (9 keys, 0 managed files)
+## Managed configuration keys (21 keys, 0 managed files)
 
 Canonical source root: `configurations/kde-plasma/resources/`.
 
@@ -55,10 +59,22 @@ Canonical manifest: `configurations/kde-plasma/resources/manifest.json`.
 
 | File | Group | Key | Portable value | Rationale |
 |---|---|---|---|---|
-| `kwinrc` | `Plugins` | `glideEnabled` | `true` | Accepted built-in KWin glide window effect |
-| `kwinrc` | `Plugins` | `magiclampEnabled` | `true` | Accepted built-in KWin magic lamp effect |
-| `kwinrc` | `Plugins` | `scaleEnabled` | `false` | Preserve accepted effect behavior (scale disabled) |
-| `kwinrc` | `Plugins` | `squashEnabled` | `false` | Preserve accepted effect behavior (squash disabled) |
+| `kwinrc` | `Plugins` | `scaleEnabled` | `true` | Use KWin Scale for restrained 2D window open/close |
+| `kwinrc` | `Plugins` | `glideEnabled` | `false` | Disable Glide 3D tilt/travel on window open/close |
+| `kwinrc` | `Plugins` | `squashEnabled` | `true` | Use KWin Squash cubic minimize/restore |
+| `kwinrc` | `Plugins` | `magiclampEnabled` | `false` | Disable the Magic Lamp warp |
+| `kwinrc` | `Plugins` | `maximizeEnabled` | `true` | Keep native maximize/restore geometry animation |
+| `kwinrc` | `Plugins` | `fullscreenEnabled` | `true` | Keep native fullscreen geometry animation |
+| `kwinrc` | `Plugins` | `slideEnabled` | `true` | Keep native virtual-desktop slide transition |
+| `kwinrc` | `Plugins` | `slidingpopupsEnabled` | `true` | Keep native sliding popup/notification transition |
+| `kwinrc` | `Plugins` | `fadingpopupsEnabled` | `true` | Keep native popup/menu fade transition |
+| `kwinrc` | `Plugins` | `wobblywindowsEnabled` | `false` | Keep move/resize stable without wobble |
+| `kwinrc` | `Effect-scale` | `Duration` | `200` | 200 ms open/close transition (scaled by global animation speed) |
+| `kwinrc` | `Effect-scale` | `InScale` | `0.94` | Restrained 94% opening scale |
+| `kwinrc` | `Effect-scale` | `OutScale` | `0.96` | Restrained 96% closing scale |
+| `kwinrc` | `Effect-slide` | `HorizontalGap` | `0` | Seamless horizontal desktop slide with no background gap |
+| `kwinrc` | `Effect-slide` | `VerticalGap` | `0` | Seamless vertical desktop slide with no background gap |
+| `kwinrc` | `Effect-slide` | `SlideBackground` | `true` | Slide the desktop background with desktops |
 | `kwinrc` | `org.kde.kdecoration2` | `BorderSize` | `Tiny` | Matches accepted 1 px DarkForest window frame |
 | `kwinrc` | `org.kde.kdecoration2` | `BorderSizeAuto` | `false` | Keep explicit border sizing |
 | `kwinrc` | `org.kde.kdecoration2` | `ButtonsOnLeft` | empty | Keep titlebar left button area empty |
@@ -76,15 +92,20 @@ keys-only. No full `kwinrc`, `plasmarc`, `kdeglobals`, `kcminputrc`, or
 - Accepted environment uses KDE Plasma 6 / KWin 6.8-series:
   `kwin 6.8.4-3.1`, `plasma-workspace 6.8.4-1.1`,
   `plasma-desktop 6.8.4-1.1`, `libplasma 6.8.4-1.1`.
-- KWin built-in effects (glide, magiclamp, scale, squash) and long-tail Plasma
-  Style fallback metadata/assets are supplied by the installed external KDE
-  components; none are bundled or relicensed by this keys-only domain. The
-  selected DarkForest Plasma Style package itself is original MIT-licensed
-  artwork managed by `kde-appearance`.
+- KWin built-in effects (scale, squash, maximize, fullscreen, slide,
+  slidingpopups, fadingpopups, plus disabled glide/magiclamp/wobblywindows) and
+  long-tail Plasma Style fallback metadata/assets are supplied by the installed
+  external KDE components; none are bundled or relicensed by this keys-only
+  domain. The selected DarkForest Plasma Style package itself is original
+  MIT-licensed artwork managed by `kde-appearance`.
 - All three external components are `LGPL-2.0-or-later` and remain external
   prerequisites in the manifest.
 - Restarting KWin/Plasma is never automatic. Applying settings may require a
   Plasma logout/login or targeted KDE refresh; visual verification is manual.
+  For live activation without restarting the session, the native
+  `org.kde.kwin.Effects` D-Bus `loadEffect`/`unloadEffect`/`reconfigureEffect`
+  methods and `/KWin reconfigure` were used during validation; see
+  [`docs/kwin-motion.md`](kwin-motion.md).
 
 ## Provenance and licensing
 
@@ -101,7 +122,7 @@ keys-only. No full `kwinrc`, `plasmarc`, `kdeglobals`, `kcminputrc`, or
 
 ### Portable defaults selected
 
-The nine keys above only.
+The 21 keys above only.
 
 ### Machine-specific settings excluded
 
@@ -140,6 +161,10 @@ The nine keys above only.
   style-dependent tuning; excluded pending stable specification.
 - `kdeglobals [KDE] widgetStyle` — current value is the external default and not
   explicitly stored; excluded as redundant global style control.
+- `kwinrc [KDE] AnimationDurationFactor` — accessibility/global animation-speed
+  preference (0 = Instant reduced motion); intentionally left unowned so the
+  user can enable reduced motion without theme drift. See
+  [`docs/kwin-motion.md`](kwin-motion.md).
 - Panel/activity/applet state (`plasma-org.kde.plasma.desktop-appletsrc`,
   `plasmashellrc`) is categorically excluded.
 
@@ -378,6 +403,27 @@ LockPanels` drift was repaired transactionally by the theme manager with
 effective behavior unchanged (24/24 Dolphin settings verified). Manual visual
 acceptance of the new Plasma Style is pending and is not claimed by the
 automated or technical verification evidence.
+
+## KWin window motion selection deployment (2026-12-31)
+
+The same theme manager deployed the native KWin window motion selection via
+`./desksetup --theme dark-forest --json` in transition
+`20261231T002336Z-d3a09b77` (applied `2026-12-31T00:23:36Z`, content digest
+`6fd8ab8ebe38de3f6e9c42ee4b889b9cfbcc57cff8613fa0b8b17ab87a83c618`).
+`kde-plasma` changed from 9 to 21 managed keys: 4 replaced effect flags, 12
+created effect flags/options, 5 unchanged decoration/Plasma Style keys, 0
+conflicts; verification `21/21` settings (`managed-ok`), package digest
+`35dd3657e8d3700a22d9f34c37fa103ce64efe9d7105c10071cab3f3070848f2`, source
+manifest SHA-256
+`cd784f600bbc37cda160fb032703bb6131cfa6d867afcaf9a7e19ca3237cf4c1`.
+Pre-change recovery backup content digest
+`c2f4e59f9e2e8eab1ed2b6130b910f8f033758862717d75794b0f0098bc8d896`
+(21 entries); backup verify passed and restore dry-run planned 4 replacements,
+12 removals, 5 unchanged with no side effects. Neighboring domains remained
+unchanged apart from the known non-bit-reproducible Dock generated plugin
+rebuild; all backup verifications/restore dry-runs passed. Reduced-motion
+commands and full technical evidence are recorded in
+[`docs/kwin-motion.md`](kwin-motion.md).
 
 ## Limitations and future extensions
 
