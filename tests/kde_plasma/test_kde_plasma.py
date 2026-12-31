@@ -155,7 +155,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
         self.assertEqual(manifest["domain"], DOMAIN_ID)
         self.assertEqual(manifest["files"], [])
         self.assertEqual(manifest["ownedDirectories"], [])
-        self.assertEqual(len(manifest["settings"]), 21)
+        self.assertEqual(len(manifest["settings"]), 22)
         self.assertEqual(
             {
                 (e["configFile"], e["group"], e["key"]): e["value"]
@@ -273,10 +273,10 @@ class KdePlasmaDomainTests(unittest.TestCase):
         self.assertTrue(build["ok"])
         stage = build["domains"][0]["result"]["stage"]
         self.assertEqual(stage["fileCount"], 0)
-        self.assertEqual(stage["settingCount"], 21)
+        self.assertEqual(stage["settingCount"], 22)
         self.assertEqual(stage["packageDigest"], self.stage_digest)
         self.assertEqual(self.stage_manifest["files"], [])
-        self.assertEqual(len(self.stage_manifest["settings"]), 21)
+        self.assertEqual(len(self.stage_manifest["settings"]), 22)
         self.assertEqual(
             self.stage_manifest["sourceManifest"]["sha256"], sha256_file(MANIFEST_PATH)
         )
@@ -373,7 +373,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             config.mkdir(parents=True)
             original_kwin = (
                 "[Windows]\nFocusPolicy=ClickToFocus\n"
-                "[Plugins]\nglideEnabled=true\nmagiclampEnabled=true\n"
+                "[Plugins]\nglideEnabled=true\nmagiclampEnabled=false\n"
                 "[org.kde.kdecoration2]\nBorderSize=Normal\n"
             )
             original_plasma = (
@@ -400,7 +400,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
                     "plasmarc [Theme] name",
                 },
             )
-            self.assertEqual(len(result["changes"]["create"]), 17)
+            self.assertEqual(len(result["changes"]["create"]), 18)
             self.assertFalse(result["backup"]["required"])
             self.assertEqual(snapshot_tree(root), before)
 
@@ -419,7 +419,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             result = adopted["domains"][0]["result"]
             self.assertTrue(result["verification"]["ok"])
             self.assertEqual(result["verification"]["checkedFiles"], 0)
-            self.assertEqual(result["verification"]["checkedSettings"], 21)
+            self.assertEqual(result["verification"]["checkedSettings"], 22)
             kwin_text = (config / "kwinrc").read_text(encoding="utf-8")
             plasma_text = (config / "plasmarc").read_text(encoding="utf-8")
             self.assertIn("FocusPolicy=ClickToFocus", kwin_text)
@@ -441,7 +441,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
                 (backups[0] / "BACKUP_MANIFEST.json").read_text(encoding="utf-8")
             )
             entries = {entry["id"]: entry for entry in manifest["entries"]}
-            self.assertEqual(len(entries), 21)
+            self.assertEqual(len(entries), 22)
             self.assertTrue(all(e["kind"] == "setting" for e in entries.values()))
             self.assertEqual(
                 entries["kwinrc [Plugins] glideEnabled"]["origin"],
@@ -501,7 +501,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             result = installed["domains"][0]["result"]
             self.assertTrue(result["verification"]["ok"])
             self.assertEqual(result["verification"]["checkedFiles"], 0)
-            self.assertEqual(result["verification"]["checkedSettings"], 21)
+            self.assertEqual(result["verification"]["checkedSettings"], 22)
             preinstall_backup = Path(result["backup"]["destination"])
             config = xdg_config
             kwin_path = config / "kwinrc"
@@ -518,7 +518,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             domain = status["domains"][0]
             self.assertEqual(domain["status"], "installed")
             self.assertEqual(domain["details"]["managedFiles"], 0)
-            self.assertEqual(domain["details"]["managedSettings"], 21)
+            self.assertEqual(domain["details"]["managedSettings"], 22)
             self.assertTrue(domain["details"]["verification"]["ok"])
             self.assertEqual(
                 [item["package"] for item in domain["details"]["externalPrerequisites"]],
@@ -535,7 +535,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
             )
             self.assertTrue(verify["ok"])
             self.assertEqual(verify["domains"][0]["result"]["checkedFiles"], 0)
-            self.assertEqual(verify["domains"][0]["result"]["checkedSettings"], 21)
+            self.assertEqual(verify["domains"][0]["result"]["checkedSettings"], 22)
 
             backup, _ = self.run_json(
                 [
@@ -548,9 +548,9 @@ class KdePlasmaDomainTests(unittest.TestCase):
             self.assertTrue(backup["ok"])
             backup_result = backup["domains"][0]["result"]
             self.assertTrue(backup_result["verified"])
-            self.assertEqual(backup_result["backup"]["entryCount"], 21)
+            self.assertEqual(backup_result["backup"]["entryCount"], 22)
             self.assertEqual(backup_result["backup"]["fileCount"], 0)
-            self.assertEqual(backup_result["backup"]["settingCount"], 21)
+            self.assertEqual(backup_result["backup"]["settingCount"], 22)
             backup_dir = Path(backup_result["backup"]["destination"])
             self.assertTrue(backup_dir.name.endswith("-cli-kde-plasma-test"))
 
@@ -628,7 +628,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
                 env=env,
             )
             self.assertTrue(verified["ok"])
-            self.assertEqual(verified["domains"][0]["result"]["checkedSettings"], 21)
+            self.assertEqual(verified["domains"][0]["result"]["checkedSettings"], 22)
 
             before_recover = snapshot_tree(root)
             recover_dry, _ = self.run_json(
@@ -902,7 +902,7 @@ class KdePlasmaDomainTests(unittest.TestCase):
         self.assertNotRegex(doc, r"/home/[A-Za-z0-9._-]+")
         self.assertNotIn("/tmp/" + "opencode", doc)
         self.assertNotIn("20261226T135054Z", doc)
-        self.assertIn("KDE / Plasma Settings manages 21 reviewed portable", normalized_readme)
+        self.assertIn("KDE / Plasma Settings manages 22 reviewed portable", normalized_readme)
         self.assertIn("deployed through the global CLI on 2026-12-26", normalized_readme)
         self.assertIn("current state only (future changes expected)", normalized_readme)
         self.assertIn("deployed through the global CLI on 2026-12-26", " ".join(cli_doc.split()))
@@ -919,11 +919,11 @@ class KdePlasmaDomainTests(unittest.TestCase):
             "manually accepted for the current state only",
             "future changes are expected",
             "configurations/kde-plasma/resources/",
-            "Managed configuration keys (21 keys, 0 managed files)",
+            "Managed configuration keys (22 keys, 0 managed files)",
             "glideEnabled", "magiclampEnabled", "scaleEnabled", "squashEnabled",
             "maximizeEnabled", "fullscreenEnabled", "slideEnabled", "slidingpopupsEnabled",
             "fadingpopupsEnabled", "wobblywindowsEnabled", "Effect-scale", "InScale",
-            "OutScale", "Effect-slide", "HorizontalGap", "VerticalGap", "SlideBackground",
+            "OutScale", "Effect-magiclamp", "AnimationDuration", "Effect-slide", "HorizontalGap", "VerticalGap", "SlideBackground",
             "BorderSize", "BorderSizeAuto", "ButtonsOnLeft", "ButtonsOnRight",
             "plasmarc", "Theme", "name", "DarkForest",
             "LGPL-2.0-or-later",
@@ -1042,19 +1042,20 @@ class KdePlasmaDomainTests(unittest.TestCase):
         expected_motion = {
             ("kwinrc", "Plugins", "scaleEnabled"): "true",
             ("kwinrc", "Plugins", "glideEnabled"): "false",
-            ("kwinrc", "Plugins", "squashEnabled"): "true",
-            ("kwinrc", "Plugins", "magiclampEnabled"): "false",
+            ("kwinrc", "Plugins", "squashEnabled"): "false",
+            ("kwinrc", "Plugins", "magiclampEnabled"): "true",
             ("kwinrc", "Plugins", "maximizeEnabled"): "true",
             ("kwinrc", "Plugins", "fullscreenEnabled"): "true",
             ("kwinrc", "Plugins", "slideEnabled"): "true",
             ("kwinrc", "Plugins", "slidingpopupsEnabled"): "true",
             ("kwinrc", "Plugins", "fadingpopupsEnabled"): "true",
             ("kwinrc", "Plugins", "wobblywindowsEnabled"): "false",
-            ("kwinrc", "Effect-scale", "Duration"): "200",
-            ("kwinrc", "Effect-scale", "InScale"): "0.94",
-            ("kwinrc", "Effect-scale", "OutScale"): "0.96",
-            ("kwinrc", "Effect-slide", "HorizontalGap"): "0",
-            ("kwinrc", "Effect-slide", "VerticalGap"): "0",
+            ("kwinrc", "Effect-scale", "Duration"): "340",
+            ("kwinrc", "Effect-scale", "InScale"): "0.82",
+            ("kwinrc", "Effect-scale", "OutScale"): "0.84",
+            ("kwinrc", "Effect-magiclamp", "AnimationDuration"): "320",
+            ("kwinrc", "Effect-slide", "HorizontalGap"): "96",
+            ("kwinrc", "Effect-slide", "VerticalGap"): "48",
             ("kwinrc", "Effect-slide", "SlideBackground"): "true",
         }
         for key, value in expected_motion.items():
@@ -1080,10 +1081,13 @@ class KdePlasmaDomainTests(unittest.TestCase):
             "AnimationDurationFactor",
             "kwriteconfig6 --file kwinrc --group KDE --key AnimationDurationFactor 0",
             "reduced motion",
-            "no native generic effect",
+            "No native generic effect",
             "20261231T002336Z-d3a09b77",
-            "21/21",
-            "c2f4e59f9e2e8eab1ed2b6130b910f8f033758862717d75794b0f0098bc8d896",
+            "20261231T010023Z-5c071c54",
+            "22/22",
+            "d775e7ae9ed946602f4f03519880e46491af75faff51fe11310f464d8020033d",
+            "Squash framebuffer warning investigation",
+            "zero framebuffer warnings",
             "GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT",
             "Technical validation",
             "manual visual acceptance",

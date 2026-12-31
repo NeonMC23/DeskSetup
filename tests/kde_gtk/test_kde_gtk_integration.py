@@ -233,7 +233,7 @@ class KdeGtkIntegrationTests(unittest.TestCase):
         self.assertEqual(appearance_keys, set(EXPECTED_APPEARANCE_SETTINGS))
         self.assertEqual(plasma_keys, set(EXPECTED_PLASMA_SETTINGS))
         self.assertEqual(len(appearance_keys), 5)
-        self.assertEqual(len(plasma_keys), 21)
+        self.assertEqual(len(plasma_keys), 22)
         self.assertTrue(appearance_keys.isdisjoint(plasma_keys))
 
         appearance_files = {

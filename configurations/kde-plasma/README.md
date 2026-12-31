@@ -1,9 +1,10 @@
 # KDE / Plasma portable settings
 
 The reviewed declarative manifest lives at
-`resources/manifest.json`. It owns only 21 exact configuration keys across
-`kwinrc` and `plasmarc`: native KWin window motion effect flags and supported
-Scale/Slide options, DarkForest decoration keys, and selection of the managed
+`resources/manifest.json`. It owns only 22 exact configuration keys across
+`kwinrc` and `plasmarc`: expressive native KWin window motion effect flags and
+supported Scale/Magic Lamp/Slide options, DarkForest decoration keys, and
+selection of the managed
 `DarkForest` Plasma Style (`plasmarc [Theme] name=DarkForest`) whose assets
 are owned by `kde-appearance`; no full KDE configuration files are copied and
 no asset files are bundled by this keys-only domain.

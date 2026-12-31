@@ -9,10 +9,11 @@ backup. On 2026-12-28 the `plasmarc [Theme] name` selection was updated to the
 managed **DarkForest** Plasma Style (assets owned by `kde-appearance`) through
 the Dark Forest theme manager; manual visual acceptance of the new style is
 pending. On 2026-12-31 the domain was extended with native KWin window
-motion/effect selection and supported effect options (21 keys total); see the
-dedicated [`docs/kwin-motion.md`](kwin-motion.md) record for the audit,
-selected native effects, operation coverage, reduced-motion configuration and
-runtime evidence.
+motion/effect selection and supported effect options (first 21-key restrained
+deployment, then refined to 22 keys with expressive Scale, Magic Lamp, Slide
+and warning elimination); see the dedicated [`docs/kwin-motion.md`](kwin-motion.md)
+record for the audit, candidate comparison, selected native effects, operation
+coverage, reduced-motion configuration and runtime evidence.
 
 ## Purpose and ownership boundaries
 
@@ -51,7 +52,7 @@ Audit baseline: `478741749d7cacf16483f0f854c6fadc3434a74b` (version
 - Audit was read-only; no live files were modified and no private values/paths
   were copied into repository resources.
 
-## Managed configuration keys (21 keys, 0 managed files)
+## Managed configuration keys (22 keys, 0 managed files)
 
 Canonical source root: `configurations/kde-plasma/resources/`.
 
@@ -59,28 +60,28 @@ Canonical manifest: `configurations/kde-plasma/resources/manifest.json`.
 
 | File | Group | Key | Portable value | Rationale |
 |---|---|---|---|---|
-| `kwinrc` | `Plugins` | `scaleEnabled` | `true` | Use KWin Scale for restrained 2D window open/close |
-| `kwinrc` | `Plugins` | `glideEnabled` | `false` | Disable Glide 3D tilt/travel on window open/close |
-| `kwinrc` | `Plugins` | `squashEnabled` | `true` | Use KWin Squash cubic minimize/restore |
-| `kwinrc` | `Plugins` | `magiclampEnabled` | `false` | Disable the Magic Lamp warp |
+| `kwinrc` | `Plugins` | `scaleEnabled` | `true` | Use KWin Scale for expressive 2D window open/close |
+| `kwinrc` | `Plugins` | `glideEnabled` | `false` | Disable Glide 3D tilt/travel and reversed easing |
+| `kwinrc` | `Plugins` | `squashEnabled` | `false` | Disable center-only Squash and its zero-size Blur warnings |
+| `kwinrc` | `Plugins` | `magiclampEnabled` | `true` | Use Magic Lamp spatial minimize/restore travel |
 | `kwinrc` | `Plugins` | `maximizeEnabled` | `true` | Keep native maximize/restore geometry animation |
 | `kwinrc` | `Plugins` | `fullscreenEnabled` | `true` | Keep native fullscreen geometry animation |
 | `kwinrc` | `Plugins` | `slideEnabled` | `true` | Keep native virtual-desktop slide transition |
 | `kwinrc` | `Plugins` | `slidingpopupsEnabled` | `true` | Keep native sliding popup/notification transition |
 | `kwinrc` | `Plugins` | `fadingpopupsEnabled` | `true` | Keep native popup/menu fade transition |
 | `kwinrc` | `Plugins` | `wobblywindowsEnabled` | `false` | Keep move/resize stable without wobble |
-| `kwinrc` | `Effect-scale` | `Duration` | `200` | 200 ms open/close transition (scaled by global animation speed) |
-| `kwinrc` | `Effect-scale` | `InScale` | `0.94` | Restrained 94% opening scale |
-| `kwinrc` | `Effect-scale` | `OutScale` | `0.96` | Restrained 96% closing scale |
-| `kwinrc` | `Effect-slide` | `HorizontalGap` | `0` | Seamless horizontal desktop slide with no background gap |
-| `kwinrc` | `Effect-slide` | `VerticalGap` | `0` | Seamless vertical desktop slide with no background gap |
+| `kwinrc` | `Effect-scale` | `Duration` | `340` | 340 ms open/close transition (scaled by global animation speed) |
+| `kwinrc` | `Effect-scale` | `InScale` | `0.82` | Expressive 82% opening scale |
+| `kwinrc` | `Effect-scale` | `OutScale` | `0.84` | Expressive 84% closing scale |
+| `kwinrc` | `Effect-magiclamp` | `AnimationDuration` | `320` | 320 ms spatial minimize/restore (scaled by global animation speed) |
+| `kwinrc` | `Effect-slide` | `HorizontalGap` | `96` | Clear 96 px separation/travel between horizontal desktops |
+| `kwinrc` | `Effect-slide` | `VerticalGap` | `48` | Clear 48 px separation/travel between vertical desktops |
 | `kwinrc` | `Effect-slide` | `SlideBackground` | `true` | Slide the desktop background with desktops |
 | `kwinrc` | `org.kde.kdecoration2` | `BorderSize` | `Tiny` | Matches accepted 1 px DarkForest window frame |
 | `kwinrc` | `org.kde.kdecoration2` | `BorderSizeAuto` | `false` | Keep explicit border sizing |
 | `kwinrc` | `org.kde.kdecoration2` | `ButtonsOnLeft` | empty | Keep titlebar left button area empty |
 | `kwinrc` | `org.kde.kdecoration2` | `ButtonsOnRight` | `IAX` | Accepted Minimize/Maximize/Close right order |
 | `plasmarc` | `Theme` | `name` | `DarkForest` | Select the managed DarkForest Plasma Style whose assets are owned by `kde-appearance` |
-
 No managed files are installed by this domain. The `DarkForest` Plasma Style
 assets referenced by `plasmarc [Theme] name` are managed separately by
 `kde-appearance` under `plasma/desktoptheme/DarkForest`; this domain remains
@@ -92,8 +93,8 @@ keys-only. No full `kwinrc`, `plasmarc`, `kdeglobals`, `kcminputrc`, or
 - Accepted environment uses KDE Plasma 6 / KWin 6.8-series:
   `kwin 6.8.4-3.1`, `plasma-workspace 6.8.4-1.1`,
   `plasma-desktop 6.8.4-1.1`, `libplasma 6.8.4-1.1`.
-- KWin built-in effects (scale, squash, maximize, fullscreen, slide,
-  slidingpopups, fadingpopups, plus disabled glide/magiclamp/wobblywindows) and
+- KWin built-in effects (scale, magiclamp, maximize, fullscreen, slide,
+  slidingpopups, fadingpopups, plus disabled glide/squash/wobblywindows) and
   long-tail Plasma Style fallback metadata/assets are supplied by the installed
   external KDE components; none are bundled or relicensed by this keys-only
   domain. The selected DarkForest Plasma Style package itself is original
@@ -122,7 +123,7 @@ keys-only. No full `kwinrc`, `plasmarc`, `kdeglobals`, `kcminputrc`, or
 
 ### Portable defaults selected
 
-The 21 keys above only.
+The 22 keys above only.
 
 ### Machine-specific settings excluded
 
@@ -423,6 +424,35 @@ Pre-change recovery backup content digest
 unchanged apart from the known non-bit-reproducible Dock generated plugin
 rebuild; all backup verifications/restore dry-runs passed. Reduced-motion
 commands and full technical evidence are recorded in
+[`docs/kwin-motion.md`](kwin-motion.md).
+
+## KWin expressive window motion refinement deployment (2026-12-31)
+
+The refined expressive native KWin motion selection was deployed via the same
+public theme workflow in transition `20261231T010023Z-5c071c54` (applied
+`2026-12-31T01:00:23Z`, `ok: true`, `status: applied`, transition content digest
+`c685959874275ef18ba182160a2a2591ef76ac2a0fb01df95c7a0957c07374c9`).
+`kde-plasma` moved from 21 to 22 managed keys: 1 create
+(`kwinrc [Effect-magiclamp] AnimationDuration=320`), 7 replacements
+(`magiclampEnabled=true`, `squashEnabled=false`, Scale
+`Duration=340`/`InScale=0.82`/`OutScale=0.84`, Slide `HorizontalGap=96`/
+`VerticalGap=48`), 0 removes and 14 unchanged; verification `22/22` settings
+(`managed-ok`), package digest
+`73fd647e0906a2b6f58c945ed24df0e9976cf433a8c6e65516b356dbae66e191`
+and source manifest SHA-256
+`b9b8e0ca42b7855aa4bc45ff638bba8649916479a44418d3fe414f5b0bcc24be`.
+The pre-change recovery backup contains 22 entries with content digest
+`d775e7ae9ed946602f4f03519880e46491af75faff51fe11310f464d8020033d`
+and previous package digest
+`35dd3657e8d3700a22d9f34c37fa103ce64efe9d7105c10071cab3f3070848f2`;
+backup verify passed and restore dry-run planned 7 replacements, 1 removal and
+14 unchanged with no side effects. Neighboring domain backups verified:
+`topbar` `9043a7e9…` (45 entries), `kde-appearance` `177d7a30…` (186),
+`dolphin` `fc39d9bf…` (28), `ghostty` `72b4957c…` (1), and `dock`
+`d4518061…` (2, known non-bit-reproducible generated plugin rebuild only).
+Squash framebuffer warnings were eliminated by the native Magic Lamp switch;
+candidate comparison, timing/amplitude details, runtime evidence and the
+native Magic Lamp/Maximize/Fullscreen caveats are recorded in
 [`docs/kwin-motion.md`](kwin-motion.md).
 
 ## Limitations and future extensions

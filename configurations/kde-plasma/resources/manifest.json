@@ -4,10 +4,10 @@
   "domain": "kde-plasma",
   "hashAlgorithm": "sha256",
   "name": "Dark Forest KDE / Plasma Portable Settings",
-  "description": "Narrow reviewed portable subset of exact KWin and Plasma config keys, including native KWin window motion/effect selection and the managed DarkForest Plasma Style owned by kde-appearance; no files or machine-specific state.",
+  "description": "Narrow reviewed portable subset of exact KWin and Plasma config keys, including expressive native KWin window motion/effect selection and the managed DarkForest Plasma Style owned by kde-appearance; no files or machine-specific state.",
   "license": "MIT",
   "provenance": {
-    "summary": "Declarative selection of 21 reviewed portable KDE Plasma settings: native KWin window motion/effect flags and supported effect options, DarkForest-compatible decoration keys, and the DarkForest Plasma Style selection whose assets are managed by kde-appearance; KWin, Plasma components, and built-in theme/effect metadata remain external LGPL-licensed components and are never bundled.",
+    "summary": "Declarative selection of 22 reviewed portable KDE Plasma settings: expressive native KWin window motion/effect flags and supported effect options, DarkForest-compatible decoration keys, and the DarkForest Plasma Style selection whose assets are managed by kde-appearance; KWin, Plasma components, and built-in theme/effect metadata remain external LGPL-licensed components and are never bundled.",
     "excluded": [
       "Panel layouts, panel IDs, widget instances, applet configs, and panel runtime state",
       "Activities, activity UUIDs, virtual desktop layouts, tiling state, and screen mappings",
@@ -66,7 +66,7 @@
       "group": "Plugins",
       "key": "scaleEnabled",
       "value": "true",
-      "role": "Use the KWin Scale effect for restrained 2D window opening and closing",
+      "role": "Use the KWin Scale effect for expressive 2D window opening and closing",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -83,8 +83,8 @@
       "configFile": "kwinrc",
       "group": "Plugins",
       "key": "squashEnabled",
-      "value": "true",
-      "role": "Use the KWin Squash effect for smooth cubic minimize and restore",
+      "value": "false",
+      "role": "Disable the KWin Squash center-only minimize/restore effect",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -92,8 +92,8 @@
       "configFile": "kwinrc",
       "group": "Plugins",
       "key": "magiclampEnabled",
-      "value": "false",
-      "role": "Disable the KWin Magic Lamp warp in favor of restrained minimize/restore motion",
+      "value": "true",
+      "role": "Use the KWin Magic Lamp effect for spatial minimize and restore toward the task bar",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -155,8 +155,8 @@
       "configFile": "kwinrc",
       "group": "Effect-scale",
       "key": "Duration",
-      "value": "200",
-      "role": "Use a 200 ms open/close scale+fade transition subject to the global animation speed",
+      "value": "340",
+      "role": "Use a 340 ms open/close scale+fade transition subject to the global animation speed",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -164,8 +164,8 @@
       "configFile": "kwinrc",
       "group": "Effect-scale",
       "key": "InScale",
-      "value": "0.94",
-      "role": "Open windows from a restrained 94% scale instead of the default 80%",
+      "value": "0.82",
+      "role": "Open windows from a noticeable 82% scale instead of the restrained 94% baseline",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -173,8 +173,17 @@
       "configFile": "kwinrc",
       "group": "Effect-scale",
       "key": "OutScale",
-      "value": "0.96",
-      "role": "Close windows toward a restrained 96% scale instead of the default 80%",
+      "value": "0.84",
+      "role": "Close windows toward a noticeable 84% scale instead of the restrained 96% baseline",
+      "origin": "reviewed-portable-kde-plasma-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "kwinrc",
+      "group": "Effect-magiclamp",
+      "key": "AnimationDuration",
+      "value": "320",
+      "role": "Use a 320 ms native Magic Lamp minimize/restore transition subject to the global animation speed",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -182,8 +191,8 @@
       "configFile": "kwinrc",
       "group": "Effect-slide",
       "key": "HorizontalGap",
-      "value": "0",
-      "role": "Slide horizontal virtual desktops seamlessly with no background gap",
+      "value": "96",
+      "role": "Add a 96 px gap between horizontally sliding virtual desktops for clearer spatial motion",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -191,8 +200,8 @@
       "configFile": "kwinrc",
       "group": "Effect-slide",
       "key": "VerticalGap",
-      "value": "0",
-      "role": "Slide vertical virtual desktops seamlessly with no background gap",
+      "value": "48",
+      "role": "Add a 48 px gap between vertically sliding virtual desktops for clearer spatial motion",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
