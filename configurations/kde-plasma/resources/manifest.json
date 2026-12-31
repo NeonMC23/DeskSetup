@@ -4,10 +4,10 @@
   "domain": "kde-plasma",
   "hashAlgorithm": "sha256",
   "name": "Dark Forest KDE / Plasma Portable Settings",
-  "description": "Narrow reviewed portable subset of exact KWin and Plasma config keys plus one original KWin scripted geometry/minimize effect package, including native window motion settings and the managed DarkForest Plasma Style owned by kde-appearance; no full config files or machine-specific state.",
+  "description": "Narrow reviewed portable subset of exact KWin and Plasma config keys plus the original KWin scripted geometry/minimize effect and a minimal managed override of the native KWin Scale effect for a refined close-only transition, including native window motion settings and the managed DarkForest Plasma Style owned by kde-appearance; no full config files or machine-specific state.",
   "license": "MIT",
   "provenance": {
-    "summary": "Declarative selection of 23 reviewed portable KDE Plasma settings and one original three-file KWin scripted effect package for modern restrained window geometry and minimize/restore motion, DarkForest-compatible decoration keys, and the DarkForest Plasma Style selection whose assets are managed by kde-appearance; KWin, Plasma components, and built-in theme/effect metadata remain external LGPL-licensed components and are never bundled.",
+    "summary": "Declarative selection of 24 reviewed portable KDE Plasma settings, one original three-file MIT KWin scripted effect package for modern restrained geometry/minimize motion, and a five-file modified-upstream KWin 6.8.4 Scale effect package (GPL-2.0-or-later, license text bundled) that preserves the opening path and adds a close-only duration/easing refinement, plus DarkForest-compatible decoration keys and the DarkForest Plasma Style selection whose assets are managed by kde-appearance. KWin, Plasma components, and built-in theme/effect metadata remain external LGPL-licensed components and are never bundled.",
     "excluded": [
       "Panel layouts, panel IDs, widget instances, applet configs, and panel runtime state",
       "Activities, activity UUIDs, virtual desktop layouts, tiling state, and screen mappings",
@@ -92,6 +92,61 @@
       "licenseEvidence": "Original DeskSetup-authored KWin scripted effect source; no third-party code or assets are copied; KWin remains an external LGPL-licensed host.",
       "sha256": "ce21ab150ac428a927319840c598e4ca7ac9f1e8fa0cf615882c2a93ef7b1263",
       "size": 12554
+    },
+    {
+      "source": "effects/scale/metadata.json",
+      "target": "kwin/effects/scale/metadata.json",
+      "mode": "0644",
+      "role": "Upstream KWin 6.8.4 Scale effect package metadata (GPL-2.0-or-later); retained unchanged to preserve effect id and UI identity.",
+      "origin": "dark-forest-modified-upstream-kwin-6.8.4",
+      "license": "GPL-2.0-or-later",
+      "licenseEvidence": "Derived from installed KWin 6.8.4 /usr/share/kwin/effects/scale (SPDX-FileCopyrightText: 2018, 2021 Vlad Zahorodnii; SPDX-License-Identifier: GPL-2.0-or-later). Upstream notices are retained; the complete GPL-2.0-or-later license text is bundled as LICENSE. Modification is limited to close-animation duration/easing and its config/UI fields; the opening animation path is unchanged.",
+      "sha256": "c78cae39bf0c6f87f5dee93cf76600d67f1d830bb1aecfd5de834a08e542fca5",
+      "size": 9357
+    },
+    {
+      "source": "effects/scale/contents/config/main.xml",
+      "target": "kwin/effects/scale/contents/config/main.xml",
+      "mode": "0644",
+      "role": "Modified upstream KWin 6.8.4 Scale config schema adding close-only CloseDuration while preserving Duration, InScale and OutScale.",
+      "origin": "dark-forest-modified-upstream-kwin-6.8.4",
+      "license": "GPL-2.0-or-later",
+      "licenseEvidence": "Derived from installed KWin 6.8.4 /usr/share/kwin/effects/scale (SPDX-FileCopyrightText: 2018, 2021 Vlad Zahorodnii; SPDX-License-Identifier: GPL-2.0-or-later). Upstream notices are retained; the complete GPL-2.0-or-later license text is bundled as LICENSE. Modification is limited to close-animation duration/easing and its config/UI fields; the opening animation path is unchanged.",
+      "sha256": "a0394a697aa6a3b6c14102d4970fde73ed3db2ce17c3922207fad0024bc7db30",
+      "size": 744
+    },
+    {
+      "source": "effects/scale/contents/ui/config.ui",
+      "target": "kwin/effects/scale/contents/ui/config.ui",
+      "mode": "0644",
+      "role": "Modified upstream KWin 6.8.4 Scale config UI exposing close duration alongside the unchanged scale controls.",
+      "origin": "dark-forest-modified-upstream-kwin-6.8.4",
+      "license": "GPL-2.0-or-later",
+      "licenseEvidence": "Derived from installed KWin 6.8.4 /usr/share/kwin/effects/scale (SPDX-FileCopyrightText: 2018, 2021 Vlad Zahorodnii; SPDX-License-Identifier: GPL-2.0-or-later). Upstream notices are retained; the complete GPL-2.0-or-later license text is bundled as LICENSE. Modification is limited to close-animation duration/easing and its config/UI fields; the opening animation path is unchanged.",
+      "sha256": "851195cdb40c0cb799095344ff938d48b64bd8c941c62a279c3f08971f66153f",
+      "size": 3389
+    },
+    {
+      "source": "effects/scale/contents/code/main.js",
+      "target": "kwin/effects/scale/contents/code/main.js",
+      "mode": "0644",
+      "role": "Minimal close-only modification to upstream KWin 6.8.4 Scale effect: separate CloseDuration and OutQuad close easing; opening path unchanged.",
+      "origin": "dark-forest-modified-upstream-kwin-6.8.4",
+      "license": "GPL-2.0-or-later",
+      "licenseEvidence": "Derived from installed KWin 6.8.4 /usr/share/kwin/effects/scale (SPDX-FileCopyrightText: 2018, 2021 Vlad Zahorodnii; SPDX-License-Identifier: GPL-2.0-or-later). Upstream notices are retained; the complete GPL-2.0-or-later license text is bundled as LICENSE. Modification is limited to close-animation duration/easing and its config/UI fields; the opening animation path is unchanged.",
+      "sha256": "29faaee9ce9e16c9b54959904890f04eef0e982f1ccaca11245ad38317d10746",
+      "size": 5826
+    },
+    {
+      "source": "effects/scale/LICENSE",
+      "target": "kwin/effects/scale/LICENSE",
+      "mode": "0644",
+      "role": "Verbatim GNU General Public License version 2 license text for the modified upstream KWin Scale effect.",
+      "origin": "upstream-kde-gpl-2.0-or-later-license-text",
+      "license": "GPL-2.0-or-later",
+      "licenseEvidence": "Verbatim GNU General Public License version 2 text; copied from the repository upstream KDE license text and not modified.",
+      "sha256": "b58671fb4d9e9efeb9a6af1bdba02e61ac69af654855b45a372efe8f52413f83",
+      "size": 17277
     }
   ],
   "settings": [
@@ -199,7 +254,16 @@
       "group": "Effect-scale",
       "key": "Duration",
       "value": "200",
-      "role": "Restore the earlier restrained 200 ms open/close transition subject to global animation speed",
+      "role": "Preserve the existing 200 ms opening duration (and default close fallback) subject to global animation speed",
+      "origin": "reviewed-portable-kde-plasma-preference",
+      "license": "MIT"
+    },
+    {
+      "configFile": "kwinrc",
+      "group": "Effect-scale",
+      "key": "CloseDuration",
+      "value": "180",
+      "role": "Use a close-only 180 ms duration for the refined closing fade subject to global animation speed",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },
@@ -216,8 +280,8 @@
       "configFile": "kwinrc",
       "group": "Effect-scale",
       "key": "OutScale",
-      "value": "0.96",
-      "role": "Restore the earlier restrained 96% closing scale",
+      "value": "0.975",
+      "role": "Refine closing to a subtle 97.5% scale (2.5% shrink) without changing the opening scale",
       "origin": "reviewed-portable-kde-plasma-preference",
       "license": "MIT"
     },

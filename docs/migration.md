@@ -111,7 +111,8 @@ manifests, backups, rollback, and recovery; see `docs/cli.md` and
 - `~/.config/kwinrc` — `kde-appearance` owns only the two Aurorae decoration
   selection keys; `kde-plasma` narrowly manages the built-in effect flags,
   decoration border/button keys, and the original three-file
-  `darkforestgeometry` KWin effect package documented in `docs/kde-plasma.md` (deployed
+  `darkforestgeometry` KWin effect package plus close-only modified-upstream
+  `scale` override documented in `docs/kde-plasma.md` (deployed
   and manually accepted for current state only). Activity
   UUIDs, tiling state, display/output, and device-specific sections remain
   excluded.

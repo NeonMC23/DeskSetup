@@ -6,9 +6,11 @@ Manages a deliberately narrow subset of portable KWin and Plasma settings
 (native KWin window motion/effect flags and supported effect options,
 DarkForest-compatible decoration border/button keys, and the managed
 DarkForest Plasma style selection) plus one original three-file KWin scripted
-effect package for restrained window geometry and minimize/restore motion. No
-panels, activities, hardware, wallpaper, fonts, or personal state are managed;
-the Plasma Style assets are owned by kde-appearance.
+effect package for restrained window geometry and minimize/restore motion and a
+minimal modified-upstream KWin Scale effect package for a close-only refinement
+(GPL-2.0-or-later, opening path unchanged, license text bundled). No panels,
+activities, hardware, wallpaper, fonts, or personal state are managed; the
+Plasma Style assets are owned by kde-appearance.
 """
 
 from __future__ import annotations
@@ -49,7 +51,7 @@ KDE_PLASMA_DESCRIPTOR = DomainDescriptor(
     name="KDE / Plasma Settings",
     description=(
         "Reviewed portable KWin/Plasma settings subset plus the original "
-        "Dark Forest scripted geometry/minimize effect package"
+        "Dark Forest geometry/minimize effect and close-refined Scale override"
     ),
     capabilities=KDE_PLASMA_CAPABILITIES,
     expected_environment="Linux + KDE Plasma 6 (KWin 6.8+)",
@@ -68,8 +70,9 @@ EXPECTED_SETTINGS = {
     ('kwinrc', 'Plugins', 'fadingpopupsEnabled'): 'true',
     ('kwinrc', 'Plugins', 'wobblywindowsEnabled'): 'false',
     ('kwinrc', 'Effect-scale', 'Duration'): '200',
+    ('kwinrc', 'Effect-scale', 'CloseDuration'): '180',
     ('kwinrc', 'Effect-scale', 'InScale'): '0.94',
-    ('kwinrc', 'Effect-scale', 'OutScale'): '0.96',
+    ('kwinrc', 'Effect-scale', 'OutScale'): '0.975',
     ('kwinrc', 'Effect-darkforestgeometry', 'Duration'): '220',
     ('kwinrc', 'Effect-slide', 'HorizontalGap'): '0',
     ('kwinrc', 'Effect-slide', 'VerticalGap'): '0',
@@ -106,38 +109,62 @@ def validate_manifest(manifest: dict) -> None:
         raise resources.ResourceLifecycleError(
             "kde-plasma manifest must not declare build sources, generated files or symlinks"
         )
+    geometry_origin = "original-dark-forest-project-asset"
+    scale_origin = "dark-forest-modified-upstream-kwin-6.8.4"
+    license_origin = "upstream-kde-gpl-2.0-or-later-license-text"
     expected_files = {
-        "effects/darkforestgeometry/metadata.json": "kwin/effects/darkforestgeometry/metadata.json",
-        "effects/darkforestgeometry/contents/config/main.xml": "kwin/effects/darkforestgeometry/contents/config/main.xml",
-        "effects/darkforestgeometry/contents/code/main.js": "kwin/effects/darkforestgeometry/contents/code/main.js",
+        "effects/darkforestgeometry/metadata.json": (
+            "kwin/effects/darkforestgeometry/metadata.json", geometry_origin, "MIT"
+        ),
+        "effects/darkforestgeometry/contents/config/main.xml": (
+            "kwin/effects/darkforestgeometry/contents/config/main.xml", geometry_origin, "MIT"
+        ),
+        "effects/darkforestgeometry/contents/code/main.js": (
+            "kwin/effects/darkforestgeometry/contents/code/main.js", geometry_origin, "MIT"
+        ),
+        "effects/scale/metadata.json": (
+            "kwin/effects/scale/metadata.json", scale_origin, "GPL-2.0-or-later"
+        ),
+        "effects/scale/contents/config/main.xml": (
+            "kwin/effects/scale/contents/config/main.xml", scale_origin, "GPL-2.0-or-later"
+        ),
+        "effects/scale/contents/ui/config.ui": (
+            "kwin/effects/scale/contents/ui/config.ui", scale_origin, "GPL-2.0-or-later"
+        ),
+        "effects/scale/contents/code/main.js": (
+            "kwin/effects/scale/contents/code/main.js", scale_origin, "GPL-2.0-or-later"
+        ),
+        "effects/scale/LICENSE": (
+            "kwin/effects/scale/LICENSE", license_origin, "GPL-2.0-or-later"
+        ),
     }
     files = manifest.get("files", [])
     if not isinstance(files, list) or len(files) != len(expected_files):
         raise resources.ResourceLifecycleError(
-            "kde-plasma manifest must manage exactly the three Dark Forest geometry effect files"
+            "kde-plasma manifest must manage exactly the eight reviewed effect files"
         )
     seen_sources = set()
     for entry in files:
         if not isinstance(entry, dict):
             raise resources.ResourceLifecycleError("kde-plasma file entry must be an object")
         source = entry.get("source")
-        target = entry.get("target")
-        if expected_files.get(source) != target:
+        expected = expected_files.get(source)
+        if expected is None or expected[0] != entry.get("target"):
             raise resources.ResourceLifecycleError(
-                f"unapproved kde-plasma managed effect file mapping: {source} -> {target}"
+                f"unapproved kde-plasma managed effect file mapping: {source} -> {entry.get('target')}"
             )
         seen_sources.add(source)
         if entry.get("mode") != "0644":
             raise resources.ResourceLifecycleError(
                 f"kde-plasma effect file must use mode 0644: {source}"
             )
-        if entry.get("origin") != "original-dark-forest-project-asset":
+        if entry.get("origin") != expected[1]:
             raise resources.ResourceLifecycleError(
-                f"kde-plasma effect file must be classified as an original project asset: {source}"
+                f"kde-plasma effect file has an unapproved origin: {source}"
             )
-        if entry.get("license") != "MIT":
+        if entry.get("license") != expected[2]:
             raise resources.ResourceLifecycleError(
-                f"kde-plasma effect file must declare MIT licensing: {source}"
+                f"kde-plasma effect file has an unapproved license: {source}"
             )
         for key in ("role", "licenseEvidence"):
             if not isinstance(entry.get(key), str) or not entry[key]:

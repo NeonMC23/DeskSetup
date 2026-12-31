@@ -74,7 +74,7 @@ Top-level directories:
   `configurations/hardware/` and are never applied automatically.
   `configurations/dolphin/resources/` contains the reviewed Dolphin manifest
   and source assets; `configurations/kde-plasma/resources/` contains the
-  reviewed KDE/Plasma manifest and original geometry effect package;
+  reviewed KDE/Plasma manifest and managed geometry/Scale effect packages;
   `configurations/dock/resources/`
   contains the accepted dock QML, vendored Plasma Task Manager plugin sources,
   compatibility metadata and explicit deployment manifest.
@@ -223,14 +223,15 @@ Six domains are genuinely supported today:
   explicit `dolphinrc` display/view keys; bookmarks, sessions, per-directory
   metadata, personal-path launcher content, and full live config copies are
   excluded.
-- **KDE / Plasma Settings (`kde-plasma`)** — manages 23 reviewed portable
-  keys across `kwinrc` and `plasmarc` plus one original three-file KWin
-  scripted effect package (`kwin/effects/darkforestgeometry/`): restrained
-  native KWin window motion flags/options, the 220 ms OutCubic
-  `darkforestgeometry` snap/minimize/restore effect, decoration border/button
-  layout, and `DarkForest` Plasma Style selection whose assets are owned by
-  `kde-appearance`; panels/widgets, hardware/display, wallpaper, fonts, locale,
-  personal state, full config copies, and third-party assets are excluded.
+- **KDE / Plasma Settings (`kde-plasma`)** — manages 24 reviewed portable
+  keys across `kwinrc` and `plasmarc` plus 8 managed effect files: the original
+  MIT `darkforestgeometry` package (`220 ms` OutCubic snap/minimize/restore)
+  and a minimal close-only override of native KWin Scale (`180 ms` OutQuad,
+  `OutScale=0.975`, GPL-2.0-or-later with license text bundled), preserving the
+  accepted opening path and decoration border/button layout, plus `DarkForest`
+  Plasma Style selection whose assets are owned by `kde-appearance`;
+  panels/widgets, hardware/display, wallpaper, fonts, locale, personal state,
+  full config copies, and unrelated assets are excluded.
 - **Dock (`dock`)** — builds and manages a user-local native Plasma Task
   Manager plugin with the accepted Dark Forest dock QML embedded, plus a scoped
   systemd drop-in for `QT_PLUGIN_PATH`; panel/applet layout, launcher lists,
@@ -360,27 +361,27 @@ dependency notes, and remaining caveats.
     visually accepted by the user (manual acceptance evidence, current state
     only). See [`docs/dolphin.md`](docs/dolphin.md) and
     [`docs/dolphin-activation.md`](docs/dolphin-activation.md).
-  - KDE / Plasma Settings manages 23 reviewed portable `kwinrc`/`plasmarc`
-    keys plus the original three-file KWin scripted effect package
-    `darkforestgeometry`; originally deployed through the global CLI on
-    2026-12-26 with nine keys and manually accepted for the current state only
-    (future changes expected). On 2026-12-28 it selected the
-    `kde-appearance`-owned DarkForest Plasma Style (`plasmarc [Theme]
-    name=DarkForest`) through the theme manager; manual visual acceptance of
-    the Plasma Style is pending. On 2026-12-31 the KWin motion system was
-    iterated through transitions `20261231T002336Z-d3a09b77` (initial
-    restrained native baseline), `20261231T010023Z-5c071c54` (rejected
-    expressive Scale/Magic Lamp direction), `20261231T012950Z-db06c2b2`
-    (restored restrained baseline plus custom geometry effect), and finalized
-    in transition `20261231T013924Z-30484aec`: Scale open/close restored to
-    200 ms 0.94/0.96, Slide gaps 0/0 with sliding background,
-    Maximize/Fullscreen/Scale/Slide/Sliding Popups/Fading Popups native and
-    enabled, Magic Lamp/Squash/Glide/Wobbly disabled, and managed
-    `darkforestgeometry` 220 ms OutCubic snap/geometry plus restrained
-    Dock-target minimize/restore with zero framebuffer warnings; see
-    [`docs/kde-plasma.md`](docs/kde-plasma.md) and
-    [`docs/kwin-motion.md`](docs/kwin-motion.md). Manual visual acceptance is
-    pending.
+  - KDE / Plasma Settings manages 24 reviewed portable `kwinrc`/`plasmarc`
+    keys plus 8 managed effect files (original MIT `darkforestgeometry` and a
+    minimal GPL-2.0-or-later close-only override of native KWin Scale);
+    originally deployed through the global CLI on 2026-12-26 with nine keys and
+    manually accepted for the current state only (future changes expected). On
+    2026-12-28 it selected the `kde-appearance`-owned DarkForest Plasma Style
+    (`plasmarc [Theme] name=DarkForest`) through the theme manager; manual
+    visual acceptance of the Plasma Style is pending. The KWin motion system
+    was iterated through `20261231T002336Z-d3a09b77` (initial restrained
+    baseline), `20261231T010023Z-5c071c54` (rejected expressive Magic Lamp
+    direction), `20261231T012950Z-db06c2b2` (restrained baseline plus custom
+    geometry effect), `20261231T013924Z-30484aec` (finalized geometry/minimize
+    guard), and close-refined in transition `20261231T055852Z-4fcc5f1f`:
+    opening preserved at 200 ms 0.94/OutCubic, close refined to 180 ms
+    OutQuad with OutScale 0.975 (2.5% shrink), Slide gaps 0/0 with sliding
+    background, native Maximize/Fullscreen/Scale/Slide/Sliding Popups/Fading
+    Popups enabled, Magic Lamp/Squash/Glide/Wobbly disabled, custom
+    `darkforestgeometry` 220 ms OutCubic snap/minimize/restore unchanged, and
+    zero framebuffer warnings; see [`docs/kde-plasma.md`](docs/kde-plasma.md)
+    and [`docs/kwin-motion.md`](docs/kwin-motion.md). Manual visual acceptance
+    of the refined close is pending.
   - Dock builds and manages a user-local native Task Manager plugin with the
     accepted Dark Forest dock QML embedded and a scoped systemd `QT_PLUGIN_PATH`
     drop-in; implementation and tests are complete and isolated, with live

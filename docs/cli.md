@@ -306,19 +306,19 @@ Example:
 
 The `kde-plasma` domain is implemented in `tools/desksetup/domains/kde_plasma.py`
 and registered beside the existing domains. It uses
-`tools/desksetup/managed_resources.py` for 23 reviewed portable keys and 3
-managed original effect files:
+`tools/desksetup/managed_resources.py` for 24 reviewed portable keys and 8
+managed effect files:
 
 - 11 native KWin window motion/effect flags in `kwinrc [Plugins]`
   (`scaleEnabled`, `glideEnabled`, `squashEnabled`, `magiclampEnabled`,
   `darkforestgeometryEnabled`, `maximizeEnabled`, `fullscreenEnabled`,
   `slideEnabled`, `slidingpopupsEnabled`, `fadingpopupsEnabled`,
   `wobblywindowsEnabled`);
-- 3 supported Scale effect options in `kwinrc [Effect-scale]` (`Duration=200`,
-  `InScale=0.94`, `OutScale=0.96`), 1 geometry effect duration in
-  `kwinrc [Effect-darkforestgeometry]` (`Duration=220`) and 3 Slide options in
-  `kwinrc [Effect-slide]` (`HorizontalGap=0`, `VerticalGap=0`,
-  `SlideBackground=true`);
+- 4 Scale override options in `kwinrc [Effect-scale]` (`Duration=200`,
+  `CloseDuration=180`, `InScale=0.94`, `OutScale=0.975`), 1 geometry effect
+  duration in `kwinrc [Effect-darkforestgeometry]` (`Duration=220`) and 3
+  Slide options in `kwinrc [Effect-slide]` (`HorizontalGap=0`,
+  `VerticalGap=0`, `SlideBackground=true`);
 - 4 DarkForest-compatible decoration keys in
   `kwinrc [org.kde.kdecoration2]` (`BorderSize`, `BorderSizeAuto`,
   `ButtonsOnLeft`, `ButtonsOnRight`);
@@ -327,6 +327,11 @@ managed original effect files:
 - 3 original MIT-licensed KWin scripted effect files under
   `<target-root>/kwin/effects/darkforestgeometry/` (`metadata.json`,
   `contents/config/main.xml`, `contents/code/main.js`);
+- 5 files for a minimal modified-upstream KWin 6.8.4 `scale` effect override
+  under `<target-root>/kwin/effects/scale/` (`metadata.json`,
+  `contents/config/main.xml`, `contents/ui/config.ui`, `contents/code/main.js`,
+  `LICENSE`; GPL-2.0-or-later, opening path preserved, close-only
+  `CloseDuration`/`OutQuad` refinement);
 - external `kwin`, `plasma-workspace`, and `libplasma` components remain
   non-bundled LGPL prerequisites (long-tail Plasma assets fall back to the
   distribution `default` style).
@@ -548,13 +553,14 @@ Genuinely supported today:
   metadata, personal-path launcher content, and full live config copies are
   excluded.
 - **KDE / Plasma (`kde-plasma`)**: build/validate the allowlisted manifest and
-  three-file original KWin effect package, status, install, update, backup,
-  verify, restore, and recovery for 23 reviewed portable keys across `kwinrc`
-  and `plasmarc` plus `darkforestgeometry` (restrained native KWin window
-  motion flags/options, 220 ms OutCubic snap/minimize/restore effect,
-  decoration border/button layout, default Plasma style); panels/widgets,
-  hardware/display, wallpaper, fonts, locale, personal state, full config
-  copies, and third-party assets are excluded.
+  managed KWin effect packages, status, install, update, backup, verify,
+  restore, and recovery for 24 reviewed portable keys across `kwinrc` and
+  `plasmarc` plus `darkforestgeometry` (original MIT, 220 ms OutCubic
+  snap/minimize/restore) and the close-refined `scale` override (GPL-2.0-or-later,
+  opening path unchanged, 180 ms OutQuad close), decoration border/button
+  layout, default Plasma style; panels/widgets, hardware/display, wallpaper,
+  fonts, locale, personal state, full config copies, and unrelated assets are
+  excluded.
 - **Dock (`dock`)**: build/stage the user-local native Task Manager plugin with
   embedded Dark Forest QML, generate the scoped systemd drop-in, and run
   status, install, update, backup, verify, restore, and recovery with

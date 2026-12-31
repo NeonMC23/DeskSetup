@@ -1,13 +1,15 @@
 # KWin Window Motion & Animation System
 
-Status: **Restrained baseline restored and redeployed through the Dark Forest
-theme manager on 2026-12-31** (final transition `20261231T013924Z-30484aec`,
-applied `2026-12-31T01:39:25Z`). This supersedes the earlier restrained native
-deployment (`20261231T002336Z-d3a09b77`), the rejected expressive Magic Lamp
-refinement (`20261231T010023Z-5c071c54`), and the first scripted-geometry
-integration (`20261231T012950Z-db06c2b2`). Technical validation is recorded
-below; manual visual acceptance of the current motion is not claimed and
-remains pending.
+Status: **Close-animation refinement deployed through the Dark Forest theme
+manager on 2026-12-31** (final transition `20261231T055852Z-4fcc5f1f`, applied
+`2026-12-31T05:58:53Z`). Only closing motion changed: the accepted opening
+animation, `darkforestgeometry` snapping/minimize/restore behavior, maximize,
+fullscreen, desktop and popup effects remain in place. This supersedes the
+restrained/geometry baseline transitions `20261231T013924Z-30484aec` and
+`20261231T012950Z-db06c2b2`, the rejected expressive Magic Lamp refinement
+(`20261231T010023Z-5c071c54`), and the first restrained native deployment
+(`20261231T002336Z-d3a09b77`). Technical validation is recorded below; manual
+visual acceptance of the refined close is not claimed and remains pending.
 
 This remains a native KWin window-management change. It does not modify the
 Dark Forest Top Bar, Top Bar motion, Dock QML/behavior, Plasma Style, Aurorae
@@ -83,17 +85,23 @@ Blur role for minimize/restore, eliminating those warnings.
 
 ## 2. Selected motion architecture
 
-The current design restores the earlier restrained baseline (`49aff19`) and
-adds one original, focused KWin scripted effect package for the geometry and
-minimize/restore gaps that native KWin 6.8.4 cannot animate. The intermediate
-expressive direction (Scale `340 ms` `0.82/0.84`, Magic Lamp `320 ms`, Slide
-gaps `96/48`) was explicitly rejected.
+The accepted design restores the earlier restrained baseline (`49aff19`) and
+uses one original scripted effect for geometry/minimize gaps plus a minimal
+managed override of the native KWin Scale effect for the close-only refinement.
+KWin 6.8.4's Scale effect schema exposes only one shared `Duration` for both
+open and close, so changing native `Duration` cannot shorten closing without
+also changing opening. The managed Scale override keeps the upstream opening
+path unchanged and adds a separate close-only duration and easing. No new
+effect id is introduced: the user-level package overrides the existing `scale`
+effect package at `kwin/effects/scale/`. The intermediate expressive direction
+(Scale `340 ms` `0.82/0.84`, Magic Lamp `320 ms`, Slide gaps `96/48`) remains
+rejected.
 
-### Native effects (restored restrained baseline)
+### Effect configuration
 
 | Effect / group | Setting | Value | Reason |
 |---|---|---:|---|
-| `[Plugins]` | `scaleEnabled` | `true` | Restrained 2D window open/close |
+| `[Plugins]` | `scaleEnabled` | `true` | Restrained 2D window open/close (managed Scale override for close refinement) |
 | `[Plugins]` | `glideEnabled` | `false` | Disable 3D tilt/travel and reversed ease curves |
 | `[Plugins]` | `squashEnabled` | `false` | Disable center-only Squash and its zero-size Blur warnings |
 | `[Plugins]` | `magiclampEnabled` | `false` | Disable old-fashioned curved warp minimize/restore |
@@ -104,25 +112,43 @@ gaps `96/48`) was explicitly rejected.
 | `[Plugins]` | `slidingpopupsEnabled` | `true` | Keep native sliding popup/notification effect |
 | `[Plugins]` | `fadingpopupsEnabled` | `true` | Keep native popup/menu fade effect |
 | `[Plugins]` | `wobblywindowsEnabled` | `false` | Keep move/resize stable without wobble/bounce |
-| `[Effect-scale]` | `Duration` | `200` | Restore restrained 200 ms open/close (scaled by global speed) |
-| `[Effect-scale]` | `InScale` | `0.94` | Restore restrained 94% opening scale |
-| `[Effect-scale]` | `OutScale` | `0.96` | Restore restrained 96% closing scale |
+| `[Effect-scale]` | `Duration` | `200` | Preserve the existing 200 ms opening animation and default close fallback (scaled by global speed) |
+| `[Effect-scale]` | `CloseDuration` | `180` | Close-only 180 ms refined fade (scaled by global speed) |
+| `[Effect-scale]` | `InScale` | `0.94` | Preserve the restrained 94% opening scale |
+| `[Effect-scale]` | `OutScale` | `0.975` | Refine closing to a subtle 97.5% scale (2.5% shrink) |
 | `[Effect-slide]` | `HorizontalGap` | `0` | Restore seamless horizontal desktop sliding |
 | `[Effect-slide]` | `VerticalGap` | `0` | Restore seamless vertical desktop sliding |
 | `[Effect-slide]` | `SlideBackground` | `true` | Slide the desktop background coherently |
 | `[Effect-darkforestgeometry]` | `Duration` | `220` | 220 ms geometry and minimize/restore duration (scaled by global speed) |
 
-### Original custom effect package
+### Managed effect packages
 
-The `kde-plasma` domain now manages one original MIT-licensed three-file KWin
-JavaScript effect package under `kwin/effects/darkforestgeometry/`:
+The `kde-plasma` domain manages two effect packages (8 files total):
+
+**`darkforestgeometry`** — original MIT-licensed three-file package under
+`kwin/effects/darkforestgeometry/`:
 
 - `metadata.json` — `KWin/Effect` KPackage metadata, id
   `darkforestgeometry`, `EnabledByDefault: false`.
 - `contents/config/main.xml` — KConfigXT schema for `Duration` (default 220).
 - `contents/code/main.js` — `DarkForestGeometryEffect` implementation.
 
-Behavior of the scripted effect:
+**`scale`** — minimal modified-upstream GPL-2.0-or-later package under
+`kwin/effects/scale/` overriding the installed KWin 6.8.4 Scale effect:
+- `metadata.json` — upstream Scale metadata retained unchanged (id `scale`,
+  same name/category/exclusive group; no additional effect).
+- `contents/config/main.xml` — upstream schema extended only with
+  `CloseDuration` (default 0 meaning fall back to `Duration`).
+- `contents/ui/config.ui` — upstream config UI with one added
+  `CloseDuration` row.
+- `contents/code/main.js` — upstream Scale implementation with only the close
+  path changed: `CloseDuration` (180 ms managed) and `OutQuad` easing; the
+  `slotWindowAdded` opening path, blacklist, forced roles and all width/height
+  thresholds are unchanged.
+- `LICENSE` — verbatim GNU GPL version 2 license text; upstream copyright/SPDX
+  header (`Vlad Zahorodnii`, `GPL-2.0-or-later`) preserved.
+
+Behavior of the `darkforestgeometry` scripted effect (unchanged by close refinement):
 
 - **Snap/quick-tile and non-maximized geometry transitions**: listens for
   `windowFrameGeometryChanged` and interpolates the visual rect from the
@@ -147,10 +173,23 @@ Behavior of the scripted effect:
   desktop backgrounds, splash screens, popups, outlines, lock screens, applet
   popups, and active fullscreen effects.
 
+Behavior of the close-only Scale override:
+
+- **Opening untouched**: still runs upstream `slotWindowAdded` with
+  `Duration=200`, `InScale=0.94`, `OutCubic`, opacity `0 → 1`, identical
+  eligibility and forced blur/background-contrast roles.
+- **Closing refined**: `slotWindowClosed` uses `CloseDuration=180`,
+  `OutQuad` easing, scale `1.0 → 0.975` and opacity `1 → 0`; it still cancels
+  an in-flight opening animation and uses the same forced roles/cleanup.
+- **Reduced motion**: both durations use `animationTime(...)`;
+  `AnimationDurationFactor=0` collapses close/open to the 1 ms floor.
+
 ### Durations, easing and amplitude
 
-- **Open**: native Scale, `200 ms`, OutCubic scale `0.94 → 1.0` + opacity.
-- **Close**: native Scale, `200 ms`, InCubic scale `1.0 → 0.96` + opacity.
+- **Open (unchanged)**: Scale, `200 ms`, OutCubic scale `0.94 → 1.0` + opacity.
+- **Close (refined)**: Scale override, `180 ms`, OutQuad scale `1.0 → 0.975`
+  + opacity `1 → 0`; subtle 2.5% shrink, no motion toward Dock/edges, no
+  overshoot/elastic/bounce, no warp/deformation.
 - **Snap / quick tile / geometry change**: custom effect, `220 ms` OutCubic
   linear size+translation interpolation; no overshoot, bounce, elastic, warp or
   excessive fade/scale.
@@ -172,9 +211,10 @@ Behavior of the scripted effect:
 
 | Operation | Mechanism | Result |
 |---|---|---|
-| Window open / close | Native Scale (`200 ms`, OutCubic/InCubic, 94%/96%) | Restored restrained 2D scale+fade; verified captures. |
-| Minimize / restore | Custom `darkforestgeometry` (`220 ms`, InCubic/OutCubic, Dock icon target) | Smooth spatial travel to/from Dock icon; zero framebuffer warnings; verified QML and Dolphin windows. |
-| Decorated dialogs / tool windows | Scale for open/close; custom geometry/minimize paths | Verified QML small/large, GTK `zenity` dialog and XWayland `xmessage`; all open/close cleanly. |
+| Window open | Scale (`200 ms`, OutCubic, `InScale=0.94`) | Unchanged accepted opening path; final capture measured 12 frames (~200 ms) and matches prior opening. |
+| Window close | Managed Scale override (`180 ms`, OutQuad, `OutScale=0.975`) | Smooth restraint fade with subtle 2.5% shrink; final captures measured 10–11 visible frames (~167–183 ms) on normal, maximized and snapped windows; no flicker/trails. |
+| Minimize / restore | Custom `darkforestgeometry` (`220 ms`, InCubic/OutCubic, Dock icon target) | Unchanged; smooth spatial travel to/from Dock icon; zero framebuffer warnings; verified QML and Dolphin windows. |
+| Decorated dialogs / tool windows | Scale override open/close; custom geometry/minimize paths | Verified QML, Dolphin, GTK `zenity` dialog and XWayland `xmessage`; all close cleanly with refined fade. |
 | Maximize / restore | Native Maximize (`250 ms` OutCubic) | Animated size+translation+crossfade; verified captures and state probes. |
 | Fullscreen / exit | Native Fullscreen (`250 ms` OutCubic) | Animated size+position+crossfade; verified. |
 | Meta+Left/Right/Up/Down snap | Custom geometry effect (`220 ms` OutCubic) | Continuous interpolated geometry across halves, all four corners, half↔quarter; measured 11–13 frames (~183–217 ms); actual injected key chords verified. |
@@ -196,9 +236,10 @@ motion. No forced cursor/input automation is part of the deployed design.
 
 KWin 6.8.4 does not expose Qt's `motionPreference` to effects. Its
 `AnimationDurationFactor=0` ("Instant") mode shortens nonessential effect
-motion: native Scale/Maximize/Fullscreen/FadingPopups/SlidingPopups durations
-collapse to the 1 ms floor, Slide snaps immediately, and the custom effect's
-`animationTime(220)` also collapses to 1 ms. On this installed build the
+motion: the Scale override's `animationTime(200)` and `animationTime(180)`,
+native Maximize/Fullscreen/FadingPopups/SlidingPopups durations, and the custom
+effect's `animationTime(220)` all collapse to the 1 ms floor; Slide snaps
+immediately. On this installed build the
 effective key is `kwinrc [KDE] AnimationDurationFactor` (tested). The key is
 intentionally unmanaged so users can enable reduced motion without theme
 drift.
@@ -229,11 +270,13 @@ changing other settings.
 
 ## 5. Deployment, files, backup and rollback
 
-Repository resources for the final state:
+Repository resources for the final close-refined state:
 
-- `configurations/kde-plasma/resources/manifest.json` — 23 declarative keys
-  (17 KWin motion flags/options + 4 decoration keys + 1 Plasma Style
-  selection) and 3 original managed effect files.
+- `configurations/kde-plasma/resources/manifest.json` — 24 declarative keys
+  (19 KWin motion flags/options including `CloseDuration` + 4 decoration keys
+  + 1 Plasma Style selection) and 8 managed effect files (3 original
+  `darkforestgeometry` + 5 modified-upstream `scale` including its license
+  text).
 - `configurations/kde-plasma/resources/effects/darkforestgeometry/metadata.json`
   — SHA-256 `f38c3ee62fb2bb9846320ce5e36daaf84c9d4dbf786aacba19729299f6d47166`
   (432 bytes).
@@ -242,36 +285,49 @@ Repository resources for the final state:
   (506 bytes).
 - `configurations/kde-plasma/resources/effects/darkforestgeometry/contents/code/main.js`
   — SHA-256 `ce21ab150ac428a927319840c598e4ca7ac9f1e8fa0cf615882c2a93ef7b1263`
-  (12554 bytes).
-- `tools/desksetup/domains/kde_plasma.py` — approved 23-key set, exact
-  three-file allowlist/validator, file-aware backup/verify reporting.
+  (12554 bytes); unchanged.
+- `configurations/kde-plasma/resources/effects/scale/metadata.json` — SHA-256
+  `c78cae39bf0c6f87f5dee93cf76600d67f1d830bb1aecfd5de834a08e542fca5`
+  (9357 bytes).
+- `configurations/kde-plasma/resources/effects/scale/contents/config/main.xml`
+  — SHA-256 `a0394a697aa6a3b6c14102d4970fde73ed3db2ce17c3922207fad0024bc7db30`
+  (744 bytes).
+- `configurations/kde-plasma/resources/effects/scale/contents/ui/config.ui` —
+  SHA-256 `851195cdb40c0cb799095344ff938d48b64bd8c941c62a279c3f08971f66153f`
+  (3389 bytes).
+- `configurations/kde-plasma/resources/effects/scale/contents/code/main.js` —
+  SHA-256 `29faaee9ce9e16c9b54959904890f04eef0e982f1ccaca11245ad38317d10746`
+  (5826 bytes).
+- `configurations/kde-plasma/resources/effects/scale/LICENSE` — SHA-256
+  `b58671fb4d9e9efeb9a6af1bdba02e61ac69af654855b45a372efe8f52413f83`
+  (17277 bytes).
+- `tools/desksetup/domains/kde_plasma.py` — approved 24-key set, exact
+  eight-file allowlist/validator with per-file origin/license checks, and
+  file-aware backup/verify reporting.
 - `docs/kde-plasma.md`, `docs/kwin-motion.md`, `docs/cli.md`,
   `docs/gtk-appearance-audit.md`, `docs/kde-gtk-integration.md`,
   `configurations/kde-plasma/README.md`, `README.md` — updated selection,
-  files, deployment and evidence.
+  files, licensing, deployment and evidence.
 - `tests/kde_plasma/test_kde_plasma.py`,
-  `tests/kde_gtk/test_kde_gtk_integration.py` — updated isolated lifecycle,
-  manifest, file, docs and ownership expectations.
+  `tests/kde_gtk/test_kde_gtk_integration.py`,
+  `tests/themes/test_theme_transitions.py` — updated isolated lifecycle,
+  manifest/file/licensing, docs and ownership expectations.
 
 Live files changed by deployment:
 
-- `kwinrc`: restored `[Plugins] squashEnabled=false`,
-  `magiclampEnabled=false`, added `darkforestgeometryEnabled=true`; restored
-  `[Effect-scale] Duration=200`, `InScale=0.94`, `OutScale=0.96`; added
-  `[Effect-darkforestgeometry] Duration=220`; restored
-  `[Effect-slide] HorizontalGap=0`, `VerticalGap=0`, kept
-  `SlideBackground=true`; previously managed `[Effect-magiclamp]
-  AnimationDuration` removed. Decoration keys and `plasmarc [Theme]
-  name=DarkForest` unchanged; all unrelated `kwinrc` content preserved.
-- Installed three managed files under
-  `<target-root>/kwin/effects/darkforestgeometry/` with mode `0644`; live
-  installed `main.js` SHA-256 matches the repository
-  `ce21ab150ac428a927319840c598e4ca7ac9f1e8fa0cf615882c2a93ef7b1263`.
+- `kwinrc`: `[Effect-scale] OutScale=0.96 → 0.975`; created
+  `[Effect-scale] CloseDuration=180`; `Duration=200` and `InScale=0.94`
+  unchanged. All other managed/unrelated `kwinrc` content preserved;
+  decoration keys and `plasmarc [Theme] name=DarkForest` unchanged.
+- Created 5 managed upstream-modified Scale files under
+  `<target-root>/kwin/effects/scale/` with mode `0644` (metadata, config
+  schema, config UI, main.js, LICENSE). The 3 accepted
+  `kwin/effects/darkforestgeometry/` files remain byte-identical.
 - `kdeglobals`, Top Bar, Dock QML, Plasma Style, Dolphin, Ghostty, GTK,
   panel/widget/activity/applet layout and hardware state were not modified. No
   full KDE config files were copied.
 - Live deployed `kwinrc` SHA-256:
-  `f3c2e6b9a05b375516022c1ac6188c8dd89bba9582585c02e0fd9b6514f354da`
+  `252fb839ab3841bd20c74e874ef013db0165d57b1f4e7bd38f1d25a178bde845`
   (normal motion; no `AnimationDurationFactor` override present).
 
 Deployment used only the established public theme workflow:
@@ -283,48 +339,49 @@ Deployment used only the established public theme workflow:
 Final transition/result:
 
 - `ok: true`, `status: applied`, active theme `dark-forest`, transition
-  `20261231T013924Z-30484aec`, applied `2026-12-31T01:39:25Z`, transition
+  `20261231T055852Z-4fcc5f1f`, applied `2026-12-31T05:58:53Z`, transition
   content digest
-  `903f2ad2eb86c8e509a8b8255f496d5252280ba17f1918ec85b12197ed063e43`.
-- `kde-plasma` update: 1 replacement (`contents/code/main.js`, adding the
-  interactive move/resize guard), 0 creates/removes/conflicts, 25 unchanged;
-  post-deploy verification `3/3` files and `23/23` settings, `managed-ok`;
-  package digest
-  `5c1c48457367269c0b49b5839dcf0cba15ded282b67650ac28e5dfef9f3e08d5`;
+  `6dbfbab674e35ac8c059bdcb749b8d6400257cec50d947a23105c2cb6032f5b3`.
+- `kde-plasma` update: 6 creates (5 Scale effect files +
+  `kwinrc [Effect-scale] CloseDuration`), 1 replacement
+  (`OutScale=0.96 → 0.975`), 0 removes, 0 conflicts, 25 unchanged; post-deploy
+  verification `8/8` files and `24/24` settings, `managed-ok`; package digest
+  `a1a8faff8afbc5bdccbe5bf7761f2204bec61bad8cb5c66146bde97eccc1cb95`;
   source manifest SHA-256
-  `4619c5ea77edff1f0b67edae92b93fac1ac5ddb0311cb58eb15bb72d1ca3a473`.
+  `f65c56fce2532239231188079d8f049c0b67069045101201bfa68f2771d63d0d`.
 - Pre-change recovery point for `kde-plasma`: backup
-  `20261231T013924Z-theme-pre-change-20261231T013924Z-30484aec`, 26 entries
-  (3 files + 23 settings), content digest
-  `50453e0822a0d5071d97278f0acd4bbc476e0e5858fdc31640fc71ddbbbe6d56`,
+  `20261231T055852Z-theme-pre-change-20261231T055852Z-4fcc5f1f`, 32 entries
+  (8 files + 24 settings), content digest
+  `ffec725f9e55495606170b530f20bd1f2b8b43c25fd938bc5310e8ddc392591a`,
   previous package digest
-  `f09f3a363fd3ddf890afd2c102c1179909df88c354bf58677d06db643dda74f1`;
+  `5c1c48457367269c0b49b5839dcf0cba15ded282b67650ac28e5dfef9f3e08d5`;
   backup verification passed; restore dry-run planned 1 replacement
-  (`main.js`), 25 unchanged, 0 conflicts and no side effects.
-- Earlier integration transition `20261231T012950Z-db06c2b2` (applied
-  `2026-12-31T01:29:50Z`) created the three effect files and replaced the
-  expressive keys, moving the domain to 23 keys + 3 files; its pre-change
-  backup (27 entries) also verified/restored cleanly.
-- Neighboring domains in the final transition were verified: `topbar`
-  unchanged 45/45 (backup digest `9c351626314a670486ff8c9c18ba11f8fd983907e940a58520a19c27e5cbc671`);
+  (`OutScale`), 6 removals (5 Scale files + `CloseDuration`), 25 unchanged,
+  0 conflicts and no side effects.
+- Earlier accepted transitions remain recorded: `20261231T013924Z-30484aec`
+  (restrained baseline + finalized geometry effects), `20261231T012950Z-db06c2b2`
+  (first geometry integration), `20261231T010023Z-5c071c54` (rejected
+  expressive), and `20261231T002336Z-d3a09b77` (initial restrained). Their
+  backups verified/restored cleanly.
+- Neighboring domains in the final transition verified: `topbar` unchanged
+  45/45 (backup digest
+  `310da00b056165965901dd9e6edc458bcfc4e8d98e9665a2c94fcc574562f496`);
   `kde-appearance` unchanged 105 files + 5 keys (186 entries, backup
-  `e82e7ae075b18155b6ec5e62c8d719307c346810b2b0217309c89ce8f5ad4125`);
+  `e119a9a24c8e7c6e9d8252961d0c9bae0b58f34936141aaa3a8a0dd3813979d9`);
   `dolphin` unchanged 4 files + 24 keys (28 entries, backup
-  `e2452668eb422af06f1cb798caa7c6e315acdfd91ac32d6f6013b0727d76375a`);
+  `10f1fb934d82ffe0189716a8e428f727cff6dd731b9d8089a19e52ca6992e834`);
   `ghostty` unchanged 1 file (backup
-  `d7b0d47550d225f8c192469db2920ac4d1fafa20109dafd4117d91000aff6c10`);
+  `ace7248ac411d8754dd581af9ce4b982aeac3b89e7fb99bbfd9ebbe78dd3f7eb`);
   `dock` rebuilt only its known non-bit-reproducible generated plugin `.so`
   (backup digest
-  `77217ce9d27876f5a0969119b22d0ae1dd8fb0177c248dde5ce158d0ec464743`).
-  All domain backup verifications and restore dry-runs passed; no full live
-  config copies are stored in backups.
-- Live activation used the native `/KWin reconfigure` method and
-  `org.kde.kwin.Effects` `loadEffect`/`unloadEffect`/`reconfigureEffect` D-Bus
-  methods; no KWin/Plasma service restart, logout/login, package operation or
-  unrelated service change was required. Rollback using `./desksetup
-  --restore --json` or the verified pre-change backup restores the exact
-  pre-final-build state; restoring the `20261231T010023Z` backup returns the
-  prior expressive configuration.
+  `8a43de65139e7c73521287826a0c029199e181e2283fae1312865dc205163e9f`).
+  All domain backup verifications and restore dry-runs passed; restore dry-run
+  for `kde-plasma` had no side effects.
+- Live activation used `/KWin reconfigure` and `org.kde.kwin.Effects`
+  `loadEffect`/`reconfigureEffect` D-Bus methods; no KWin/Plasma service
+  restart, logout/login, package operation or unrelated service change was
+  required. Rollback using `./desksetup --restore --json` or the verified
+  pre-change backup restores the exact prior geometry configuration.
 
 ## 6. Technical validation and runtime evidence
 
@@ -335,70 +392,72 @@ probes; they are technical evidence, not a claim of subjective visual
 acceptance.
 
 - **Automated checks**: full repository suite **18 modules / 151 tests, 0
-  failures**, including manifest file allowlist/rollback, motion-selection/
-  reduced-motion/documentation invariants and all existing Top Bar, KDE
-  appearance, Dolphin, Dock, Ghostty, theme-manager and CLI suites.
-  `kde-plasma` stage validation passed (`3` files, `23` settings); final
+  failures**, including manifest file allowlist/licensing/rollback,
+  close-only motion selection, documentation invariants and all existing Top
+  Bar, KDE appearance, Dolphin, Dock, Ghostty, theme-manager and CLI suites.
+  `kde-plasma` stage validation passed (`8` files, `24` settings); final
   status/verification across all six domains was `managed-ok` (`topbar` 45/45,
   `kde-appearance` 105 files + 76 symlinks + 5/5 keys, `dolphin` 4 files +
-  24/24 keys, `kde-plasma` 3 files + 23/23 keys, `dock` 2/2 files, `ghostty`
+  24/24 keys, `kde-plasma` 8 files + 24/24 keys, `dock` 2/2 files, `ghostty`
   1/1 file).
-- **Meta+Arrow key chords (actual injected key events)**: Meta+Left, Meta+Right,
-  Meta+Up, Meta+Down produced all halves and all four corners
-  (`left 0,32,960×1048`, `top-left 0,32,960×524`,
-  `bottom-left 0,556,960×524`, `right 960,32,960×1048`,
-  `top-right 960,32,960×524`, `bottom-right 960,556,960×524`). Frame analysis
-  found 11–13 transition frames per move (~183–217 ms against the 220 ms
-  target), continuous travels with no single-frame teleport, and zero
-  framebuffer warnings.
-- **Native snapped/maximized/fullscreen paths**: maximize from normal and from
-  snapped, restore to normal, snapped right from maximized, maximize from
-  snapped right each measured 13–14 frames (~217–233 ms) and ended at the
-  correct geometry/maximize state. Fullscreen enter/exit previously verified
-  15–16 frames with no leftover layer; native hand-off remains active in the
-  final effect.
-- **Custom minimize/restore**: final capture showed travel between the window
-  and Dock icon over 10 visible frames (~167 ms before opacity completes) with
-  no Blur-role forcing; state settled `min=true` then `min=false active=true`
-  at original `639,329,642×453`. Rapid 3-cycle minimize/restore and Dolphin
-  minimize/restore settled correctly; zero `Failed to create an offscreen
-  framebuffer` or `GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT` warnings.
-- **Rapid successive snaps**: five Quick Tile commands 60 ms apart (Left,
-  Right, Top, Bottom, Left) formed one continuous 28-frame (~467 ms) frame run
-  with no jump, ending at left half `0,32,960×1048`; no stuck animation.
-- **Interactive move/resize**: final capture showed Meta+drag move following
-  pointer continuously across 33 frames (~550 ms) and settling immediately at
-  `839,429,642×453`; Meta+right-drag resize ended at `839,429,742×503` with no
-  trailing animation. Dragging a snapped-left window away restored normal
-  `642×453` at the drag position.
-- **Mixed window types/sizes**: QML 320×220, 1200×800, 320×160 tool window,
-  Dolphin, GTK `zenity` dialog (536×240 frame) and XWayland `xmessage`
-  (178×85 frame) opened/closed and snapped cleanly with active state/decoration
-  preserved; zero new framebuffer warnings.
+- **Close refinement (final deployed build)**: QML normal close (`640×420`
+  client) configured `180 ms` with `OutQuad` and `OutScale=0.975`; capture
+  showed monotonic fade/scale over 10–11 visible frames (~167–183 ms to visual
+  disappearance at 60 fps), subtle bbox/shape shrink with no bounce, warp,
+  movement toward Dock/edges, flicker or trails. Maximized close and snapped
+  left-half close showed the same ~10-frame refined fade (`193–203` energy tail
+  frames `164–174` / `163–174`) and clean disappearance. No additional effect or
+  dependency was introduced; the same `scale` effect id is used.
+- **Opening preserved**: final capture measured the unchanged opening path at
+  12 frames (~200 ms), OutCubic with `InScale=0.94`; source comparison shows
+  `slotWindowAdded`, blacklist, eligibility, forced roles, duration and scale
+  handling unchanged.
+- **App-type coverage**: Dolphin (KDE/Qt), GTK `zenity` dialog (536×240 frame)
+  and XWayland `xmessage` (214×85 frame) all closed with the refined fade; no
+  flicker/trails or leftover windows; frame tails showed smooth energy decay
+  over ~10 frames. QML tool windows and normal/maximized/snapped states also
+  verified.
+- **Geometry transitions preserved**: actual injected Meta+Left/Right/Up/Down
+  chords produced all halves and four corners with 11–13 transition frames
+  (~183–217 ms), continuous travel and zero warnings; final `darkforestgeometry`
+  files are byte-identical. Rapid 5-command snap run formed one continuous
+  29-frame (~483 ms) motion ending at left half `0,32,960×1048`; no damaged
+  geometry path.
+- **Minimize/restore preserved**: final capture showed unchanged custom travel
+  to/from the Dock icon over 10 visible frames (~167 ms), settling
+  `min=true` → `min=false active=true` at `639,329,642×453`; zero framebuffer
+  warnings. Maximize/restore/snapped-maximize remained native at ~233–250 ms and
+  fullscreen/desktop/popup effects were not modified.
+- **Rapid/interference checks**: closing during the opening transition and
+  closing mid-snap both completed cleanly; a follow-up open/close settled
+  normally at `639,329,642×453` with no stuck animation, leftover window or
+  warnings.
 - **Reduced motion**: with `kwinrc [KDE] AnimationDurationFactor=0` and reload,
-  capture showed single-frame changes for snap, minimize/restore and native
-  effects with no intermediate animation; zero warnings. Restoring the exact
-  deployed `kwinrc` and reloading returned intermediate frames; final config
-  verification remained `3/3` files + `23/23` settings.
-- **Compositor/GPU stability**: `org.kde.kwin.Compositing` remained active
-  (`gl2`, EGL, OpenGL ES 3.2 Mesa Intel UHD, no software renderer);
-  `nvidia-smi` remained operational with RTX 3050 driver `620.85.02`. No
-  driver, PRIME, kernel, compositor backend or NVIDIA service change occurred;
-  no crash, freeze, flicker/trail artifact or stuck animation was observed.
-  Pre-existing background `Failed to allocate a graphics buffer for a swapchain`
-  log lines continued independently of this change.
+  close capture showed a single-frame disappearance (frame 91→92) with no
+  intermediate fade and zero warnings; restoring the exact deployed `kwinrc`
+  and reloading returned the refined multi-frame close. Final verification
+  remained `8/8` files + `24/24` settings.
+- **Warning/artifact check**: zero `Failed to create an offscreen framebuffer`
+  and `Invalid framebuffer status: GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT`
+  warnings during the final close, app-type, geometry, rapid and reduced-motion
+  runs. No KWin crash, freeze, flicker, trail, ghost layer or leftover test
+  window was observed.
+- **Compositor/GPU stability**: compositor remained active OpenGL ES (`gl2`,
+  EGL, Mesa Intel UHD Graphics); no driver, PRIME, kernel, compositor backend
+  or NVIDIA service change occurred. Pre-existing unrelated swapchain log
+  lines continued independently.
 
 ## 7. Acceptance and future extensions
 
-- **Technical validation**: complete for the operations listed above; manual
-  visual acceptance by the user is still pending and is not implied by tests or
-  captures. The custom effect intentionally uses linear size/translation
-  interpolation with OutCubic easing rather than perspective, warp, bounce or
-  overshoot; manual aesthetic acceptance remains open.
-- **Not provided by KWin 6.8.4 natively**: generic snap/tile geometry animation
-  and configurable duration for Maximize/Fullscreen. The original
-  `darkforestgeometry` effect fills the geometry/minimize gap with a small
-  MIT-licensed KWin scripted effect instead of external automation or fragile
-  input injection; future KWin versions adding native geometry animation or
-  accessibility motion preference integration can replace it while keeping the
-  same managed policy.
+- **Technical validation**: complete for close refinement and regression
+  coverage above; manual visual/aesthetic acceptance of the refined close is
+  still pending and is not implied by tests or captures. The accepted opening
+  and geometry/minimize behavior were preserved, and the close uses restrained
+  2D fade/scale with `OutQuad` easing and no overshoot.
+- **Not provided by KWin 6.8.4 natively**: separate close duration in the stock
+  Scale schema, generic snap/tile geometry animation, and configurable duration
+  for Maximize/Fullscreen. The managed Scale override covers the close-only
+  gap with the same effect id; the original `darkforestgeometry` effect covers
+  geometry/minimize. Future KWin versions adding native separate close timing
+  or geometry animation can replace these managed overrides while keeping the
+  same policy.

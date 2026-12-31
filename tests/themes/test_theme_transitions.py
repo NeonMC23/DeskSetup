@@ -691,18 +691,25 @@ class ThemeTransitionTests(unittest.TestCase):
             self.assertIn("magiclampEnabled=false", applied_kwinrc)
             self.assertIn("darkforestgeometryEnabled=true", applied_kwinrc)
             self.assertIn("Duration=200", applied_kwinrc)
+            self.assertIn("CloseDuration=180", applied_kwinrc)
             self.assertIn("InScale=0.94", applied_kwinrc)
-            self.assertIn("OutScale=0.96", applied_kwinrc)
+            self.assertIn("OutScale=0.975", applied_kwinrc)
             self.assertIn("Duration=220", applied_kwinrc)
             effect_file = (
                 roots.target_root
                 / "kwin/effects/darkforestgeometry/contents/code/main.js"
             )
             self.assertTrue(effect_file.is_file())
+            scale_file = roots.target_root / "kwin/effects/scale/contents/code/main.js"
+            self.assertTrue(scale_file.is_file())
+            self.assertTrue((roots.target_root / "kwin/effects/scale/LICENSE").is_file())
+            self.assertIn("QEasingCurve.OutQuad", scale_file.read_text(encoding="utf-8"))
             restored = manager.restore_previous(roots)
             self.assertTrue(restored["ok"], restored)
             self.assertFalse((roots.config_root / "kwinrc").exists())
             self.assertFalse(effect_file.exists())
+            self.assertFalse(scale_file.exists())
+            self.assertFalse((roots.target_root / "kwin/effects/scale/LICENSE").exists())
 
             # Real Top Bar + Ghostty adapter round-trip with isolated roots.
             theme_dir2 = base / "real-themes"
